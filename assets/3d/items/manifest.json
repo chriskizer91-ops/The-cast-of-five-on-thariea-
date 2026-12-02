@@ -441,6 +441,14 @@
  },
  {
   "group": "key-items",
+  "name": "Tide Journal",
+  "file": "key-items/Tide-Journal.glb",
+  "triangles": 5196,
+  "kb": 188,
+  "thickness": 0.211
+ },
+ {
+  "group": "key-items",
   "name": "Treasure Map Scraps",
   "file": "key-items/Treasure-Map-Scraps.glb",
   "triangles": 5564,
