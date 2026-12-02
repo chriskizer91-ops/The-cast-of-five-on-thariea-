@@ -3,448 +3,448 @@
   "group": "weapons",
   "name": "Bellmaker's Sickle",
   "file": "weapons/Bellmakers-Sickle.glb",
-  "triangles": 1552,
-  "kb": 67,
+  "triangles": 1888,
+  "kb": 74,
   "thickness": 0.102
  },
  {
   "group": "weapons",
   "name": "Compass Blade",
   "file": "weapons/Compass-Blade.glb",
-  "triangles": 1576,
-  "kb": 68,
+  "triangles": 1792,
+  "kb": 73,
   "thickness": 0.107
  },
  {
   "group": "weapons",
   "name": "Fate's Spindle",
   "file": "weapons/Fates-Spindle.glb",
-  "triangles": 2104,
-  "kb": 93,
+  "triangles": 2740,
+  "kb": 107,
   "thickness": 0.132
  },
  {
   "group": "weapons",
   "name": "Herb Boline",
   "file": "weapons/Herb-Boline.glb",
-  "triangles": 1660,
-  "kb": 76,
+  "triangles": 2000,
+  "kb": 83,
   "thickness": 0.11
  },
  {
   "group": "weapons",
   "name": "Hunter's Bow",
   "file": "weapons/Hunters-Bow.glb",
-  "triangles": 1176,
-  "kb": 57,
+  "triangles": 2172,
+  "kb": 78,
   "thickness": 0.082
  },
  {
   "group": "weapons",
   "name": "Last Act",
   "file": "weapons/Last-Act.glb",
-  "triangles": 1260,
-  "kb": 57,
+  "triangles": 1732,
+  "kb": 67,
   "thickness": 0.099
  },
  {
   "group": "weapons",
   "name": "Meridian",
   "file": "weapons/Meridian.glb",
-  "triangles": 1100,
-  "kb": 48,
+  "triangles": 1300,
+  "kb": 53,
   "thickness": 0.094
  },
  {
   "group": "weapons",
   "name": "Moonpetal Staff",
   "file": "weapons/Moonpetal-Staff.glb",
-  "triangles": 1460,
-  "kb": 67,
+  "triangles": 2000,
+  "kb": 79,
   "thickness": 0.122
  },
  {
   "group": "weapons",
   "name": "Moonstring Bow",
   "file": "weapons/Moonstring-Bow.glb",
-  "triangles": 1152,
-  "kb": 53,
+  "triangles": 2024,
+  "kb": 72,
   "thickness": 0.086
  },
  {
   "group": "weapons",
   "name": "Rusted Sickle",
   "file": "weapons/Rusted-Sickle.glb",
-  "triangles": 1724,
-  "kb": 74,
+  "triangles": 1976,
+  "kb": 79,
   "thickness": 0.114
  },
  {
   "group": "weapons",
   "name": "Silver Needle",
   "file": "weapons/Silver-Needle.glb",
-  "triangles": 1268,
-  "kb": 59,
+  "triangles": 1596,
+  "kb": 66,
   "thickness": 0.09
  },
  {
   "group": "weapons",
   "name": "Tailor's Shears",
   "file": "weapons/Tailors-Shears.glb",
-  "triangles": 2024,
-  "kb": 91,
+  "triangles": 2512,
+  "kb": 101,
   "thickness": 0.108
  },
  {
   "group": "weapons",
   "name": "Thornwood Staff",
   "file": "weapons/Thornwood-Staff.glb",
-  "triangles": 1072,
-  "kb": 49,
+  "triangles": 1472,
+  "kb": 58,
   "thickness": 0.104
  },
  {
   "group": "weapons",
   "name": "Twin Knives",
   "file": "weapons/Twin-Knives.glb",
-  "triangles": 2560,
-  "kb": 104,
+  "triangles": 3096,
+  "kb": 115,
   "thickness": 0.107
  },
  {
   "group": "weapons",
   "name": "Wayfinder's Shortsword",
   "file": "weapons/Wayfinders-Shortsword.glb",
-  "triangles": 1236,
-  "kb": 54,
+  "triangles": 1432,
+  "kb": 58,
   "thickness": 0.096
  },
  {
   "group": "reweaving",
   "name": "Chiming Bracers",
   "file": "reweaving/Chiming-Bracers.glb",
-  "triangles": 4088,
-  "kb": 162,
+  "triangles": 4632,
+  "kb": 173,
   "thickness": 0.173
  },
  {
   "group": "reweaving",
   "name": "Crescent Compass",
   "file": "reweaving/Crescent-Compass.glb",
-  "triangles": 1196,
-  "kb": 53,
+  "triangles": 1452,
+  "kb": 59,
   "thickness": 0.088
  },
  {
   "group": "reweaving",
   "name": "Harlequin Patchwork",
   "file": "reweaving/Harlequin-Patchwork.glb",
-  "triangles": 3592,
-  "kb": 152,
+  "triangles": 4064,
+  "kb": 163,
   "thickness": 0.178
  },
  {
   "group": "reweaving",
   "name": "Hawkstring",
   "file": "reweaving/Hawkstring.glb",
-  "triangles": 1344,
-  "kb": 62,
+  "triangles": 1820,
+  "kb": 72,
   "thickness": 0.09
  },
  {
   "group": "reweaving",
   "name": "Jester's Hood",
   "file": "reweaving/Jesters-Hood.glb",
-  "triangles": 4696,
-  "kb": 165,
+  "triangles": 5104,
+  "kb": 173,
   "thickness": 0.183
  },
  {
   "group": "reweaving",
   "name": "Sapwood Staff",
   "file": "reweaving/Sapwood-Staff.glb",
-  "triangles": 1108,
-  "kb": 52,
+  "triangles": 1592,
+  "kb": 63,
   "thickness": 0.102
  },
  {
   "group": "wearable-gear",
   "name": "Bell Bangle",
   "file": "wearable-gear/Bell-Bangle.glb",
-  "triangles": 3268,
-  "kb": 128,
+  "triangles": 3724,
+  "kb": 138,
   "thickness": 0.12
  },
  {
   "group": "wearable-gear",
   "name": "Belled Cap",
   "file": "wearable-gear/Belled-Cap.glb",
-  "triangles": 4660,
-  "kb": 164,
+  "triangles": 4952,
+  "kb": 170,
   "thickness": 0.184
  },
  {
   "group": "wearable-gear",
   "name": "Brass Compass",
   "file": "wearable-gear/Brass-Compass.glb",
-  "triangles": 3968,
-  "kb": 150,
+  "triangles": 4248,
+  "kb": 156,
   "thickness": 0.217
  },
  {
   "group": "wearable-gear",
   "name": "Hawk Feather",
   "file": "wearable-gear/Hawk-Feather.glb",
-  "triangles": 2292,
-  "kb": 93,
+  "triangles": 2820,
+  "kb": 105,
   "thickness": 0.138
  },
  {
   "group": "wearable-gear",
   "name": "Herbal Robe",
   "file": "wearable-gear/Herbal-Robe.glb",
-  "triangles": 3556,
-  "kb": 134,
+  "triangles": 3880,
+  "kb": 141,
   "thickness": 0.182
  },
  {
   "group": "wearable-gear",
   "name": "Leather Bracers",
   "file": "wearable-gear/Leather-Bracers.glb",
-  "triangles": 4380,
-  "kb": 165,
+  "triangles": 4640,
+  "kb": 171,
   "thickness": 0.172
  },
  {
   "group": "wearable-gear",
   "name": "Leather Jerkin",
   "file": "wearable-gear/Leather-Jerkin.glb",
-  "triangles": 4040,
-  "kb": 148,
+  "triangles": 4276,
+  "kb": 153,
   "thickness": 0.195
  },
  {
   "group": "wearable-gear",
   "name": "Moth Brooch",
   "file": "wearable-gear/Moth-Brooch.glb",
-  "triangles": 3604,
-  "kb": 138,
+  "triangles": 4024,
+  "kb": 147,
   "thickness": 0.16
  },
  {
   "group": "wearable-gear",
   "name": "Motley Robe",
   "file": "wearable-gear/Motley-Robe.glb",
-  "triangles": 3264,
-  "kb": 120,
+  "triangles": 3504,
+  "kb": 125,
   "thickness": 0.175
  },
  {
   "group": "wearable-gear",
   "name": "Patchwork Dress",
   "file": "wearable-gear/Patchwork-Dress.glb",
-  "triangles": 3508,
-  "kb": 158,
+  "triangles": 3928,
+  "kb": 167,
   "thickness": 0.172
  },
  {
   "group": "wearable-gear",
   "name": "Silver Thimble",
   "file": "wearable-gear/Silver-Thimble.glb",
-  "triangles": 4968,
-  "kb": 184,
+  "triangles": 5128,
+  "kb": 187,
   "thickness": 0.211
  },
  {
   "group": "wearable-gear",
   "name": "Traveler's Hood",
   "file": "wearable-gear/Travelers-Hood.glb",
-  "triangles": 3636,
-  "kb": 136,
+  "triangles": 3864,
+  "kb": 141,
   "thickness": 0.151
  },
  {
   "group": "wearable-gear",
   "name": "Wide-Brim Hat",
   "file": "wearable-gear/Wide-Brim-Hat.glb",
-  "triangles": 3548,
-  "kb": 123,
+  "triangles": 3744,
+  "kb": 127,
   "thickness": 0.176
  },
  {
   "group": "consumables",
   "name": "Ashroot",
   "file": "consumables/Ashroot.glb",
-  "triangles": 3468,
-  "kb": 133,
+  "triangles": 3876,
+  "kb": 142,
   "thickness": 0.151
  },
  {
   "group": "consumables",
   "name": "Bellwater",
   "file": "consumables/Bellwater.glb",
-  "triangles": 3312,
-  "kb": 126,
+  "triangles": 3616,
+  "kb": 132,
   "thickness": 0.191
  },
  {
   "group": "consumables",
   "name": "Camp Blanket",
   "file": "consumables/Camp-Blanket.glb",
-  "triangles": 4764,
-  "kb": 185,
+  "triangles": 5116,
+  "kb": 193,
   "thickness": 0.209
  },
  {
   "group": "consumables",
   "name": "Cure-all Poultice",
   "file": "consumables/Cure-all-Poultice.glb",
-  "triangles": 4920,
-  "kb": 197,
+  "triangles": 5136,
+  "kb": 201,
   "thickness": 0.218
  },
  {
   "group": "consumables",
   "name": "Ember Flask",
   "file": "consumables/Ember-Flask.glb",
-  "triangles": 3576,
-  "kb": 135,
+  "triangles": 3760,
+  "kb": 139,
   "thickness": 0.196
  },
  {
   "group": "consumables",
   "name": "Eyebright Drops",
   "file": "consumables/Eyebright-Drops.glb",
-  "triangles": 2712,
-  "kb": 108,
+  "triangles": 2908,
+  "kb": 112,
   "thickness": 0.178
  },
  {
   "group": "consumables",
   "name": "Gale Flask",
   "file": "consumables/Gale-Flask.glb",
-  "triangles": 3584,
-  "kb": 133,
+  "triangles": 3744,
+  "kb": 137,
   "thickness": 0.196
  },
  {
   "group": "consumables",
   "name": "Hearty Broth",
   "file": "consumables/Hearty-Broth.glb",
-  "triangles": 5544,
-  "kb": 205,
+  "triangles": 5876,
+  "kb": 212,
   "thickness": 0.22
  },
  {
   "group": "consumables",
   "name": "Herb Tea",
   "file": "consumables/Herb-Tea.glb",
-  "triangles": 4148,
-  "kb": 154,
+  "triangles": 4428,
+  "kb": 160,
   "thickness": 0.206
  },
  {
   "group": "consumables",
   "name": "Moonwater Vial",
   "file": "consumables/Moonwater-Vial.glb",
-  "triangles": 1696,
-  "kb": 70,
+  "triangles": 1840,
+  "kb": 73,
   "thickness": 0.135
  },
  {
   "group": "consumables",
   "name": "Moth Salve",
   "file": "consumables/Moth-Salve.glb",
-  "triangles": 3340,
-  "kb": 130,
+  "triangles": 3560,
+  "kb": 135,
   "thickness": 0.181
  },
  {
   "group": "consumables",
   "name": "Root Flask",
   "file": "consumables/Root-Flask.glb",
-  "triangles": 3584,
-  "kb": 133,
+  "triangles": 3752,
+  "kb": 136,
   "thickness": 0.197
  },
  {
   "group": "consumables",
   "name": "Smoke Pouch",
   "file": "consumables/Smoke-Pouch.glb",
-  "triangles": 4100,
-  "kb": 149,
+  "triangles": 4336,
+  "kb": 154,
   "thickness": 0.195
  },
  {
   "group": "consumables",
   "name": "Tide Flask",
   "file": "consumables/Tide-Flask.glb",
-  "triangles": 3588,
-  "kb": 135,
+  "triangles": 3760,
+  "kb": 139,
   "thickness": 0.196
  },
  {
   "group": "key-items",
   "name": "Coin",
   "file": "key-items/Coin.glb",
-  "triangles": 6096,
-  "kb": 233,
+  "triangles": 6248,
+  "kb": 236,
   "thickness": 0.22
  },
  {
   "group": "key-items",
   "name": "Elderwood Stag Spirit Bell",
   "file": "key-items/Elderwood-Stag-Spirit-Bell.glb",
-  "triangles": 3364,
-  "kb": 131,
+  "triangles": 3732,
+  "kb": 139,
   "thickness": 0.185
  },
  {
   "group": "key-items",
   "name": "Letter Satchel",
   "file": "key-items/Letter-Satchel.glb",
-  "triangles": 6016,
-  "kb": 232,
+  "triangles": 6340,
+  "kb": 239,
   "thickness": 0.22
  },
  {
   "group": "key-items",
   "name": "Letter Wyrm Spirit Bell",
   "file": "key-items/Letter-Wyrm-Spirit-Bell.glb",
-  "triangles": 2812,
-  "kb": 111,
+  "triangles": 3152,
+  "kb": 118,
   "thickness": 0.173
  },
  {
   "group": "key-items",
   "name": "Lunara Spirit Bell",
   "file": "key-items/Lunara-Spirit-Bell.glb",
-  "triangles": 3204,
-  "kb": 126,
+  "triangles": 3608,
+  "kb": 135,
   "thickness": 0.181
  },
  {
   "group": "key-items",
   "name": "Pip's Map",
   "file": "key-items/Pips-Map.glb",
-  "triangles": 5320,
-  "kb": 221,
+  "triangles": 5712,
+  "kb": 230,
   "thickness": 0.213
  },
  {
   "group": "key-items",
   "name": "Shipwright's Seal",
   "file": "key-items/Shipwrights-Seal.glb",
-  "triangles": 4500,
-  "kb": 182,
+  "triangles": 4668,
+  "kb": 186,
   "thickness": 0.219
  },
  {
   "group": "key-items",
   "name": "Treasure Map Scraps",
   "file": "key-items/Treasure-Map-Scraps.glb",
-  "triangles": 4984,
-  "kb": 192,
+  "triangles": 5564,
+  "kb": 204,
   "thickness": 0.175
  }
 ]

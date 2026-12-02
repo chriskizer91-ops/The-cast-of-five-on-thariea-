@@ -16,6 +16,7 @@ import json, os, io, sys
 import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt
+from skimage.measure import find_contours, approximate_polygon
 import trimesh
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,8 +29,20 @@ GROUPS = ["weapons", "reweaving", "wearable-gear", "consumables", "key-items"]
 
 GRID = 44          # grid squares across the item's longest side
 PUFF = 0.027       # how much the middle swells (world units per sqrt(squares))
+RIM = 0.012       # thickness kept at the very edge (so the side can be painted)
 MAX_PUFF = 0.11    # cap so big round things don't turn into balls
+WALL_RES = 200     # outline detail for the side walls (pixels across)
 TEX = 512          # texture size in pixels (longest side)
+
+
+def surface(H, gx, gy):
+    """Height of the front surface at a grid position (smooth blend of the four corners)."""
+    gh, gw = H.shape[0] - 1, H.shape[1] - 1
+    gx, gy = np.clip(gx, 0, gw), np.clip(gy, 0, gh)
+    i, j = min(int(gx), gw - 1), min(int(gy), gh - 1)
+    fx, fy = gx - i, gy - j
+    return max(RIM, (H[j, i] * (1 - fx) * (1 - fy) + H[j, i + 1] * fx * (1 - fy)
+                     + H[j + 1, i] * (1 - fx) * fy + H[j + 1, i + 1] * fx * fy))
 
 
 def build(path):
@@ -59,19 +72,16 @@ def build(path):
     dt = distance_transform_edt(np.pad(mask, 1))[1:-1, 1:-1]
     hc = np.minimum(PUFF * np.sqrt(dt), MAX_PUFF)
 
-    # heights at grid corners: 0 on the rim so front and back meet
+    # heights at grid corners; the rim keeps a little thickness so a side wall can close it
     H = np.zeros((gh + 1, gw + 1))
     used = np.zeros((gh + 1, gw + 1), bool)
     for j in range(gh + 1):
         for i in range(gw + 1):
-            nb = [(jj, ii) for jj in (j - 1, j) for ii in (i - 1, i)
-                  if 0 <= jj < gh and 0 <= ii < gw]
-            filled = [mask[p] for p in nb]
-            if any(filled):
+            vals = [hc[jj, ii] for jj in (j - 1, j) for ii in (i - 1, i)
+                    if 0 <= jj < gh and 0 <= ii < gw and mask[jj, ii]]
+            if vals:
                 used[j, i] = True
-            if len(nb) == 4 and all(filled):
-                H[j, i] = np.mean([hc[p] for p in nb])
-
+                H[j, i] = max(RIM, float(np.mean(vals)))
     size = max(w, h)
     verts, uvs, faces = [], [], []
     for side in (1, -1):
@@ -94,6 +104,33 @@ def build(path):
                     faces += [[a_, d_, b_], [b_, d_, c_]]
                 else:
                     faces += [[a_, b_, d_], [b_, c_, d_]]
+
+    # side walls: follow the picture's own outline (and the inside of any holes)
+    small = np.asarray(im.resize((max(8, round(w * WALL_RES / size)), max(8, round(h * WALL_RES / size))), Image.LANCZOS))[:, :, 3] / 255
+    k = w / small.shape[1]
+    gy, gx = np.gradient(small)
+    for c in find_contours(np.pad(small, 1), 0.5):
+        c = approximate_polygon(c - 1, tolerance=0.6)
+        if len(c) < 4:
+            continue
+        ring = []
+        for (cy, cx) in c[:-1]:
+            # step a little inward to pick up the edge colour for the wall
+            iy, ix = int(np.clip(round(cy), 0, small.shape[0] - 1)), int(np.clip(round(cx), 0, small.shape[1] - 1))
+            g = np.array([gy[iy, ix], gx[iy, ix]]); n = np.linalg.norm(g)
+            iny, inx = (cy, cx) + (g / n * 2.0 if n > 1e-6 else 0)
+            px, py = (cx + 0.5) * k, (cy + 0.5) * k
+            z = surface(H, px / cell, py / cell) * 1.04
+            u, v = np.clip((inx + 0.5) * k / w, 0, 1), np.clip(1 - (iny + 0.5) * k / h, 0, 1)
+            ring.append(((px - w / 2) / size, (h / 2 - py) / size, z, u, v))
+        base = len(verts)
+        for (x, y, z, u, v) in ring:
+            verts += [[x, y, z], [x, y, -z]]
+            uvs += [[u, v], [u, v]]
+        n = len(ring)
+        for t in range(n):
+            a_, b_ = base + 2 * t, base + 2 * ((t + 1) % n)
+            faces += [[a_, a_ + 1, b_], [b_, a_ + 1, b_ + 1], [a_, b_, a_ + 1], [b_, b_ + 1, a_ + 1]]
 
     mesh = trimesh.Trimesh(np.array(verts), np.array(faces), process=False)
     mat = trimesh.visual.material.PBRMaterial(
