@@ -6,6 +6,11 @@ proposal.
 ## December 3, 2026 (evening)
 - **The first Pip and Kore models are not good enough** (Chris): "the pip model is not good looking at all and the kore
   model not either."
+- **Character models: about 250,000 triangles baked onto a 50,000-triangle game model** (Chris, refining the line
+  below): "higher detailed faceted looking models using this art style, basically like a mock low poly faceted cel
+  model but done to a higher detail. I like 50,000 triangles because there will be five characters in the party. The
+  thing that has worked is a much more detailed model like 250,000 for the type of art, baked onto a 50,000 triangle
+  model." The look is the turnaround art itself: faceted planes with painted texture on each facet.
 - **In-game character models: at least 50,000 triangles** (Chris): "I think in game model should be 50,000 triangles at
   least maybe."
 - **The bar is the Eleven Altars witches** (Chris): "look at how good the eleven altars model is, we are just making
