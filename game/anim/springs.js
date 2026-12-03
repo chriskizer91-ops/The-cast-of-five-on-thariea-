@@ -25,6 +25,17 @@ export const IO_SPRINGS = [
   ['cloakBack', 0.22, 0.87, 22, 0.42], ['cloakSide_L', 0.24, 0.87, 20, 0.42], ['cloakSide_R', 0.24, 0.87, 20, 0.42], ['cloakFront_L', 0.26, 0.86, 20, 0.36], ['cloakFront_R', 0.26, 0.86, 20, 0.36]
 ];
 
+// Pip: his ears (stiff, nearly weightless; the tips' springs point up), his tail in four links (the tip loosest), the coat's five
+// panels, the capelet's five, and his satchel. Lengths from Pip.glb. His sword and blade are left to the clips.
+export const PIP_SPRINGS = [
+  ['ear_L', 0.42, 0.8, 10, 0, 0.05], ['ear_R', 0.42, 0.8, 10, 0, 0.05], ['earTip_L', 0.3, 0.82, 16, -0.04, 0.05], ['earTip_R', 0.3, 0.82, 16, -0.04, 0.05],
+  ['tail1', 0.3, 0.86, 14], ['tail2', 0.22, 0.87, 20], ['tail3', 0.16, 0.88, 26], ['tail4', 0.12, 0.9, 30, 0.06],
+  ['coatBack', 0.3, 0.85, 18, 0.32], ['coatSide_L', 0.32, 0.85, 18, 0.27], ['coatSide_R', 0.32, 0.85, 18, 0.27], ['coatFront_L', 0.36, 0.83, 14, 0.16], ['coatFront_R', 0.36, 0.83, 14, 0.16],
+  ['capeBack', 0.4, 0.82, 14, 0.14], ['capeSide_L', 0.42, 0.82, 14, 0.12], ['capeSide_R', 0.42, 0.82, 14, 0.12], ['capeFront_L', 0.45, 0.8, 12, 0.075], ['capeFront_R', 0.45, 0.8, 12, 0.075],
+  ['satchel', 0.2, 0.88, 22, 0.06, 1]
+];
+PIP_SPRINGS.front = /Front/;      // his coat's front panels are kept in front of his legs
+
 export function makeSprings(THREE, root, list) {
   const V = () => new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _a = V(), _b = V(), _o = V(), _t = V();
   const B = {}; root.traverse((o) => { if (o.isBone) B[o.name] = o; });
@@ -42,7 +53,7 @@ export function makeSprings(THREE, root, list) {
   // so each is kept in front of any leg point at its own height (within its half-width), swinging forward over a knee as
   // it comes up in a stride instead of letting it show through. Sizes in her own units.
   const LEGS = [['thigh_R', 'shin_R', 'foot_R'], ['thigh_L', 'shin_L', 'foot_L']].filter((l) => l.every((n) => B[n])).map((l) => l.map((n) => B[n]));
-  const FRONT = new Set(S.filter((s) => /front|^skirt_F/.test(s.b.name)));
+  const FRONT = new Set(S.filter((s) => (list.front || /front|^skirt_F/).test(s.b.name)));
   const LEG_PTS = [[0, 0.5, 0.075], [1, 0, 0.07], [1, 0.4, 0.06], [1, 0.75, 0.055]];     // [thigh 0 / shin 1, how far down it, thickness]
   const legP = LEGS.flatMap(() => LEG_PTS.map(() => [V(), 0])), _ka = V(), _kb = V(), _f = V(), _sd = V(), _c = V();
   let HALF_W = 0.1;

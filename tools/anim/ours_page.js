@@ -19,7 +19,7 @@ window.init = async function (rest, glb, fxUrl, hero) {
   heroA = await loadHero(glb);                       // for the retarget, at its own size
   heroB = await loadHero(glb);                       // for the pictures, at Moon Faire's size
   if (HERO.scale === 'auto') { heroA.updateMatrixWorld(true); let hy = 0; heroA.traverse((o) => { if (o.isBone && o.name === 'hips') hy = o.getWorldPosition(new THREE.Vector3()).y; }); MF_SCALE = hy / rest.hips; }      // our hips against hers
-  RT = makeRetarget(THREE, heroA, { rest, scale: MF_SCALE, profile: HERO.profile, handMid: HERO.handMid, book: !!HERO.book, maxWrist: HERO.maxWrist });
+  RT = makeRetarget(THREE, heroA, { rest, scale: MF_SCALE, profile: HERO.profile, handMid: HERO.handMid, book: !!HERO.book, maxWrist: HERO.maxWrist, blade: HERO.blade, fingers: HERO.fingers, head: HERO.head });
   R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   R.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(R.domElement);
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x15111c);
@@ -40,7 +40,8 @@ window.retargetMove = function (raw, opts) {
   let err = 0, slide = 0, prev = null, prevMF = null;
   const anyBook = raw.frames.some((f) => f.book && f.book.k > 0);
   for (const f of raw.frames) {
-    RT.apply(f); const r = RT.read(); const fr = { q: r.q, p: { hips: r.p } }; if (r.book && anyBook) { fr.q.book = r.book.q; fr.p.book = r.book.p; } frames.push(fr); err = Math.max(err, r.footErr);
+    RT.apply(f, raw.blade); const r = RT.read(); const fr = { q: r.q, p: { hips: r.p } }; if (r.book && anyBook) { fr.q.book = r.book.q; fr.p.book = r.book.p; }
+    if (r.blade) { fr.q.blade = r.blade.q; fr.p.blade = r.blade.p; } frames.push(fr); err = Math.max(err, r.footErr);
     const mf = [f.p.footR, f.p.footL];
     if (prev) for (let k = 0; k < 2; k++) { const dm = Math.hypot(...mf[k].map((x, i) => x - prevMF[k][i])), d = Math.hypot(...r.feet[k].map((x, i) => x - prev[k][i])); if (dm < 1e-4) slide = Math.max(slide, d); }
     prev = r.feet; prevMF = mf;
@@ -93,7 +94,7 @@ window.compose = async function (o) {
     for (let i = 0; i < n; i++) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(i * w + 6, y + lab + h - 30, 78, 24); g.fillStyle = '#fff'; g.font = '16px sans-serif'; g.fillText(o.times[i].toFixed(2) + ' s', i * w + 12, y + lab + h - 12); }
     g.strokeStyle = '#2c2338'; g.lineWidth = 2; for (let i = 1; i < n; i++) { g.beginPath(); g.moveTo(i * w, y + lab); g.lineTo(i * w, y + lab + h); g.stroke(); }
   };
-  row(top, head, 'Moon Faire (Coven)'); row(bot, head + h + lab, 'Ours (' + HERO.name + '.glb)');
+  row(top, head, o.mfLabel || 'Moon Faire (Coven)'); row(bot, head + h + lab, 'Ours (' + HERO.name + '.glb)');
   return cv.toDataURL('image/png');
 };
 

@@ -21,7 +21,17 @@ const HEROES = {
     opts: { name: 'Io', scale: 'auto', springs: 'IO_SPRINGS', fx: 'makeIoFx', foe: [0, 0.7, 2.4], book: true, handMid: [-0.004, -0.036, 0.005], maxWrist: 1.65,
       // her body at rest (Io.glb, cloak and capes, no arms, book, hat or hair): [height, half width, front, back]
       profile: [[0.36, 0.188, 0.179, -0.158], [0.40, 0.175, 0.163, -0.151], [0.44, 0.167, 0.154, -0.145], [0.48, 0.153, 0.137, -0.13], [0.52, 0.186, 0.126, -0.112], [0.56, 0.181, 0.098, -0.102],
-        [0.60, 0.154, 0.078, -0.089], [0.64, 0.155, 0.081, -0.095], [0.68, 0.145, 0.081, -0.135], [0.72, 0.144, 0.057, -0.119], [0.76, 0.127, 0.073, -0.091]] } }
+        [0.60, 0.154, 0.078, -0.089], [0.64, 0.155, 0.081, -0.095], [0.68, 0.145, 0.081, -0.135], [0.72, 0.144, 0.057, -0.119], [0.76, 0.127, 0.073, -0.091]] } },
+  pip: { name: 'Pip', moves: 'pip.moves.json', glb: '/assets/3d/characters/Pip.glb', fx: 'game/fx/pip.js', mf: '/tools/anim/mf_pip.html', proof: 'docs/pip/anim',
+    source: 'Moon Faire Callisto (Coven of the Moon Faire, ranger_lod.js: his body, his sword and his fingers) and Io (io_lod.js with io-new-moves.frag.js: the item), sampled and retargeted by tools/anim/bake.cjs',
+    opts: { name: 'Pip', scale: 'auto', springs: 'PIP_SPRINGS', fx: 'makePipFx', foe: [2.6, 0.7, 0], handMid: [0.001, -0.036, 0.006], maxWrist: 1.4, head: { c: [0, 0.05, 0.02], r: 0.1 },
+      // his sword (Pip.glb, the 'blade' bone's vertices): toward the tip, and across the edges; his right hand at rest: along the fingers, the back of the hand
+      blade: { tip: [0.134, -0.981, 0.142], edge: [0.949, 0.168, 0.268], hand: { d: [-0.2181, -0.9755, 0.03], n: [-0.798, 0.196, 0.5699] },
+        rel: [0.57923, -0.40558, -0.66446, 0.24184] },       // Callisto's sword in her right hand's frame, on guard: how he holds it when no sword of hers leads
+      fingers: { w: [-0.5618, -0.1004, 0.8212] },       // his left hand's width (the curl axis; mirrored for the right)
+      // his body at rest (Pip.glb: coat, capelet and belt, no arms, tail, satchel or sword): [height, half width, front, back]
+      profile: [[0.24, 0.144, 0.091, -0.105], [0.28, 0.152, 0.093, -0.104], [0.32, 0.148, 0.104, -0.103], [0.36, 0.141, 0.141, -0.101], [0.40, 0.133, 0.135, -0.097], [0.44, 0.125, 0.127, -0.093],
+        [0.48, 0.114, 0.115, -0.086], [0.52, 0.101, 0.113, -0.08], [0.56, 0.16, 0.106, -0.128], [0.60, 0.18, 0.102, -0.113], [0.64, 0.153, 0.10, -0.10], [0.68, 0.113, 0.097, -0.08], [0.72, 0.079, 0.054, -0.067]] } }
 };
 const HERO = HEROES[arg('--hero', 'kore')];
 const MOVES = JSON.parse(fs.readFileSync(arg('--moves', path.join(__dirname, HERO.moves)), 'utf8'));
@@ -31,7 +41,7 @@ const PROOF = path.resolve(arg('--proof', path.join(ROOT, HERO.proof)));
 // Io's moves live in io_plus.js, which Coven's own make-io.mjs puts together (io_lod.js + io-new-moves.frag.js). It is made
 // here into a scratch folder outside both repos and served at /mfx/; Coven's folder is never written to.
 const MFX = fs.mkdtempSync(path.join(require('os').tmpdir(), 'five-mfx-'));
-if (HERO.name === 'Io') require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'docs/spells/moonfaire/render/make-io.mjs'), path.join(MFX, 'io_plus.js')], { env: Object.assign({}, process.env, { MF: COVEN }), stdio: 'inherit' });
+if (HERO.name === 'Io' || HERO.name === 'Pip') require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'docs/spells/moonfaire/render/make-io.mjs'), path.join(MFX, 'io_plus.js')], { env: Object.assign({}, process.env, { MF: COVEN }), stdio: 'inherit' });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png' };
 
 function serve() {
@@ -150,10 +160,11 @@ function shrink(f) {
       if (ONLY && !ONLY.includes(mv.name)) continue;
       for (const st of [].concat(mv.strip || [])) {
       const t1 = Date.now();
-      const job = Object.assign({ w: 520, h: 520, foe: false }, st, { kind: mv.sample.kind, src: mv.sample.src, period: mv.sample.period, speed: mv.sample.speed, warm: mv.sample.warm, then: mv.sample.then, move: mv.name });
+      const job = Object.assign({ w: 520, h: 520, foe: false }, st, { kind: mv.sample.kind, who: mv.sample.who, holdAt: mv.sample.holdAt, src: mv.sample.src, period: mv.sample.period, speed: mv.sample.speed, warm: mv.sample.warm, then: mv.sample.then, move: mv.name });
       const mf = await A.evaluate((j) => renderRow(j), job);
       const ours = await B.evaluate(([j, f]) => renderRow(j, f), [job, file]);
-      const png = await B.evaluate((o) => compose(o), { mf, ours, times: st.times, title: st.title || (HERO.name + ': ' + mv.label), scale: st.scale || 0.5 });
+      const mfLabel = HERO.name === 'Pip' ? 'Moon Faire (Coven), from ' + mv.src : null;       // which witch his move comes from
+      const png = await B.evaluate((o) => compose(o), { mf, ours, times: st.times, title: st.title || (HERO.name + ': ' + mv.label), scale: st.scale || 0.5, mfLabel });
       const f = path.join(PROOF, st.file || (HERO.name.toLowerCase() + '-' + mv.name + '.png')); fs.writeFileSync(f, Buffer.from(png.split(',')[1], 'base64'));
       if (fs.statSync(f).size > 390 * 1024) shrink(f);
       console.log('strip', f, (fs.statSync(f).size / 1024).toFixed(0) + ' KB', ((Date.now() - t1) / 1000).toFixed(0) + 's');

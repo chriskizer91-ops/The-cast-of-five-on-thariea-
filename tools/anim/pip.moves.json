@@ -1,0 +1,358 @@
+[
+ {
+  "name": "idle",
+  "label": "idle: Callisto's idle, 4 s loop",
+  "src": "Callisto: idle",
+  "dur": 4,
+  "loop": "crossfade",
+  "sample": {
+   "kind": "loop",
+   "src": "idle"
+  },
+  "strip": {
+   "times": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "walk",
+  "label": "walk: Callisto's walk, 1.02 s stride loop",
+  "src": "Callisto: walk",
+  "dur": 1.02,
+  "loop": "close",
+  "sample": {
+   "kind": "loop",
+   "src": "walk",
+   "warm": 240
+  },
+  "strip": {
+   "times": [
+    0,
+    0.255,
+    0.51,
+    0.765
+   ],
+   "cam": {
+    "pos": [
+     2.9,
+     1.15,
+     0.7
+    ],
+    "look": [
+     0,
+     0.88,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "jog",
+  "label": "jog: Callisto's jog, 0.72 s stride loop",
+  "src": "Callisto: jog",
+  "dur": 0.72,
+  "loop": "close",
+  "sample": {
+   "kind": "loop",
+   "src": "jog",
+   "warm": 300
+  },
+  "strip": {
+   "times": [
+    0,
+    0.18,
+    0.36,
+    0.54
+   ],
+   "cam": {
+    "pos": [
+     2.9,
+     1.15,
+     0.7
+    ],
+    "look": [
+     0,
+     0.88,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "battle",
+  "label": "battle stance: Callisto on guard with her sword drawn (her sword move held at 0.85 s), breathing, 4 s loop",
+  "src": "Callisto: sword (held on guard) + idle",
+  "dur": 4,
+  "loop": "crossfade",
+  "sample": {
+   "kind": "hold",
+   "src": "sword",
+   "holdAt": 0.85
+  },
+  "strip": {
+   "times": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "cam": {
+    "pos": [
+     1.6,
+     1.25,
+     3.3
+    ],
+    "look": [
+     0.25,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "title": "Pip: battle stance (Callisto on guard, sword drawn), 4 s loop"
+  }
+ },
+ {
+  "name": "hurt",
+  "label": "hurt: Callisto's hit, sword in hand",
+  "src": "Callisto: hit",
+  "sample": {
+   "kind": "move",
+   "src": "hit",
+   "blade": "hand"
+  },
+  "strip": {
+   "times": [
+    0.1,
+    0.3,
+    0.6,
+    1.0
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "hurt_big",
+  "label": "big hurt: Callisto's hard hit, sword in hand",
+  "src": "Callisto: hard",
+  "sample": {
+   "kind": "move",
+   "src": "hard",
+   "blade": "hand"
+  },
+  "strip": {
+   "times": [
+    0.2,
+    0.6,
+    1.2,
+    2.0
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "faint",
+  "label": "faint: Callisto's fall, held down",
+  "src": "Callisto: fall (held at 3 s)",
+  "dur": 3,
+  "hold": true,
+  "sample": {
+   "kind": "move",
+   "src": "fall",
+   "dur": 3,
+   "blade": "hand"
+  },
+  "strip": {
+   "times": [
+    0.3,
+    0.8,
+    1.5,
+    3.0
+   ],
+   "cam": {
+    "pos": [
+     1.6,
+     1.3,
+     3.2
+    ],
+    "look": [
+     -0.1,
+     0.55,
+     0.1
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "win",
+  "label": "win: Callisto's cheer",
+  "src": "Callisto: cheer",
+  "sample": {
+   "kind": "move",
+   "src": "cheer",
+   "blade": "sheath"
+  },
+  "strip": {
+   "times": [
+    0.2,
+    0.5,
+    0.9,
+    1.4
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "dodge",
+  "label": "dodge: Callisto's dodge, sword in hand",
+  "src": "Callisto: dodge",
+  "sample": {
+   "kind": "move",
+   "src": "dodge",
+   "blade": "hand"
+  },
+  "strip": {
+   "times": [
+    0.1,
+    0.25,
+    0.5,
+    0.9
+   ],
+   "cam": {
+    "pos": [
+     0.6,
+     1.2,
+     3.4
+    ],
+    "look": [
+     -0.2,
+     0.85,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "item",
+  "label": "item: Io's herb, played 2.4 times as fast (he kneels, picks a sprig and smells it)",
+  "src": "Io: herb (x2.4)",
+  "hitsS": [
+   1.25
+  ],
+  "sample": {
+   "kind": "move",
+   "who": "io",
+   "src": "herb",
+   "speed": 2.4,
+   "blade": "sheath"
+  },
+  "strip": {
+   "times": [
+    0.3,
+    0.7,
+    1.25,
+    1.8
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ }
+]

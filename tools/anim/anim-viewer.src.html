@@ -36,7 +36,7 @@ nav{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(12px + var(--s
 #who button.on{border-color:var(--gold);color:var(--gold)}
 #msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);font:15px system-ui,sans-serif;pointer-events:none}
 </style>
-<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js","gltf":"../../lib/three/jsm/loaders/GLTFLoader.js","orbit":"../../lib/three/jsm/controls/OrbitControls.js","five/clips":"../../game/anim/clips.js","five/springs":"../../game/anim/springs.js","five/fx-kit":"../../game/fx/kit.js","five/fx-kore":"../../game/fx/kore.js","five/fx-io":"../../game/fx/io.js","five/fx-battle":"../../game/fx/battle.js","five/sound":"../../game/sound/sound.js"}}</script>
+<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js","gltf":"../../lib/three/jsm/loaders/GLTFLoader.js","orbit":"../../lib/three/jsm/controls/OrbitControls.js","five/clips":"../../game/anim/clips.js","five/springs":"../../game/anim/springs.js","five/fx-kit":"../../game/fx/kit.js","five/fx-kore":"../../game/fx/kore.js","five/fx-io":"../../game/fx/io.js","five/fx-pip":"../../game/fx/pip.js","five/fx-battle":"../../game/fx/battle.js","five/sound":"../../game/sound/sound.js"}}</script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -55,11 +55,10 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'gltf';
 import { OrbitControls } from 'orbit';
 import { clipsFromFile } from 'five/clips';
-import { makeSprings, KORE_SPRINGS, IO_SPRINGS } from 'five/springs';
+import * as SPRINGS from 'five/springs';
 import { setFxQuality } from 'five/fx-kit';
-import { makeKoreFx, KORE_SOUNDS } from 'five/fx-kore';
-import { makeIoFx, IO_SOUNDS } from 'five/fx-io';
 import { makeSound } from 'five/sound';
+const { makeSprings } = SPRINGS;
 
 // a small line on screen for anything that goes wrong, so a failure shows instead of a blank picture
 const errEl = document.getElementById('err'); let errN = 0;
@@ -68,21 +67,28 @@ addEventListener('error', (e) => oops('page', e.error || e.message));
 addEventListener('unhandledrejection', (e) => oops('page', e.reason));
 
 let q; try { q = new URLSearchParams(location.search); } catch (e) { q = new URLSearchParams(''); }      // a file opened from a phone's Downloads (content://) may not show its address
-// the heroes: Kore's foe stands 2.6 m to her left (+x), as in Moon Faire; Io's stands in front of her (+z)
+// the heroes: Kore's foe stands 2.6 m to her left (+x), as in Moon Faire; Io's stands in front of her (+z); Pip's to his left, as
+// Kore's (Callisto's sword cuts that way). Each hero's spell lights and sounds are loaded with the hero (mod: the module; make and
+// snd: what it gives). A packed file carries only some of the heroes (tools/anim/build_viewer.py): the others are left out here.
 const HEROES = {
-  kore: { name: 'Kore', glb: '../../assets/3d/characters/Kore.glb', anims: '../../assets/3d/anims/Kore.anims.json', springs: KORE_SPRINGS, fx: makeKoreFx, sounds: KORE_SOUNDS, first: 'g_rebuke',
+  kore: { name: 'Kore', glb: '../../assets/3d/characters/Kore.glb', anims: '../../assets/3d/anims/Kore.anims.json', springs: 'KORE_SPRINGS', mod: 'five/fx-kore', make: 'makeKoreFx', snd: 'KORE_SOUNDS', first: 'g_rebuke',
     foe: [2.6, 0.7, 0], others: [[3.6, -1.4], [1.8, -2.0]],
     cams: { wide: [[-1.4, 2.2, 8.6, 1.3, 1.2, -0.3], [-3.6, 2.8, 12.0, 1.2, 1.2, -0.3]], foe: [[-0.9, 1.6, 6.2, 1.25, 0.95, 0], [-2.6, 2.0, 8.4, 1.05, 0.95, 0]] } },
-  io: { name: 'Io', glb: '../../assets/3d/characters/Io.glb', anims: '../../assets/3d/anims/Io.anims.json', springs: IO_SPRINGS, fx: makeIoFx, sounds: IO_SOUNDS, first: 'crescent',
+  io: { name: 'Io', glb: '../../assets/3d/characters/Io.glb', anims: '../../assets/3d/anims/Io.anims.json', springs: 'IO_SPRINGS', mod: 'five/fx-io', make: 'makeIoFx', snd: 'IO_SOUNDS', first: 'crescent',
     foe: [0, 0.7, 2.4], others: [[-1.3, 3.3], [1.4, 3.1]], self: ['win', 'item', 'faint', 'hurt', 'garden', 'revive', 'cradle', 'lunara', 'envoi'],
-    cams: { wide: [[5.2, 2.4, 2.4, 0, 1.1, 1.3], [4.6, 2.9, 8.6, 0, 1.1, 1.2]], foe: [[6.2, 1.6, -0.9, 0, 0.95, 1.25], [8.4, 2.0, -1.4, 0, 0.95, 1.05]] } }
+    cams: { wide: [[5.2, 2.4, 2.4, 0, 1.1, 1.3], [4.6, 2.9, 8.6, 0, 1.1, 1.2]], foe: [[6.2, 1.6, -0.9, 0, 0.95, 1.25], [8.4, 2.0, -1.4, 0, 0.95, 1.05]] } },
+  pip: { name: 'Pip', glb: '../../assets/3d/characters/Pip.glb', anims: '../../assets/3d/anims/Pip.anims.json', springs: 'PIP_SPRINGS', mod: 'five/fx-pip', make: 'makePipFx', snd: 'PIP_SOUNDS', first: 'battle',
+    foe: [2.6, 0.7, 0], others: [[3.6, -1.4], [1.8, -2.0]], self: ['win', 'item', 'faint', 'hurt', 'hurt_big'],
+    cams: { wide: [[-1.4, 2.2, 8.6, 1.3, 1.2, -0.3], [-3.6, 2.8, 12.0, 1.2, 1.2, -0.3]], foe: [[-0.9, 1.6, 6.2, 1.25, 0.95, 0], [-2.6, 2.0, 8.4, 1.05, 0.95, 0]] } }
 };
-let heroKey = (q.get('hero') || 'kore').toLowerCase(); if (!HEROES[heroKey]) heroKey = 'kore';
+const D = window.__FIVE || {};
+if (D.heroes) for (const k of Object.keys(HEROES)) if (!D.heroes[k]) delete HEROES[k];
+let heroKey = (q.get('hero') || '').toLowerCase(); if (!HEROES[heroKey]) heroKey = Object.keys(HEROES)[0];
 let HERO = HEROES[heroKey];
 const NAMES = { idle: 'Idle', walk: 'Walk', run: 'Run', battle: 'Battle stance', hurt_laugh: 'Hurt (laugh)', hurt_dust: 'Hurt (dust off)', faint: 'Faint', win: 'Win', g_rebuke: 'Gilded Rebuke',
   taunt_attack: 'Attack Taunt', taunt_heal: 'Heal Taunt', charge_fate: 'Charge & Fate', g_seal: 'Sealed Fate', g_curtain: 'Curtain Call', doom_dance: 'Doom Dance',
   ill_omen: 'Ill Omen', jest_sparks: 'Jest Sparks', hush: 'Hush', stop: 'Stop', gravity: 'Gravity', royal_reversal: 'Royal Reversal', against_all_odds: 'Against All Odds', last_toll: 'The Last Toll', mirage: 'Mirage',
-  jog: 'Jog', defend: 'Defend', hurt: 'Hurt', dodge: 'Dodge', item: 'Item', crescent: 'Harvest Crescent',
+  jog: 'Jog', defend: 'Defend', hurt: 'Hurt', hurt_big: 'Big hurt', dodge: 'Dodge', item: 'Item', crescent: 'Harvest Crescent',
   flame: 'Flame Bolt', starbolt: 'Starbolt', tidewhisper: 'Tidewhisper', gale: 'Gale Knot', blades: 'Crescent Blades', briars: 'Nightbloom Briars', rootsnare: 'Rootsnare',
   mend: 'Lunar Mend', moondew: 'Moondew', remedy: 'Bitter Remedy', moonsteel: 'Moonsteel', harvest: 'Harvest Moon', waxing: 'Waxing Light', moonlight: 'Moonlight', twin_moons: 'Twin Moons',
   salve: 'Silverleaf Salve', garden: 'Moonflower Garden', garden_moon: 'Garden Beneath the Moon', thorn: 'Thornwake', cradle: 'Bramble Cradle', revive: 'Rootbound Return',
@@ -108,26 +114,27 @@ const controls = new OrbitControls(camera, cv); controls.enableDamping = true; c
 
 const msg = document.getElementById('msg');
 async function bytesOf(url, inline) { if (inline) { const b = atob(inline), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; } return (await fetch(url)).arrayBuffer(); }
-const D = window.__FIVE || {};
 const snd = makeSound();
 // one hero at a time on the stage: switching unloads one and loads the other (no page reload: a file opened from a phone's
 // Downloads may not be able to change its own address)
-let hero = null, stage = null, file = null, clips = null, mixer = null, springs = null, fx = null;
+let hero = null, stage = null, file = null, clips = null, mixer = null, springs = null, fx = null, heroSounds = {}, homeP = [];
 async function loadHero(k) {
   const H = HEROES[k], inl = (D.heroes && D.heroes[k]) || {};
   const gltf = await new GLTFLoader().parseAsync(await bytesOf(H.glb, inl.glb), '');
-  const f = inl.anims || await (await fetch(H.anims)).json();
+  const f = inl.anims || await (await fetch(H.anims)).json(), M = await import(H.mod);
   if (fx) { try { fx.dispose(); } catch (e) { oops('unload', e); } }
   if (mixer) mixer.stopAllAction(); if (stage) scene.remove(stage);
   heroKey = k; HERO = H; file = f;
   hero = gltf.scene; hero.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
   stage = new THREE.Group(); stage.scale.setScalar(1 / (file.scale || 0.61)); stage.add(hero); scene.add(stage);      // the fight draws heroes at Moon Faire's size, so their spell lights keep their numbers
-  clips = clipsFromFile(THREE, file); mixer = new THREE.AnimationMixer(hero); springs = makeSprings(THREE, hero, H.springs);
-  fx = H.fx({ hero, scene, camera, clips });
+  homeP = []; hero.traverse((o) => { if (o.isBone) homeP.push([o, o.position.clone()]); });      // where each bone rests (a clip may move a bone a later one leaves alone: his sword)
+  clips = clipsFromFile(THREE, file); mixer = new THREE.AnimationMixer(hero); springs = makeSprings(THREE, hero, SPRINGS[H.springs]);
+  fx = M[H.make]({ hero, scene, camera, clips }); heroSounds = M[H.snd] || {};
   foe.position.set(...H.foe); H.others.forEach(([x, z], i) => others[i].position.set(x, 0.7, z));
   for (const b of whoEl.children) b.classList.toggle('on', b.dataset.k === k);
 }
 const whoEl = document.getElementById('who');
+if (Object.keys(HEROES).length < 2) whoEl.style.display = 'none';
 for (const k of Object.keys(HEROES)) { const b = document.createElement('button'); b.textContent = HEROES[k].name; b.dataset.k = k; b.onclick = () => switchHero(k); whoEl.appendChild(b); }
 await loadHero(heroKey);
 msg.remove();
@@ -178,7 +185,7 @@ function frameCamera() {
 }
 function step(d) { const t0 = t; mixer.update(d); springs.update(d); stateAt(t0, t0 + d); fx.update(d); t += d; }
 function resetTo(time) {                               // springs and lights depend on what came before: replay from the start
-  mixer.stopAllAction(); hero.traverse((o) => { if (o.isBone) o.quaternion.identity(); });
+  mixer.stopAllAction(); hero.traverse((o) => { if (o.isBone) o.quaternion.identity(); }); for (const [b, p] of homeP) b.position.copy(p);
   const c = clip(); action = mixer.clipAction(c); action.reset(); action.setLoop(looping() ? THREE.LoopRepeat : THREE.LoopOnce); action.clampWhenFinished = true; action.play();
   springs.reset(); fx.reset(); startState(); if (fx.has(move)) fx.play(move); else fx.stop();
   mixer.update(0); springs.update(0); t = 0; stateAt(-1, 0); fx.update(0);
@@ -187,7 +194,7 @@ function resetTo(time) {                               // springs and lights dep
 }
 // the sounds of a move, at their moments (only while it plays forward, and only once the sound has been turned on)
 function sounds(t0, t1) {
-  const list = HERO.sounds[move]; if (!list || !snd.ready || snd.muted) return;
+  const list = heroSounds[move]; if (!list || !snd.ready || snd.muted) return;
   for (const [at, name, ...args] of list) if (at >= t0 && at < t1) { try { snd.play(name, ...args); } catch (e) { oops('sound ' + name, e); } }
 }
 function choose(m) {
@@ -246,7 +253,7 @@ renderer.setAnimationLoop((now) => {
 });
 window.__viewerReady = true;
 window.__seek = (time) => { playing = false; playBtn.textContent = '▶'; try { resetTo(time); } catch (e) { oops('seek', e); } show(); };
-window.__choose = (m) => choose(m); window.__snd = snd; window.__hero = (k) => switchHero(k);
+window.__choose = (m) => choose(m); window.__view = (c) => { camera.position.set(c[0], c[1], c[2]); controls.target.set(c[3], c[4], c[5]); controls.update(); }; window.__snd = snd; window.__hero = (k) => switchHero(k);
 </script>
 </body>
 </html>

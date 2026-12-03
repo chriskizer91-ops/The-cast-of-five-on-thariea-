@@ -52,7 +52,7 @@ export function makeRetarget(THREE, root, opts) {
   // height band): [height, half width, front, back] in rest space; read in the hips' frame below 0.62, the chest's above
   const PROF = opts.profile || [[0.42, 0.17, 0.135, -0.14], [0.48, 0.18, 0.125, -0.12], [0.52, 0.205, 0.117, -0.11], [0.56, 0.20, 0.112, -0.10],
     [0.60, 0.178, 0.105, -0.09], [0.64, 0.148, 0.106, -0.086], [0.68, 0.122, 0.106, -0.085], [0.72, 0.112, 0.078, -0.08], [0.75, 0.095, 0.06, -0.07]];
-  const HEAD = { c: V(0, 0.06, 0.01), r: 0.088 };       // the hood, round the head bone
+  const HEAD = opts.head ? { c: V(...opts.head.c), r: opts.head.r } : { c: V(0, 0.06, 0.01), r: 0.088 };       // the hood, round the head bone
   const MARGIN = 0.022;                                  // half a hand's thickness
   // the middle of each hand, from its wrist, in the hand's own frame (from the hand's vertices at rest)
   const handMid = opts.handMid ? { R: V(...opts.handMid), L: V(-opts.handMid[0], opts.handMid[1], opts.handMid[2]) } : { R: V(-0.012, -0.03, 0.006), L: V(0.012, -0.03, 0.006) };
@@ -101,7 +101,7 @@ export function makeRetarget(THREE, root, opts) {
 
   const footErr = { R: 0, L: 0 }, footAt = { R: null, L: null };
   // apply one frame: f = { q: { mfBone: [x,y,z,w] }, p: { mfBone: [x,y,z] }, spin }
-  function apply(f) {
+  function apply(f, mode) {
     const mq = {}, mp = {};
     for (const k in f.q) mq[k] = new THREE.Quaternion(...f.q[k]);
     for (const k in f.p) mp[k] = V(...f.p[k]);
@@ -164,6 +164,66 @@ export function makeRetarget(THREE, root, opts) {
     }
     root.updateMatrixWorld(true);
     placeBook(f.book, mq, mp);
+    placeBlade(f, mq, mode);
+    placeFingers(f);
+  }
+  // Pip's sword ('blade': its bone at the middle of the grip, a child of the hips). In its scabbard it sits at rest; drawn, its grip
+  // is at grip_R and it lies in his hand the way Callisto's sword lies in hers (her sword measured in her hand's frame, carried into
+  // his hand's frame). Between the two it slides out along its scabbard as hers does, then goes to his hand.
+  // mode: 'hand' (held, as she holds it on guard), 'sheath' (left in its scabbard), or null (as Callisto's sword is, if she has it out)
+  const BL = opts.blade ? (() => {
+    const o = opts.blade, tip = V(...o.tip).normalize(), edge = V(...o.edge); edge.addScaledVector(tip, -edge.dot(tip)).normalize();
+    const Mo = new THREE.Matrix4().makeBasis(edge, tip, V().crossVectors(edge, tip)), MoT = Mo.clone().transpose();
+    // his right hand at rest: e1 along the fingers, e2 out of the palm, e3 toward the thumb; Moon Faire's right hand the same way
+    const d = V(...o.hand.d).normalize(), p = V(...o.hand.n).negate(); p.addScaledVector(d, -p.dot(d)).normalize();
+    const Bp = new THREE.Matrix4().makeBasis(d, p, V().crossVectors(d, p));
+    const a = 15 * Math.PI / 180, Bm = new THREE.Matrix4().makeBasis(V(-Math.sin(a), -Math.cos(a), 0), V(Math.cos(a), -Math.sin(a), 0), V(0, 0, 1));
+    const C = Bp.clone().multiply(Bm.clone().transpose());
+    // held without a sword of hers to follow: the grip across his palm, the blade out past his thumb, 35 degrees toward his fingers
+    const b = 35 * Math.PI / 180, e1 = V().setFromMatrixColumn(Bp, 0), e3 = V().setFromMatrixColumn(Bp, 2);
+    const ht = e1.clone().multiplyScalar(Math.sin(b)).addScaledVector(e3, Math.cos(b)), he = e1.clone().multiplyScalar(Math.cos(b)).addScaledVector(e3, -Math.sin(b));
+    const Hm = new THREE.Matrix4().makeBasis(he, ht, V().crossVectors(he, ht));
+    const Ci = Q().setFromRotationMatrix(C).invert();
+    const rel = o.rel ? new THREE.Quaternion(...o.rel) : null;
+    return { tip, MoT, C, Ci, Hm, rel, len: o.slideLen || 0.25, mfLen: o.mfSlide || 0.585, near: o.near || [0.075, 0.16] };
+  })() : null;
+  let bladeOut = null;
+  const _mA = new THREE.Matrix4(), _mB = new THREE.Matrix4();
+  function placeBlade(f, mq, mode) {
+    bladeOut = null; if (!BL || !B.blade || !B.grip_R) return;
+    const bl = B.blade; bl.quaternion.identity(); bl.position.copy(home.blade); bl.updateMatrixWorld(true);
+    const sw = f.sword, kh = mode === 'hand' ? 1 : mode === 'sheath' || !sw ? 0 : 1 - smooth(BL.near[0], BL.near[1], sw.hand);
+    const slide = mode || !sw ? 0 : Math.min(1, sw.slide / BL.mfLen) * BL.len;
+    // in the scabbard (slid out along it): in the hips' frame the blade's rest turn is none, so the slide is along its rest axis
+    bl.position.addScaledVector(BL.tip, -slide); bl.updateMatrixWorld(true);
+    if (kh > 1e-4) {
+      const restP = wp(bl), restQ = wq(bl);
+      let held, hq = wq(B.hand_R);
+      if ((mode === 'hand' || !sw) && !BL.rel) held = _mA.makeRotationFromQuaternion(hq).multiply(BL.Hm).multiply(BL.MoT);
+      else {
+        // his hand turns so that his palm and fingers point where hers do (his hand rests turned about 35 degrees from hers), so
+        // the sword in it points where hers does
+        setWorldQ(B.hand_R, hq.clone().multiply(Q().slerp(BL.Ci, kh))); hq = wq(B.hand_R);
+        const rel = mode === 'hand' || !sw ? BL.rel : inv(mq.handR).multiply(new THREE.Quaternion(...sw.q));          // her sword in her hand's frame (held: as on guard)
+        held = _mA.makeRotationFromQuaternion(hq).multiply(BL.C).multiply(_mB.makeRotationFromQuaternion(rel)).multiply(BL.MoT); }
+      const Qh = Q().setFromRotationMatrix(held), Ph = wp(B.grip_R);
+      const P = restP.lerp(Ph, kh), Qw = restQ.slerp(Qh, kh);
+      bl.parent.updateMatrixWorld(true); const pm = bl.parent.matrixWorld.clone().invert();
+      bl.position.copy(P.applyMatrix4(pm)); bl.quaternion.copy(inv(wq(bl.parent)).multiply(Qw)); bl.updateMatrixWorld(true);
+    }
+    bladeOut = { q: bl.quaternion.toArray(), p: bl.position.toArray(), k: kh };
+  }
+  // Pip's fingers: two bones a finger (knuckles, middle joints) and the thumb, curled about the hand's width as Moon Faire's are
+  // (her three joints a finger: the knuckles' curl, then the middle joints'); wrapped round the grip while he holds his sword
+  const FG = opts.fingers ? (() => { const w = V(...opts.fingers.w).normalize(); return { L: w, R: V(-w.x, w.y, w.z), k: opts.fingers.k || [1.12, 0.84, 1.5], hold: [1.12, 1.31, 0.41] }; })() : null;
+  function placeFingers(f) {
+    if (!FG || !f.fing) return;
+    for (const s of ['R', 'L']) {
+      const c = f.fing[s].slice(); if (s === 'R' && bladeOut) for (let i = 0; i < 3; i++) c[i] = Math.max(c[i], bladeOut.k * FG.hold[i]);
+      const sg = s === 'R' ? 1 : -1;
+      [['fingers_', 0], ['fingersTip_', 1], ['thumb_', 2]].forEach(([n, i]) => { const b = B[n + s]; if (b) b.quaternion.setFromAxisAngle(FG[s], sg * c[i] * FG.k[i]); });
+    }
+    root.updateMatrixWorld(true);
   }
   // her book (Io): it hangs from her belt; when Moon Faire's Io has hers in her hands (it appears there from nothing), ours
   // leaves the belt for the same place, carried by whichever is nearest of her hands and her chest. k: how much it shows.
@@ -200,6 +260,8 @@ export function makeRetarget(THREE, root, opts) {
     const out = { q: {}, p: B.hips.position.toArray(), footErr: Math.max(footErr.R, footErr.L), feet: [footAt.R, footAt.L] };
     for (const n of ORDER) out.q[n] = B[n].quaternion.toArray();
     if (bookOut) out.book = bookOut;
+    if (bladeOut) out.blade = bladeOut;
+    if (FG) for (const s of ['R', 'L']) for (const n of ['fingers_', 'fingersTip_', 'thumb_']) if (B[n + s]) out.q[n + s] = B[n + s].quaternion.toArray();
     return out;
   }
   return { apply, read, bones: B, S, home, profile: PROF, LEG, ARM, bindW };
