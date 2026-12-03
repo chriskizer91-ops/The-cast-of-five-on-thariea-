@@ -3,6 +3,88 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 3, 2026 (the spells, and Claude's calls)
+
+**Chris:** "I think we use moonfair and coven of the moon fair and eleven altars as the spells kinda want the most
+logical and best story telling decisions to be made by you."
+
+So two things happened. The spells now come from his three games (`docs/spells.md`). And Claude answered the open
+questions, below. **Every line marked "Claude's call" is Chris's to change with a word.** Lines marked "Chris" or
+"from his games" rest on his own earlier decisions.
+
+### Spells
+- **The witches' spells come from Moon Faire, Coven of the Moon Faire and Eleven Altars** (Chris). Where two games
+  have the same spell, Coven's version wins: it was built for turns on a timer.
+- **Kore uses Coven's Fate** (from his games): taunts that catch blows, Fate written on every foe that hits her,
+  Sealed Fate, Curtain Call. This replaces the gear doc's made-up "Spotlight" and "Applause."
+- **The fight should start from Coven's battle code** (Claude's call). It is already a turns-on-a-timer fight with
+  these four witches, built, balanced and played.
+- **The gauge is the Witching Hour** (his name in Eleven Altars) and an Hour lasts **4 of the hero's own turns**
+  (Coven's number). The Hours: Io's Twin Moons and Kore's Doom Dance (Coven), Europa's When the Bell Falls Silent and
+  Callisto's Full Moon Ascendant (Moon Faire), Pip's True North (new).
+
+### The game (Claude's calls)
+- **Name: "The Cast of Five: The Unwritten Atlas."** It keeps his repo's name as the series name, the way "Io & Kore:
+  Eleven Altars" does, and takes the story's name from his art sheets.
+- **Europa and Callisto fight masked; the mask comes off when their Hour starts**, and they are the fox and the hare
+  for those turns. The Move Bible already drew Europa's as fox tails appearing.
+- **The star hare is Callisto's.** Her moon phase in Moon Faire is the full moon, and it is the hare in the moon.
+- **Fight camera:** a short sweep as the fight opens, then one steady angle.
+- **Kore's bells swing.** **Under her veil:** shadow, a hint of chin, and the brooch, as his art shows.
+- **Foes:** ordinary foes are painted cut-outs with a little depth; bosses get turnaround sheets.
+- **Io's spirits** appear as short full-screen painted scenes.
+- **Three save slots.**
+- **Sounds:** this game may reuse the sounds from Pip the Cartographer and What the Water Brings. They are his own,
+  and he has pointed other sessions at them for reuse. Copy them in; never write to those repos.
+- **Spelling: Thareia.**
+- **The rules file in the repo is the newer one.** The online copy is out of date.
+
+### The story (Claude's calls, built on his canon)
+
+His own canon that these rest on: the Gnaw can only take what nobody is watching (Eleven Altars); his games are
+alternate timelines of one world (Eleven Altars, Nov 29); the four witches follow the moon with the Moon Faire
+(Coven); no witch's face is ever shown (Eleven Altars); Kore "cuts the last thread, steps through the door ... and
+walks back out laughing" (Eleven Altars); Noi is the Grey Hat, and his ship's name is never said.
+
+- **The enemy is the Gnaw**, the same as in Eleven Altars. One world should have one great enemy. It also makes Pip
+  matter: the Gnaw take what nobody is watching, and a mapmaker is someone who watches the land. Charting a place is
+  keeping the watch on it.
+- **The timeline:** another thread of the same world, one where the towns are alive and the trouble has only begun at
+  the far edges.
+- **The coven travels with the Moon Faire**, and the Faire has come to Lantern Quay. This is the one change to the
+  lore draft, which had them living on the island. The island across the bay is still the Home Isle they come from.
+- **The opening:** Faire night in the harbour square. Kore is on stage. Mid-show a fox steals Pip's map and he chases
+  it through the town.
+- **The villain with a face: the Unwriter, who is Ganymede, the coven's forgotten fifth witch.** The Gnaw took her
+  and the world forgot her. She is rescued by being remembered, not beaten, which is his world's rule (freed, not
+  killed). Three of his witches are named for Jupiter's great moons, and Ganymede is the one missing. In the myth
+  Ganymede is the cup-bearer, so she carries the empty cup.
+- **Each hero's own question:**
+  - Pip: "Where did she go, and can a map bring someone back?"
+  - Io: "Who did I forget?" She is the one who never lets anyone go, and she lost a sister without knowing it.
+  - Kore: "Whose ending can't I see?" She can't see the Unwriter's, because an unwritten thread has no end.
+  - Europa: "Which one am I, the witch or the fox?" Both.
+  - Callisto: "Is one moment enough to matter?" Hers is the one that makes the ending possible.
+- **What Kore's power costs her:** she sees how the story ends for everyone she loves, and she can't say. She has
+  always known she will go below a second time. She laughs anyway.
+- **Where they join:** Pip, Io and Kore set out together from Lantern Quay. Callisto ranges ahead of the Faire; she
+  joins on the forest road, hunting the dead-forest stag. Europa comes and goes as she likes; she is the fox who took
+  the map, and she joins for good in the fen.
+- **The shape:** a prologue and four acts, on the road in `docs/story/lore-draft.md`. The party splits twice. In the
+  fen, Pip and the fox go under the boardwalks after the map while the witches hold the town: the first "meanwhile."
+  At the Broken Ring, Kore goes below alone while the others hold the door.
+- **Pip's missing parent is his mother, and she comes back.** He is the only one who still remembers her name, which
+  is why she is not wholly gone. At the end he writes her back in.
+- **Noi is the airship's captain, and Pip is its navigator.** Not a cameo: a captain and a navigator are two jobs,
+  and Pip's mother was a navigator. Noi is the one face that is in every thread of this world. His model already
+  exists in the Eleven Altars repo.
+- **The wink stays, once.** Late on, Kore says: "In another thread it was only Io and me."
+
+### New pictures this needs
+- The Unwriter: a turnaround sheet. A witch in a blank white paper mask, carrying an empty cup.
+- The Moon Faire's stage in the harbour square, for the opening.
+- The Blank, for the last act.
+
 ## December 3, 2026 (camera and sets)
 Chris picked these from tap-to-answer choices, in the session that wrote the game plan.
 - **The camera follows you.** Each planned shot slides slowly to keep you in frame, like FF9. No hard cuts inside a
