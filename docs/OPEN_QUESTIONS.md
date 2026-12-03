@@ -29,6 +29,18 @@ the cut with falling sparks for Starfall Cut, a map pane and Kore's clock ring f
 Pilfer, nine gold foxfire tails for True North.
 - **Answer (Dec 4):** "I like the suggestions for moves." Approved.
 
+### A4. What the magpie clerk and the blacksmith say (Dec 4)
+The harbour plaza (`play/harbor-plaza.html`) has the two townsfolk talking. Their words are Chris's canon, so these are
+placeholders, written plain and kept small (no names, no new places):
+- **Magpie clerk:** "Charts, compasses, a spyglass or two. If it shows the way, I sell it." / "The Moon Faire came in
+  on the evening tide, and half my maps went with the first crowd." / "Mind the telescope, little fox. I have only just
+  pointed it at the moon."
+- **Blacksmith:** "Bring me two old blades and a little coin, and I will make you one better." / "I never mend a blade
+  you already carry. Old into new, that is how my forge works." / "Can't hear my own hammer over the Faire drums
+  tonight. Good for trade, though."
+- Also open: their names, and the exit notes' names for the places ("the map shop", "the inn", "the docks").
+- **Until Chris answers:** these lines stay, marked as proposals.
+
 ---
 
 ## Answered
