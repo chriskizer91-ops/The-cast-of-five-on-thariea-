@@ -4,6 +4,13 @@ Newest first. Chris's own answers, dated. A decision here beats anything older, 
 proposal.
 
 ## December 4, 2026
+- **Pip gets one more pass** on his face and head, the hip sword, the coat's star trim and the satchel (Chris: "Yes, I
+  think Pip needs that pass").
+- **Then rig and animate Kore, Io and Pip fully, before the other models** (Chris): "before we continue on to the other
+  models, after you do that pass on Pip, fully rig all three of these models, starting with Kore, getting her spells
+  animated in. We can reuse animations. The animations don't have to be faceted."
+- **Spells come from Coven of the Moon Faire / Moon Faire, for all of them** (Chris): "I would appreciate using Coven of
+  the Moon Faire, Moon Faire type spells for all of them. Those have the most work."
 - **Io v1 is approved** (Chris): "I approve Io and Kore, let's continue." Io: `assets/3d/characters/Io.glb`, 43,566
   triangles, proofs in `docs/io/v1/`. Next: Pip.
 - **Kore v4 is approved, and it is the bar for every character** (Chris): "this version v4 of her is good enough to move
