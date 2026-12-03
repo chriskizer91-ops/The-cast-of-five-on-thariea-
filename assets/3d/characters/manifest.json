@@ -38,5 +38,21 @@
   "triangles": 47837,
   "dense": 270248,
   "kb": 2274
+ },
+ {
+  "group": "characters",
+  "name": "Europa",
+  "file": "Europa.glb",
+  "triangles": 46561,
+  "dense": 262800,
+  "kb": 2448
+ },
+ {
+  "group": "characters",
+  "name": "Europa (fox)",
+  "file": "Europa-Fox.glb",
+  "triangles": 34268,
+  "dense": 208158,
+  "kb": 2095
  }
 ]
