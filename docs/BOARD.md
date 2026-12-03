@@ -3,7 +3,8 @@
 Kept by the hub session. Updated Dec 4, 2026.
 
 ## Who does what (Chris, Dec 4)
-- **The models session (Fable 5.2):** the 3D models' faces and bodies. Work order: `docs/slips/models.md`.
+- **The models session (Fable 5.2):** the 3D models' faces and bodies. Chris opens it himself and points it at
+  `docs/slips/models.md`; the hub merges its work.
 - **The hub (this session):** the levels and the rest of the game: rooms, fights, menus, story scenes, moves and spell
   lights.
 
@@ -22,7 +23,7 @@ Kept by the hub session. Updated Dec 4, 2026.
 | The move tool (Moon Faire moves to our rigs) | `tools/anim/` | `docs/spells/plan.md` |
 
 ## Next for the hub (from `docs/GAME_PLAN.md`)
-1. **Phase 3: one room you can walk in.** The harbour plaza (`assets/2d/backgrounds/harbor-compass-plaza.png`) as a 3D
+1. **Phase 3: one room you can walk in.** *Running now (Chris: "Yes, start it now", Dec 4).* The harbour plaza (`assets/2d/backgrounds/harbor-compass-plaza.png`) as a 3D
    set behind its painting:
    - Pip walks it with one thumb stick and one action button.
    - The camera slides slowly to keep him in frame.
@@ -37,7 +38,6 @@ Kept by the hub session. Updated Dec 4, 2026.
 
 ## Waiting on Chris
 - Europa and Callisto, second pass: good enough, or more?
-- Whether the hub runs Fable helpers from here, or he opens a separate Fable session with `docs/slips/models.md`.
 
 ## Known risks
 - Long spells (Curtain Call 13 s, the Guardian 15 s). They are played full length for now; the fight's speed is
