@@ -81,4 +81,13 @@ if len(vs) >= 2:
     for v, n in names[:2]:
         rr.append(row([label(fit(rd(f'ver_{nm}_{v}.png'), h=760), f'{nm} {n}', s=0.7) for nm in vs] + [label(fit(art(v), h=760), f'art {n}', s=0.7)]))
     cv2.imwrite(os.path.join(D, f'{F_}_old_new.png'), col(rr))
+    if not CUT:
+        # the face, the last two versions beside the turnaround and the portrait (cut from the same renders: frame x -240..240, y 0..860 at 2 px per unit)
+        def fcrop(img, u0, u1, y0, y1): return img[(860 - y1) * 2:(860 - y0) * 2, (u0 + 240) * 2:(u1 + 240) * 2]
+        a2, b2 = vs[-2], vs[-1]; fbx = (fb['x0'], fb['x1'], fb['y0'], fb['y1']); sbx = (-150, 90, fb['y0'], fb['y1'] + 30)
+        r1 = [label(fit(fcrop(rd(f'ver_{a2}_front.png'), *fbx), h=440), f'{a2} front', s=0.6), label(fit(fcrop(rd(f'ver_{b2}_front.png'), *fbx), h=440), f'{b2} front', s=0.6),
+              label(fit(artbox('front', *fbx), h=440), 'turnaround', s=0.6), label(fit(pc, h=440), 'portrait', s=0.6)]
+        r2 = [label(fit(fcrop(rd(f'ver_{a2}_side.png'), *sbx), h=440), f'{a2} side', s=0.6), label(fit(fcrop(rd(f'ver_{b2}_side.png'), *sbx), h=440), f'{b2} side', s=0.6),
+              label(fit(artbox('side', *sbx), h=440), 'turnaround side', s=0.6)]
+        cv2.imwrite(os.path.join(D, f'{F_}_face_{a2}_{b2}.png'), col([row(r1), row(r2)]))
 print('sheets written to', CFG['docs'])

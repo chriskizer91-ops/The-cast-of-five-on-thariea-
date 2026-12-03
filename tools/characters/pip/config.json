@@ -11,7 +11,7 @@
  "ground": 847,
  "W": 1774,
  "H": 887,
- "docs": "docs/pip/v2",
+ "docs": "docs/pip/v3",
  "viewerIndex": 1,
  "cutscene": false,
  "close": [
@@ -151,6 +151,10 @@
   ],
   [
    "v2",
+   "old/Pip-v2.glb"
+  ],
+  [
+   "v3",
    "Pip.glb"
   ]
  ],
@@ -360,6 +364,27 @@
      "dist": 1700
     }
    }
+  ],
+  [
+   "pose3",
+   [
+    [
+     "blade",
+     0,
+     0,
+     3.14
+    ],
+    [
+     "upperArm_L",
+     0,
+     0,
+     0.3
+    ]
+   ],
+   {
+    "yaw": 0.5,
+    "pitch": 0.1
+   }
   ]
  ],
  "portraitCrop": [
@@ -403,5 +428,9 @@
    ],
    "scale": 0.38
   }
+ },
+ "hipSword": {
+  "blade": "bone 'blade' (head at the middle of the grip): the hilt, grip, pommel stone and the blade, which sits inside the scabbard at rest; carry it to grip_R to draw",
+  "scabbard": "bone 'sword': the scabbard with its gold fittings, stays on the hip"
  }
 }

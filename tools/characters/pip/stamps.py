@@ -55,6 +55,20 @@ cv2.imwrite(out('gold_stencil4x.png'), (np.clip(st, 0, 1) * 255).astype(np.uint8
 small = cv2.resize(st, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
 x0, x1, y0, y1 = 120, 1650, 230, 680
 cv2.imwrite(out('gold_check.png'), np.vstack([im[y0:y1, x0:x1], cv2.cvtColor((small[y0:y1, x0:x1] * 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)]))
-for f, sh in [('vine_stamp.png', (64, 410)), ('cross_stamp.png', (24, 30)), ('spray_stamp.png', (60, 50))]:
+for f, sh in [('cross_stamp.png', (24, 30)), ('spray_stamp.png', (60, 50))]:
     cv2.imwrite(out(f), np.zeros(sh, np.uint8))
+# the hem trim of the coat and the capelet, as the art draws it: a gold band along the edge broken by small dark dashes, and gold stars standing above it.
+# The kit repeats this along every cloth hem (the image's top row lies on the hem). One repeat is about 3.4 band-heights long; the stars are drawn
+# twice as wide as tall here because the kit stretches the picture that way.
+V_ = np.zeros((64 * 4, 410 * 4), np.uint8); K_ = 4
+cv2.rectangle(V_, (0, 1 * K_), (410 * K_, 21 * K_), 255, -1)
+for x in range(20, 410, 68): cv2.rectangle(V_, (x * K_, 9 * K_), ((x + 28) * K_, 14 * K_), 0, -1)
+def star(cx, cy, R, r, ax=1.9):
+    pts = []
+    for k in range(16):
+        a = k / 16 * 2 * np.pi - np.pi / 2; L = R if k % 4 == 0 else (R * 0.5 if k % 2 == 0 else r)
+        pts.append([int((cx + L * np.cos(a) * ax) * K_), int((cy + L * np.sin(a)) * K_)])
+    cv2.fillPoly(V_, [np.array(pts, np.int32)], 255)
+star(102, 42, 18, 4.5); star(307, 44, 13, 3.5)
+cv2.imwrite(out('vine_stamp.png'), cv2.resize(V_, (410, 64), interpolation=cv2.INTER_AREA))
 print('gold stencil cover', round(float((st > 0.5).mean()), 4))

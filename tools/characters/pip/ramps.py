@@ -75,6 +75,9 @@ NOTBG = (pH < 30) | (pH > 172)
 base['nose'] = plain(pbox(880, 985, 530, 610) & (pV < 90) & NOTBG, src=prgb)
 base['mouth'] = plain(pbox(700, 960, 600, 680) & (pV < 90) & (pS > 60) & NOTBG, src=prgb)
 base['scrollLine'] = flat([120, 74, 46], 0.1)
+# the sword's blade (hidden in the scabbard at rest): the steel of the Wayfinder's Shortsword picture
+ws = cv2.imread(os.path.join(ROOT, 'assets/2d/weapons/Wayfinders-Shortsword.png'), cv2.IMREAD_UNCHANGED); wh = cv2.cvtColor(ws[..., :3], cv2.COLOR_BGR2HSV)
+base['steel'] = plain((wh[..., 1] < 40) & (wh[..., 2] > 90) & (ws[..., 3] > 200), src=ws[..., 2::-1].astype(float))
 for k in ('eyeWhite', 'iris', 'pupil', 'nose', 'mouth'):
     if not base[k]: print('no pixels for', k)
 groups = {k: v for k, v in base.items() if v}

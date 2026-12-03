@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { Soup, V, lerp, clamp, sst, hash, pw, loft, fan, facetUV, mixSk, splitFaces, freshChart } from '../kit/kit.js';
 // material numbers as the kit's shader knows them (0, 8 = cloth with hem glow, gold trim and the art's gold motifs; >= 10 = mottled plain; 2, 6 = clean)
-export const MAT = { cloth: 0, gold: 2, eye: 6, tunic: 8, leather: 10, gem: 11, cuff: 12, leg: 13, boot: 14, fur: 20, glove: 16, paper: 18 };   // 20: fur, painted clean (the kit leaves 20 and up without the small-triangle mottle)
+export const MAT = { cloth: 0, gold: 2, eye: 6, tunic: 8, leather: 10, gem: 11, cuff: 12, leg: 13, boot: 14, fur: 20, glove: 16, paper: 18, bag: 21 };   // 20 fur and 21 the satchel's soft leather: painted clean (the kit leaves 20 and up without the small-triangle mottle)
 export const SHEET = { CX: { front: 366, side: 868, back: 1405 }, ground: 847, W: 1774, H: 887, motif: /^(capelet|coatSkirt|coat$|scabbard)/, spray: /^$/ };
 const PI = Math.PI;
 const pos = x => Math.max(0, x);
@@ -17,13 +17,13 @@ export async function prepare(dir) { FUR = await (await fetch(dir + 'out/furmap.
 
 // ------------------------------------------------------------------ the numbers
 export const P0 = {
-  skull: [[640, 16, 26, 28], [652, 12, 48, 46], [670, 6, 62, 54], [692, 2, 66, 58], [712, 0, 63, 56], [732, -4, 58, 52], [748, -8, 46, 44], [760, -10, 28, 30], [766, -10, 6, 8]],
-  muzzle: [[0, 666, 20, 46, 30], [0, 667, 58, 34, 24], [0, 671, 86, 22, 16], [0, 675, 101, 12, 10]],
-  eye: { x: 30, y: 693, r: 14, rx: 18.5, iris: 11, pupil: 6 },
+  skull: [[640, 14, 28, 28], [650, 12, 44, 42], [664, 8, 64, 52], [680, 5, 75, 56], [696, 2, 71, 58], [714, 0, 64, 56], [732, -4, 58, 52], [748, -8, 46, 44], [760, -10, 28, 30], [766, -10, 6, 8]],
+  muzzle: [[0, 664, 22, 34, 26], [0, 669, 48, 29, 23], [0, 672, 76, 22, 19], [0, 675, 96, 14, 15], [0, 677, 106, 6, 8]],
+  eye: { x: 31, y: 693, r: 16, rx: 21, iris: 12.6, pupil: 7 },
   ear: { base: [63, 752, -20], tip: [68, 837, -27], w: 34, d: 12 },
-  cape: { n: 'A', b: 'cape', zc: -2, Rx: 152, Rzb: 98, Rzf: 74, op: 3.02, opT: 2.98, top: [600, 64, 52], pw: 34, dp: 8, zig: 0.1, hemW: 14, fl: 6, arm: 0.8,
+  cape: { n: 'A', b: 'cape', zc: -2, Rx: 152, Rzb: 98, Rzf: 74, op: 3.02, opT: 2.98, top: [600, 64, 52], pw: 34, dp: 8, zig: 0.1, hemW: 16, fl: 6, arm: 0.8,
     hem: [[0, 478], [0.5, 488], [1.2, 502], [PI / 2, 510], [2.0, 516], [2.4, 528], [2.8, 548], [3.02, 560]] },
-  coat: { n: 'B', b: 'coat', zc: 16, Rx: 122, Rzb: 98, Rzf: 100, op: 3.15, opT: 3.16, ph0: 0.12, top: [446, 82, 74], pw: 34, dp: 10, zig: 0.16, hemW: 13, fl: 10, fb: 3, long: 1,
+  coat: { n: 'B', b: 'coat', zc: 16, Rx: 122, Rzb: 98, Rzf: 100, op: 3.15, opT: 3.16, ph0: 0.12, top: [446, 82, 74], pw: 34, dp: 10, zig: 0.16, hemW: 20, fl: 10, fb: 3, long: 1,
     hem: [[0, 168], [0.6, 192], [1.2, 228], [PI / 2, 242], [2.0, 255], [2.25, 272], [2.45, 310], [3.1, 316]] },
   torso: [[612, 4, 30, 30], [585, 8, 62, 56], [550, 10, 74, 66], [510, 12, 77, 70], [470, 13, 76, 72], [440, 14, 80, 74]],
   arm: { sh: [88, 540, 8], el: [144, 462, 14], wr: [194, 399, 14], r0: 24, r1: 21, r2: 16 },
@@ -48,7 +48,7 @@ export function skeleton(P) {
     ['shoulder_L', 'chest', [30, 575, zc]], ['upperArm_L', 'shoulder_L', A.sh], ['lowerArm_L', 'upperArm_L', A.el], ['hand_L', 'lowerArm_L', A.wr],
     ['fingers_L', 'hand_L', at(28.5, 0, 0)], ['fingersTip_L', 'fingers_L', at(42, 0, -1)], ['thumb_L', 'hand_L', at(4, 9, -4.5)], ['grip_L', 'hand_L', at(22, 2, -10)],
     ['thigh_L', 'hips', L.hip], ['shin_L', 'thigh_L', L.knee], ['foot_L', 'shin_L', L.ank],
-    ['belt', 'hips', [0, 444, 100]], ['satchel', 'hips', P.satchel.c], ['sword', 'hips', P.sword.guard],
+    ['belt', 'hips', [0, 444, 100]], ['satchel', 'hips', P.satchel.c], ['sword', 'hips', P.swordAt ? P.swordAt.guard : P.sword.guard], ['blade', 'hips', P.swordAt ? P.swordAt.grip : P.sword.guard],
     ['tail1', 'hips', t[0]], ['tail2', 'tail1', t[2]], ['tail3', 'tail2', t[3]], ['tail4', 'tail3', t[5]],
     ['capeBack', 'chest', [0, 600, -56]], ['capeSide_L', 'chest', [64, 600, 0]], ['capeFront_L', 'chest', [26, 600, 50]],
     ['coatBack', 'hips', [0, 446, -56]], ['coatSide_L', 'hips', [82, 446, 18]], ['coatFront_L', 'hips', [33, 446, 80]],
@@ -110,12 +110,15 @@ function spike(S, at, dir, len, w, n, f = {}, sk) {
 function headCore(S, P) {
   S.part('skull', { mat: MAT.fur, grp: 'fur', dens: 2.6, bone: 'head' }); let i0 = S.T.length;
   const K = P.skull;
-  loft(S, { spine: K.map(k => [0, k[0], k[1]]), radius: K.map(k => [k[2], k[3]]), sides: 24, rings: 16, jitter: 0.06, seed: 301, cap: 'end', up0: [1, 0, 0], skin: t => t < 0.12 ? mixSk([[[['neck', 1]], 0.5], [[['head', 1]], 0.5]]) : [['head', 1]] });
-  S.part('muzzle', { mat: MAT.fur, grp: 'furWhite', dens: 3, bone: 'head' });
+  loft(S, { spine: K.map(k => [0, k[0], k[1]]), radius: K.map(k => [k[2], k[3]]), sides: 14, rings: 10, jitter: 0.07, seed: 301, cap: 'end', up0: [1, 0, 0], skin: t => t < 0.12 ? mixSk([[[['neck', 1]], 0.5], [[['head', 1]], 0.5]]) : [['head', 1]] });
+  S.part('muzzle', { mat: MAT.fur, grp: 'furWhite', dens: 3, bone: 'head' }); const muz0 = S.T.length;
   const M = P.muzzle;
-  loft(S, { spine: M.map(m => [m[0], m[1], m[2]]), radius: M.map(m => [m[3], m[4]]), sides: 18, rings: 9, jitter: 0.05, seed: 303, cap: 'end', up0: [1, 0, 0], skin: one('head') });
+  loft(S, { spine: M.map(m => [m[0], m[1], m[2]]), radius: M.map(m => [m[3], m[4]]), sides: 10, rings: 8, jitter: 0.05, seed: 303, cap: 'end', up0: [1, 0, 0], skin: one('head') });
   const core = snap({ T: S.T.slice(i0) });
-  paintFur(S, i0, [1, 2], { rule: (c, n) => (c.y > 745 ? 1 : null) });   // above the brow the skull is orange (the ears hide it in the front view)
+  paintFur(S, i0, [1, 2], { rule: (c, n) => (c.y > 745 ? 1 : c.y < 675 && c.z > 12 && n.z > 0.2 ? 2 : null) });   // the lower face, seen from the front, is cream right across (the art's front view)   // above the brow the skull is orange (the ears hide it in the front view)
+  // the muzzle as the art paints it: an orange bridge along its top down to the nose, cream on its sides and underneath
+  for (let i = muz0; i < S.T.length; i++) { const t = S.T[i], [a, b, c] = t.v.map(v => v.p), n = triN(a, b, c).normalize(), y = (a.y + b.y + c.y) / 3;
+    const top = n.y > 0.42 && y > 676, lab = top ? 1 : 2; t.f.grp = lab === 1 ? 'fur' : 'furWhite'; t.f.furLab = lab; }
   if (S.hi) S.subdivide(i0, S.sub * 0.8, 0.25);
   return core;
 }
@@ -123,18 +126,25 @@ function headCore(S, P) {
 function headLeft(S, P, core) {
   const E = P.eye, hitF = (x, y) => ray(core, V(x, y, 400), V(0, 0, -1)), hs = one('head');
   // the eye: a shallow dome on the face, the layers stacked a hair apart
-  const h0 = hitF(E.x, E.y), C = h0.p, nE = h0.n.clone().multiplyScalar(0.3).add(V(0.32, 0.04, 1).normalize().multiplyScalar(0.7)).normalize();
+  const h0 = hitF(E.x, E.y), C = h0.p, nE = h0.n.clone().multiplyScalar(0.25).add(V(0.25, 0.04, 1).normalize().multiplyScalar(0.75)).normalize();
   const ax = V().crossVectors(V(0, 1, 0), nE).normalize(), ay = V().crossVectors(nE, ax).normalize();
   // every point of the eye is dropped onto the face along the eye's facing and lifted a hair, so the eye lies on the facets like paint
-  const dome = (u, v, lift) => { const q = C.clone().addScaledVector(ax, u).addScaledVector(ay, v), h = ray(core, q.clone().addScaledVector(nE, 40), nE.clone().negate()); return (h ? h.p : q).addScaledVector(nE, 2.2 + lift); };
+  const dome = (u, v, lift) => { const q = C.clone().addScaledVector(ax, u).addScaledVector(ay, v);
+    // dropped along the eye's facing; where that ray slips through a seam between skull and muzzle, dropped straight back instead, then the plane itself
+    const h = ray(core, q.clone().addScaledVector(nE, 40), nE.clone().negate()) || ray(core, V(q.x, q.y, 400), V(0, 0, -1));
+    return (h ? h.p : q).addScaledVector(nE, 2.2 + lift); };
   const disc = (part, grp, cu, cv, rx, ry, lift, n = 18, dens = 8) => { S.part(part, { mat: MAT.eye, grp, dens, bone: 'head' }); const i0 = S.T.length;
-    const c = { p: dome(cu, cv, lift + 0.15), sk: hs() }; const ring = Array.from({ length: n }, (_, k) => { const a = k / n * 2 * PI; return { p: dome(cu + rx * Math.cos(a), cv + ry * Math.sin(a), lift), sk: hs() }; });
-    for (let k = 0; k < n; k++) S.tri(c, ring[k], ring[(k + 1) % n], { out: nE, e: [0, 0, 0] }); facetUV(S, i0, 1); return i0; };
+    // concentric rings, every point dropped onto the face, so each layer follows the face's folds and the layers never cross
+    const M = 4, c = { p: dome(cu, cv, lift + 0.15), sk: hs() };
+    const rings = Array.from({ length: M }, (_, m) => Array.from({ length: n }, (_, k) => { const a = k / n * 2 * PI, f = (m + 1) / M; return { p: dome(cu + rx * f * Math.cos(a), cv + ry * f * Math.sin(a), lift + 0.15 * (1 - f)), sk: hs() }; }));
+    for (let k = 0; k < n; k++) S.tri(c, rings[0][k], rings[0][(k + 1) % n], { out: nE, e: [0, 0, 0] });
+    for (let m = 1; m < M; m++) for (let k = 0; k < n; k++) { const k1 = (k + 1) % n; S.quad(rings[m - 1][k], rings[m][k], rings[m][k1], rings[m - 1][k1], { out: nE, E: [0, 0, 0, 0] }); }
+    facetUV(S, i0, 1); return i0; };
   const i0 = S.T.length;
   disc('eyeWhite', 'eyeWhite', 0, 0, E.rx, E.r, 0, 24);
   disc('iris', 'iris', -1.2, -0.6, E.iris, E.iris * 1.08, 0.5, 20);
   disc('pupil', 'pupil', -1.4, -0.4, E.pupil, E.pupil * 1.15, 0.9, 14);
-  disc('eyeHi', 'eyeHi', 1.6, 3.6, 2.4, 2.6, 1.3, 10);
+  disc('eyeHi', 'eyeHi', 2, 4.4, 2.9, 3.1, 1.3, 10);
   // the upper lid: a dark arc along the top of the eye, thick at the outer corner
   S.part('lid', { mat: MAT.eye, grp: 'pupil', dens: 6, bone: 'head' }); let j0 = S.T.length;
   { const n = 14, A0 = 0.05 * PI, A1 = 1.02 * PI, pts = [];
@@ -156,12 +166,11 @@ function headLeft(S, P, core) {
   S.part('ruff', { mat: MAT.fur, grp: 'fur', dens: 2.6, bone: 'head' }); j0 = S.T.length;
   const onSide = (y, z) => ray(core, V(300, y, z), V(-1, 0, 0)), onBack = (x, y) => ray(core, V(x, y, -300), V(0, 0, 1));
   // the art's blades lie nearly flat on the head and point outward like petals: the cheek ruff out to the sides, the mane round the back of the head
-  for (const [y, z, dir, len, w] of [[654, 22, [0.6, -0.75, 0.1], 26, 18], [668, 12, [0.95, -0.3, -0.05], 36, 24], [686, 4, [0.98, -0.02, -0.2], 36, 24], [710, -4, [0.95, 0.3, -0.25], 28, 20], [736, -14, [0.85, 0.5, -0.2], 26, 18]]) {
+  for (const [y, z, dir, len, w] of [[664, 12, [0.95, -0.3, -0.05], 26, 24], [684, 4, [0.98, -0.02, -0.2], 28, 24], [710, -4, [0.95, 0.3, -0.25], 28, 20], [736, -14, [0.85, 0.5, -0.2], 26, 18]]) {
     const h = onSide(y, z); if (!h) continue; spike(S, h.p.clone().addScaledVector(h.n, -4).toArray(), dir, len + 4, w, h.n.toArray(), {}, hs); }
-  for (const [x, y, dir, len, w] of [[30, 698, [0.28, -0.1, -0.95], 62, 30], [30, 735, [0.24, 0.55, -0.8], 50, 28], [24, 670, [0.24, -0.55, -0.8], 48, 28], [8, 660, [0.1, -0.9, -0.45], 36, 24],
-    [9, 712, [0.15, -0.1, -0.98], 56, 30], [9, 740, [0.12, 0.65, -0.75], 40, 26]]) {
+  for (const [x, y, dir, len, w] of [[22, 668, [0.18, -0.65, -0.72], 38, 30], [12, 722, [0.1, 0.0, -0.99], 48, 36]]) {
     const h = onBack(x, y); if (!h) continue; spike(S, h.p.clone().addScaledVector(h.n, -4).toArray(), dir, len + 4, w, h.n.toArray(), {}, hs); }
-  paintFur(S, j0, [1, 2]); facetUV(S, j0);
+  paintFur(S, j0, [1, 2], { rule: c => (c.y < 662 && c.z > -5 ? 2 : 1) }); facetUV(S, j0);   // the cheek and back blades: orange, cream only low down
   if (S.hi) S.subdivide(j0, S.sub * 0.8, 0.12);
   // the ear: a tall blade, orange behind and dark at the rim, cream inside with white tufts
   const R = P.ear, base = V(...R.base), tip = V(...R.tip), face = V(0.5, 0, 1).normalize(), lat = V(1, 0, -0.5).normalize();
@@ -198,7 +207,7 @@ function headTop(S, P, core) {
   // the nose: a black faceted button on the muzzle's tip
   S.part('nose', { mat: MAT.eye, grp: 'nose', dens: 5, bone: 'head' }); const n0 = S.T.length;
   const tipZ = P.muzzle[P.muzzle.length - 1][2] + P.muzzle[P.muzzle.length - 1][3] * 0.0;
-  loft(S, { spine: [[-12, 674, tipZ - 2], [-6.5, 675, tipZ + 2], [0, 675.5, tipZ + 4], [6.5, 675, tipZ + 2], [12, 674, tipZ - 2]], radius: [[2.8, 2.8], [6, 6], [6.8, 6.8], [6, 6], [2.8, 2.8]], sides: 7, rings: 6, jitter: 0.05, seed: 331, cap: true, up0: [0, 1, 0], skin: hs });
+  loft(S, { spine: [[-13, 676, tipZ - 4], [-7, 677, tipZ], [0, 677.5, tipZ + 2], [7, 677, tipZ], [13, 676, tipZ - 4]], radius: [[3.2, 3.2], [7, 7], [8, 8], [7, 7], [3.2, 3.2]], sides: 7, rings: 6, jitter: 0.05, seed: 331, cap: true, up0: [0, 1, 0], skin: hs });
   facetUV(S, n0); if (S.hi) S.subdivide(n0, S.sub * 0.4, 0.05);
   // the line from the nose down to the mouth
   S.part('philtrum', { mat: MAT.eye, grp: 'mouth', dens: 6, bone: 'head' }); const p0 = S.T.length;
@@ -341,13 +350,13 @@ function satchel(S, P) {
     for (let r = 0; r < rs.length - 1; r++) for (let k = 0; k < 8; k++) { const k1 = (k + 1) % 8; S.quad(rs[r + 1][k], rs[r + 1][k1], rs[r][k1], rs[r][k], { inside: ctr, E: [0.6, 0.6, 0.6, 0.6], ...f }); }
     const top = { p: at(cx, cy + h / 2, cz), sk: sk() }, bot = { p: at(cx, cy - h / 2, cz), sk: sk() };
     for (let k = 0; k < 8; k++) { const k1 = (k + 1) % 8; S.tri(top, rs[3][k], rs[3][k1], { inside: ctr, ...f }); S.tri(bot, rs[0][k1], rs[0][k], { inside: ctr, ...f }); } };
-  S.part('satchel', { mat: MAT.leather, grp: 'satchel', dens: 2.2, bone: 'satchel' }); let i0 = S.T.length;
-  block(B.w, B.h, B.d, 8, 0, 0, 0, {}, 0.12);
+  S.part('satchel', { mat: MAT.bag, grp: 'satchel', dens: 2.2, bone: 'satchel' }); let i0 = S.T.length;
+  block(B.w, B.h, B.d, 15, 0, 0, 0, {}, 0.22);
   // the flap over the top half, its lower edge rounded; the strap down the front to the buckle; the small pouch beside it on the belt
-  block(B.w * 1.02, B.h * 0.52, 6, 2.5, 0, B.h * 0.25, B.d / 2 + 2, {}, 0.1);
+  block(B.w * 1.02, B.h * 0.55, 7, 3, 0, B.h * 0.23, B.d / 2 + 2, {}, 0.3);
   block(13, B.h * 0.62, 3, 1, -B.w * 0.26, B.h * 0.06, B.d / 2 + 5.5);
   block(13, B.h * 0.4, 3, 1, B.w * 0.3, B.h * 0.17, B.d / 2 + 5.5);
-  block(B.w * 0.3, B.h * 0.82, B.d * 0.7, 5, B.w * 0.62, -B.h * 0.05, -B.d * 0.1, {}, 0.1);
+  block(B.w * 0.3, B.h * 0.82, B.d * 0.7, 9, B.w * 0.62, -B.h * 0.05, -B.d * 0.1, {}, 0.25);
   facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.9, 0.05);
   S.part('satchelGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'satchel' }); i0 = S.T.length;
   for (const [x, y, hw, hh] of [[-B.w * 0.26, -B.h * 0.1, 7, 9], [B.w * 0.3, B.h * 0.0, 5, 6.5]]) { const z = B.d / 2 + 8, fr = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]], th = 1.8;
@@ -359,49 +368,64 @@ function satchel(S, P) {
   facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.6, 0);
   // the rolled map: a parchment roll leaning out of the satchel's top, its rolled end showing
   S.part('scroll', { mat: MAT.paper, grp: 'paper', dens: 2.6, bone: 'satchel' }); i0 = S.T.length;
-  const s0 = at(-8, 0, -4), s1 = at(-16, B.h / 2 + 56, -8);
+  const s0 = at(-8, 4, -2), s1 = at(-20, B.h / 2 + 44, 22);   // leaning out toward the front, so its rolled end shows as in the art
   loft(S, { spine: [s0.toArray(), s0.clone().lerp(s1, 0.5).toArray(), s1.toArray()], radius: [16, 16.5, 16], sides: 10, rings: 5, jitter: 0.07, seed: 371, cap: true, up0: [1, 0, 0], skin: sk });
   S.part('scrollEnd', { mat: MAT.eye, grp: 'scrollLine', dens: 5, bone: 'satchel' }); const k0 = S.T.length;
   { const d = s1.clone().sub(s0).normalize(), u = V().crossVectors(d, V(0, 0, 1)).normalize(), w = V().crossVectors(d, u), sp = [];
-    for (let k = 0; k <= 28; k++) { const a = k / 28 * 2.6 * PI, r = 3 + 11 * k / 28; sp.push(s1.clone().addScaledVector(d, 1).addScaledVector(u, r * Math.cos(a)).addScaledVector(w, r * Math.sin(a)).toArray()); }
-    loft(S, { spine: sp, radius: [0.9], sides: 4, rings: 28, jitter: 0, stagger: false, cap: true, skin: sk }); facetUV(S, k0, 1); }
+    for (let k = 0; k <= 28; k++) { const a = k / 28 * 2.6 * PI, r = 2.5 + 12 * k / 28; sp.push(s1.clone().addScaledVector(d, 1).addScaledVector(u, r * Math.cos(a)).addScaledVector(w, r * Math.sin(a)).toArray()); }
+    loft(S, { spine: sp, radius: [1.6], sides: 4, rings: 28, jitter: 0, stagger: false, cap: true, skin: sk }); facetUV(S, k0, 1); }
   facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.8, 0.1);
 }
 // the sheathed sword at his left hip: the scabbard with its gold locket, star badge and chape; the cross-guard with curled ends and a star medallion; the wrapped grip and the green pommel stone
 function sword(S, P) {
-  const W = P.sword, pm = V(...W.pommel), gd = V(...W.guard), tp = V(...W.tip), d = tp.clone().sub(gd).normalize(), u0 = V(1, 0, 0).addScaledVector(d, -d.x).normalize(), w0 = V().crossVectors(d, u0);
+  // the sword hangs on the coat's front at his left hip, in plain sight as in the art: its depth is taken from the coat itself
+  const cl = snap({ T: S.T.filter(t => /^(coatSkirt|coat|belt)/.test(t.f.part || '')) }), zOn = (x, y) => { const h = ray(cl, V(x, y, 400), V(0, 0, -1)); return h ? h.p.z : 90; };
+  const W = P.sword, pm = V(...W.pommel), gd = V(...W.guard), tp = V(...W.tip);
+  { // the top sits just off the belt and coat; the tip just clears the coat's flare below (a straight line that stays in front of every sample)
+    const need = t => { const q = gd.clone().lerp(tp, t); return zOn(q.x, q.y) + 8; };
+    gd.z = Math.max(zOn(pm.x, pm.y) + 6, need(0), need(0.1)); pm.z = gd.z - 3; let tz = need(1);
+    for (let k = 1; k <= 20; k++) { const t = k / 20; tz = Math.max(tz, (need(t) - (1 - t) * gd.z) / t); } tp.z = tz; }
+  const d = tp.clone().sub(gd).normalize(), u0 = V(1, 0, 0).addScaledVector(d, -d.x).normalize(), w0 = V().crossVectors(d, u0);
   const rot = 0.3, u = u0.clone().multiplyScalar(Math.cos(rot)).addScaledVector(w0, Math.sin(rot)), w = V().crossVectors(d, u), sk = one('sword');
   S.part('scabbard', { mat: MAT.leather, grp: 'scabbard', dens: 2.2, bone: 'sword' }); let i0 = S.T.length;
   const L = gd.distanceTo(tp), A = t => gd.clone().addScaledVector(d, L * t);
-  loft(S, { spine: [A(0.03).toArray(), A(0.5).toArray(), A(0.88).toArray(), tp.toArray()], radius: [[13.5, 7], [12.5, 6.5], [9.5, 6], [1.5, 1.5]], sides: 6, rings: 8, jitter: 0.02, seed: 381, cap: true, up0: u.toArray(), skin: sk });
+  loft(S, { spine: [A(0.03).toArray(), A(0.5).toArray(), A(0.88).toArray(), tp.toArray()], radius: [[15, 7.5], [14, 7], [10.5, 6.5], [1.5, 1.5]], sides: 6, rings: 8, jitter: 0.02, seed: 381, cap: true, up0: u.toArray(), skin: sk });
   facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.8, 0.1);
   S.part('swordGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'sword' }); i0 = S.T.length;
   // the locket at the mouth, a band lower down, the chape at the tip
-  loft(S, { spine: [A(0.0).toArray(), A(0.1).toArray()], radius: [[15, 8.5], [14.5, 8]], sides: 6, rings: 1, jitter: 0, stagger: false, cap: false, up0: u.toArray(), skin: sk });
-  loft(S, { spine: [A(0.24).toArray(), A(0.28).toArray()], radius: [[14, 7.6], [14, 7.6]], sides: 6, rings: 1, jitter: 0, stagger: false, cap: false, up0: u.toArray(), skin: sk });
-  loft(S, { spine: [A(0.8).toArray(), A(0.9).toArray(), tp.clone().addScaledVector(d, 4).toArray()], radius: [[11, 7], [8, 6], [1, 1]], sides: 6, rings: 3, jitter: 0, stagger: false, cap: 'start', up0: u.toArray(), skin: sk });
+  loft(S, { spine: [A(0.0).toArray(), A(0.14).toArray()], radius: [[16.5, 9], [16, 8.5]], sides: 6, rings: 1, jitter: 0, stagger: false, cap: false, up0: u.toArray(), skin: sk });
+  loft(S, { spine: [A(0.25).toArray(), A(0.3).toArray()], radius: [[15.5, 8], [15.5, 8]], sides: 6, rings: 1, jitter: 0, stagger: false, cap: false, up0: u.toArray(), skin: sk });
+  loft(S, { spine: [A(0.76).toArray(), A(0.9).toArray(), tp.clone().addScaledVector(d, 6).toArray()], radius: [[12, 7.5], [8.5, 6.5], [1, 1]], sides: 6, rings: 3, jitter: 0, stagger: false, cap: 'start', up0: u.toArray(), skin: sk });
   // the star badges on the scabbard's face
   const face = V().crossVectors(d, u).normalize(); if (face.z < 0) face.negate();
-  for (const [t, r] of [[0.33, 8], [0.62, 6.5]]) { const c = A(t).addScaledVector(face, 6.5);
+  for (const [t, r] of [[0.4, 10], [0.62, 8]]) { const c = A(t).addScaledVector(face, 6.5);
     for (let k = 0; k < 8; k++) { const a = k / 8 * 2 * PI, L2 = k % 2 ? r * 0.45 : r, dd = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(d, Math.sin(a)), q = v => ({ p: v, sk: sk() });
       const side = V().crossVectors(dd, face).normalize(); S.tri(q(c.clone().addScaledVector(face, 1.6)), q(c.clone().addScaledVector(side, 1.4)), q(c.clone().addScaledVector(dd, L2)), { out: face }); S.tri(q(c.clone().addScaledVector(face, 1.6)), q(c.clone().addScaledVector(dd, L2)), q(c.clone().addScaledVector(side, -1.4)), { out: face }); } }
+  facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.5, 0);
+  // ---- the sword itself, a separate piece on its own bone ('blade', its head at the middle of the grip): hilt, grip, pommel and the blade, which sits
+  // inside the scabbard at rest. The animation can carry this bone to grip_R to draw it; the scabbard stays on the hip with the 'sword' bone.
+  const bs = one('blade'); P.swordAt = { guard: gd.toArray(), pommel: pm.toArray(), tip: tp.toArray(), grip: gd.clone().lerp(pm, 0.5).toArray() };
+  S.part('blade', { mat: MAT.eye, grp: 'steel', dens: 2.5, bone: 'blade' }); i0 = S.T.length;
+  loft(S, { spine: [A(0.02).toArray(), A(0.3).toArray(), A(0.7).toArray(), A(0.86).toArray(), A(0.93).toArray()], radius: [[8.5, 1.8], [8.2, 1.7], [7.4, 1.6], [5.5, 1.3], [0.8, 0.5]], sides: 4, rings: 6, jitter: 0, stagger: false, cap: true, up0: u.toArray(), skin: bs });
+  facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.8, 0);
+  S.part('hiltGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'blade' }); i0 = S.T.length;
   // the cross-guard: a bar with curled ends, and the round medallion with its star at the middle
-  loft(S, { spine: [-34, -24, -10, 0, 10, 24, 34].map(k => gd.clone().addScaledVector(u, k).toArray()), radius: [3.6, 4.6, 5, 6, 5, 4.6, 3.6], sides: 6, rings: 8, jitter: 0, stagger: false, cap: true, up0: d.toArray(), skin: sk });
+  loft(S, { spine: [-34, -24, -10, 0, 10, 24, 34].map(k => gd.clone().addScaledVector(u, k).toArray()), radius: [3.6, 4.6, 5, 6, 5, 4.6, 3.6], sides: 6, rings: 8, jitter: 0, stagger: false, cap: true, up0: d.toArray(), skin: bs });
   for (const s_ of [1, -1]) { const c = gd.clone().addScaledVector(u, s_ * 39).addScaledVector(d, -2), sp = []; for (let k = 0; k <= 14; k++) { const a = k / 14 * 1.8 * PI, r = 6.5 - 3 * k / 14; sp.push(c.clone().addScaledVector(u, s_ * r * Math.cos(a)).addScaledVector(d, -r * Math.sin(a)).toArray()); }
-    loft(S, { spine: sp, radius: [3], sides: 5, rings: 14, jitter: 0, stagger: false, cap: true, skin: sk, up0: w.toArray() }); }
-  { const mc = gd.clone().addScaledVector(face, 2); loft(S, { spine: [mc.clone().addScaledVector(face, -6).toArray(), mc.clone().addScaledVector(face, 4).toArray()], radius: [13, 13], sides: 14, rings: 1, jitter: 0, stagger: false, cap: true, up0: u.toArray(), skin: sk });
-    for (let k = 0; k < 8; k++) { const a = k / 8 * 2 * PI, L2 = k % 2 ? 6 : 10.5, dd = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(d, Math.sin(a)), q = v => ({ p: v, sk: sk() }), c = mc.clone().addScaledVector(face, 4.2);
+    loft(S, { spine: sp, radius: [3], sides: 5, rings: 14, jitter: 0, stagger: false, cap: true, skin: bs, up0: w.toArray() }); }
+  { const mc = gd.clone().addScaledVector(face, 2); loft(S, { spine: [mc.clone().addScaledVector(face, -6).toArray(), mc.clone().addScaledVector(face, 4).toArray()], radius: [13, 13], sides: 14, rings: 1, jitter: 0, stagger: false, cap: true, up0: u.toArray(), skin: bs });
+    for (let k = 0; k < 8; k++) { const a = k / 8 * 2 * PI, L2 = k % 2 ? 6 : 10.5, dd = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(d, Math.sin(a)), q = v => ({ p: v, sk: bs() }), c = mc.clone().addScaledVector(face, 4.2);
       const side = V().crossVectors(dd, face).normalize(); S.tri(q(c.clone().addScaledVector(face, 2.2)), q(c.clone().addScaledVector(side, 2)), q(c.clone().addScaledVector(dd, L2)), { out: face }); S.tri(q(c.clone().addScaledVector(face, 2.2)), q(c.clone().addScaledVector(dd, L2)), q(c.clone().addScaledVector(side, -2)), { out: face }); } }
   facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.5, 0);
-  S.part('grip', { mat: MAT.leather, grp: 'grip', dens: 3, bone: 'sword' }); i0 = S.T.length;
-  loft(S, { spine: [gd.toArray(), gd.clone().lerp(pm, 0.5).toArray(), pm.toArray()], radius: [5, 4.4, 5], sides: 6, rings: 8, jitter: 0, cap: false, up0: u0.toArray(), skin: sk, twist: 2.5 });
+  S.part('grip', { mat: MAT.leather, grp: 'grip', dens: 3, bone: 'blade' }); i0 = S.T.length;
+  loft(S, { spine: [gd.toArray(), gd.clone().lerp(pm, 0.5).toArray(), pm.toArray()], radius: [5, 4.4, 5], sides: 6, rings: 8, jitter: 0, cap: false, up0: u0.toArray(), skin: bs, twist: 2.5 });
   facetUV(S, i0);
-  S.part('pommel', { mat: MAT.gem, grp: 'gem', dens: 4, bone: 'sword' }); i0 = S.T.length;
-  const pd = pm.clone().sub(gd).normalize(); loft(S, { spine: [pm.toArray(), pm.clone().addScaledVector(pd, 8).toArray(), pm.clone().addScaledVector(pd, 16).toArray()], radius: [3, 10, 1], sides: 8, rings: 3, jitter: 0.05, seed: 383, cap: true, up0: u0.toArray(), skin: sk });
+  S.part('pommel', { mat: MAT.gem, grp: 'gem', dens: 4, bone: 'blade' }); i0 = S.T.length;
+  const pd = pm.clone().sub(gd).normalize(); loft(S, { spine: [pm.toArray(), pm.clone().addScaledVector(pd, 8).toArray(), pm.clone().addScaledVector(pd, 16).toArray()], radius: [3, 10, 1], sides: 8, rings: 3, jitter: 0.05, seed: 383, cap: true, up0: u0.toArray(), skin: bs });
   facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.4, 0);
   // the gold cup holding the stone
-  S.part('pommelCup', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'sword' }); i0 = S.T.length;
-  loft(S, { spine: [pm.clone().addScaledVector(pd, -3).toArray(), pm.clone().addScaledVector(pd, 4).toArray()], radius: [5, 9], sides: 8, rings: 1, jitter: 0, stagger: false, cap: 'start', up0: u0.toArray(), skin: sk });
+  S.part('pommelCup', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'blade' }); i0 = S.T.length;
+  loft(S, { spine: [pm.clone().addScaledVector(pd, -3).toArray(), pm.clone().addScaledVector(pd, 4).toArray()], radius: [5, 9], sides: 8, rings: 1, jitter: 0, stagger: false, cap: 'start', up0: u0.toArray(), skin: bs });
   facetUV(S, i0);
 }
 // the buttons down the coat's front
@@ -563,7 +587,7 @@ export function build(opt = {}) {
 export function tone(f, N, c, i) {
   if (f.sn) N = f.sn;
   // fur: the detailed model's small facets take their big facet's tone (its normal and its own random step), so the fur reads as the art's big clean facets
-  const furBig = f.mat === MAT.fur && f.micro && f.qn, pid = furBig ? Math.floor(f.mi / 97) : i; if (furBig) N = f.qn;
+  const furBig = (f.mat === MAT.fur || f.mat === MAT.bag) && f.micro && f.qn, pid = furBig ? Math.floor(f.mi / 97) : i; if (furBig) N = f.qn;
   const ji = (furBig ? hash(pid * 1.37, pid * 0.013, 0.5) : hash(i * 1.37, c.x * 0.11, c.y * 0.07)) - 0.5, up = N.y, part = f.part || '';
   const pc = part.charCodeAt(part.length - 1) + (f.side === 'R' ? 17 : 0);
   const jt = hash((f.col ?? 0) * 7.13 + (f.ci ?? 0) * 1.71, (f.row ?? 0) * 5.7 + (f.lt ?? 0) * 2.31, pc * 0.37 + 0.5) - 0.5;
@@ -589,7 +613,7 @@ export function tone(f, N, c, i) {
     case MAT.boot:
       t = 0.42 + 0.40 * up + 0.14 * N.z - 0.06 * N.x + j * 0.44 - (part === 'boot' ? 0.16 * sst(40, 75, c.y) : 0) + (part === 'sole' ? (up > 0.7 ? 0.05 : -0.2) : 0); w = 0.4 + j * 0.4 + 0.3 * sst(0.1, 0.9, up); micro(0.08); break;
     case MAT.leg: t = 0.42 + 0.22 * up + 0.16 * N.z + j * 0.5 - 0.15 * (1 - sst(150, 300, c.y)) * 0; w = 0.5 + j * 0.3; micro(0.3); break;
-    case MAT.leather: case MAT.cuff: case MAT.glove: case MAT.paper:
+    case MAT.leather: case MAT.cuff: case MAT.glove: case MAT.paper: case MAT.bag:
       t = 0.5 + 0.22 * up + 0.12 * N.z + j * 0.3; w = 0.4 + j * 0.4 + 0.3 * sst(0.2, 1, -up); micro(0.4); break;
   }
   return [clamp(t, 0.02, 0.98), clamp(w, 0, 1)];
