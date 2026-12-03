@@ -3,6 +3,16 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 3, 2026 (Claude carries the story)
+- **The End's true face: faceted, multi-dimensional beings** (Chris): "I think the concept art should inspire I think
+  faceted multi dimensional beings should be the true face of the big bad."
+- **Use the pictures that exist where we can; Chris will make more** (Chris): "I want to use assets we already have
+  when we can but also I can make more images."
+- **Claude writes the rest of the story** (Chris): "I want opus to write more of the story. Look at the what the map
+  forgot lore and the way those does were 3d modeled and know that was all made by Opus and I want you to carry the
+  lore the rest of the way following what pulls you to write." So the story from here is Claude's to write, built on
+  his decisions above; he can still change any of it with a word.
+
 ## December 3, 2026 (the great threat)
 - **The big bad is cosmic horror: the End** (Chris, after reading four story ideas from an Opus 4.6 helper,
   `docs/story/inspiration-opus46.md`): "I think the big bad is cosmic horror the end and everything ends but in its
