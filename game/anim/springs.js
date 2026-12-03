@@ -28,6 +28,24 @@ export function makeSprings(THREE, root, list) {
   // parents first, so a child spring reads its parent's swung place
   const depth = (o) => { let d = 0; while (o.parent) { d++; o = o.parent; } return d; };
   S.sort((x, y) => depth(x.b) - depth(y.b));
+  // her legs, as points down each thigh and shin with a thickness: the front panels of her cape and skirt are wide sheets,
+  // so each is kept in front of any leg point at its own height (within its half-width), swinging forward over a knee as
+  // it comes up in a stride instead of letting it show through. Sizes in her own units.
+  const LEGS = [['thigh_R', 'shin_R', 'foot_R'], ['thigh_L', 'shin_L', 'foot_L']].filter((l) => l.every((n) => B[n])).map((l) => l.map((n) => B[n]));
+  const FRONT = new Set(S.filter((s) => /front|^skirt_F/.test(s.b.name)));
+  const LEG_PTS = [[0, 0.5, 0.075], [1, 0, 0.07], [1, 0.4, 0.06], [1, 0.75, 0.055]];     // [thigh 0 / shin 1, how far down it, thickness]
+  const legP = LEGS.flatMap(() => LEG_PTS.map(() => [V(), 0])), _ka = V(), _kb = V(), _f = V(), _sd = V(), _c = V();
+  let HALF_W = 0.1;
+  function keepInFront(o, p) {
+    const dy = o.y - p.y; if (dy < 1e-4) return;
+    for (const [q, r] of legP) {
+      const u = (o.y - q.y) / dy; if (u < 0.08 || u > 1.25) continue;
+      _c.copy(o).lerp(p, Math.min(u, 1));
+      _ka.subVectors(q, _c); if (Math.abs(_ka.dot(_sd)) > HALF_W) continue;
+      const need = _ka.dot(_f) + r; if (need <= 0) continue;
+      p.addScaledVector(_f, need / Math.min(u, 1));
+    }
+  }
   let on = true;
   function update(dt) {
     if (!on) return;
@@ -35,7 +53,9 @@ export function makeSprings(THREE, root, list) {
     const steps = dt > 0 ? 2 : 0, h = dt / Math.max(1, steps);
     for (const s of S) s.b.quaternion.copy(s.rest);                          // the clips leave these bones alone: start each frame from rest
     root.updateMatrixWorld(true);
-    const floorY = root.getWorldPosition(_o).y + 0.012 * root.getWorldScale(_t).y;
+    const sc = root.getWorldScale(_t).y, floorY = root.getWorldPosition(_o).y + 0.03 * sc;      // hems stop 3 cm (her units) above the ground: their cloth hangs past the bone tips
+    _f.set(0, 0, 1).transformDirection(root.matrixWorld); _sd.set(1, 0, 0).transformDirection(root.matrixWorld); HALF_W = 0.1 * sc;
+    LEGS.forEach((l, i) => LEG_PTS.forEach(([k, u, r], j) => { const g = legP[i * LEG_PTS.length + j]; l[k].getWorldPosition(_ka); l[k + 1].getWorldPosition(_kb); g[0].copy(_ka).lerp(_kb, u); g[1] = r * sc; }));
     for (const s of S) {
       const M = s.b.matrixWorld; _o.setFromMatrixPosition(M); _t.copy(s.tip).applyMatrix4(M);
       const L = _t.distanceTo(_o); if (L < 1e-6) continue;
@@ -44,6 +64,7 @@ export function makeSprings(THREE, root, list) {
         _a.subVectors(s.p, s.pp).multiplyScalar(s.damp); s.pp.copy(s.p); s.p.add(_a); s.p.y -= s.grav * L * h * h * 60;
         s.p.lerp(_t, 1 - Math.pow(1 - s.stiff, h * 60));
         _a.subVectors(s.p, _o); s.p.copy(_o).addScaledVector(_a.normalize(), L);
+        if (FRONT.has(s)) { keepInFront(_o, s.p); _a.subVectors(s.p, _o); s.p.copy(_o).addScaledVector(_a.normalize(), L); }
         floor(s.p, L, floorY);
       }
       // limit the swing, then turn the bone so its tip points at the spring's point

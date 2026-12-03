@@ -62,6 +62,24 @@ function closeLoop(frames) {
   });
 }
 
+// a move made of stretches of another (Jest Sparks: Ill Omen's flick played three times). splice: [[from, to], ...] in
+// seconds of the sampled move; at each join the jump is spread over the next 'blend' seconds, like closeLoop
+function spliceFrames(frames, fps, splice, blend) {
+  const out = [], nb = Math.max(1, Math.round((blend || 0.15) * fps));
+  for (const [a, b] of splice) {
+    const seg = frames.slice(Math.round(a * fps), Math.round(b * fps) + 1);
+    if (!out.length) { out.push(...seg); continue; }
+    const last = out[out.length - 1], first = seg[0];
+    seg.slice(1).forEach((f, i) => {
+      const w = 1 - sm(Math.min(1, (i + 1) / nb)), o = { q: {}, p: {} };
+      for (const k in f.q) o.q[k] = qmul(slerp([0, 0, 0, 1], qmul(last.q[k], qinv(first.q[k])), w), f.q[k]);
+      for (const k in f.p) o.p[k] = f.p[k].map((x, j) => x + (last.p[k][j] - first.p[k][j]) * w);
+      out.push(o);
+    });
+  }
+  return out;
+}
+
 // keep proof pictures small for Chris's phone: down to 256 colours (Pillow), still PNG
 function shrink(f) {
   require('child_process').execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\nim = Image.open(sys.argv[1]).convert("RGB")\nim.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(sys.argv[1], optimize=True)', f]);
@@ -95,8 +113,9 @@ function shrink(f) {
     const n = Math.round(mv.dur * 20);
     if (mv.loop === 'crossfade') frames = crossfadeLoop(frames, n);
     else if (mv.loop === 'close') frames = closeLoop(frames.slice(0, n + 1));
-    const dur = mv.loop ? mv.dur : raw.dur;
-    file.moves[mv.name] = encodeMove(frames, { label: mv.label, src: mv.src, dur: +dur.toFixed(4), loop: !!mv.loop, hold: !!mv.hold, hits: raw.hits, cues: raw.cues });
+    if (mv.splice) frames = spliceFrames(frames, 20, mv.splice, mv.blend);
+    const dur = mv.loop ? mv.dur : mv.splice ? (frames.length - 1) / 20 : raw.dur;
+    file.moves[mv.name] = encodeMove(frames, { label: mv.label, src: mv.src, dur: +dur.toFixed(4), loop: !!mv.loop, hold: !!mv.hold, hits: mv.hits || raw.hits, cues: mv.cues || raw.cues });
     const fc = await B.evaluate('footCheck()');
     console.log(mv.name, 'from', mv.src, 'ankle miss', (fc.err * 1000).toFixed(1) + 'mm', 'planted-foot slide', (fc.slide * 1000).toFixed(2) + 'mm/frame', 'frames', frames.length, 'bones moved', Object.keys(file.moves[mv.name].q).length, ((Date.now() - t1) / 1000).toFixed(0) + 's');
   }

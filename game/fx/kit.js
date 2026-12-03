@@ -32,8 +32,8 @@ export function glowOnly(m, pre) {
   m.blending = THREE.CustomBlending; m.blendEquation = THREE.AddEquation; m.blendSrc = pre ? THREE.OneFactor : THREE.SrcAlphaFactor; m.blendDst = THREE.OneFactor;
   m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; return m;
 }
-const VBLEND = { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
-const V_END = '\n gl_FragColor = linearToOutputTexel(gl_FragColor); }';
+export const VBLEND = { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+export const V_END = '\n gl_FragColor = linearToOutputTexel(gl_FragColor); }';
 const V_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 
 // ---------- pictures drawn once on a canvas (no picture files) ----------
@@ -54,7 +54,10 @@ export function textures() {
     g.beginPath(); g.arc(0, 0, m * 0.07, 0, TAU); g.fill();
     return ctex(c);
   })();
-  TEX = { glow: soft(128), soft: soft(64), sigil };
+  // a soft upright shaft of light (Against All Odds, Curtain Call)
+  const shaft = (() => { const c = cvs(64, 256), g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
+    const gv = g.createLinearGradient(0, 0, 0, 256); gv.addColorStop(0, 'rgba(0,0,0,1)'); gv.addColorStop(0.3, 'rgba(0,0,0,0)'); gv.addColorStop(0.85, 'rgba(0,0,0,0)'); gv.addColorStop(1, 'rgba(0,0,0,0.5)'); g.fillStyle = gv; g.fillRect(0, 0, 64, 256); return ctex(c); })();
+  TEX = { glow: soft(128), soft: soft(64), sigil, shaft };
   return TEX;
 }
 
@@ -151,14 +154,93 @@ const V_MOTE_F = `varying float vA; uniform vec3 uColor; uniform float uSpark;
     float s = mix(exp(-r * r * 9.0) * 1.5, (0.012 / (abs(p.x) * abs(p.y) + 0.012)) * max(0.0, 1.0 - r) + exp(-r * r * 7.0) * 0.8, uSpark);
     gl_FragColor = vec4(uColor * s, vA);` + V_END;
 
+
+// a magic circle that draws itself: rings, rune ticks, a hexagram and a turning square
+const V_RUNE = `varying vec2 vUv; uniform float uT, uDraw, uAlpha, uSeed; uniform vec3 uColor;
+  float ring(float r, float r0, float w){ return smoothstep(w, 0.0, abs(r - r0)); }
+  float poly(float a, float n){ return cos(3.14159 / n) / cos(mod(a, 6.28318 / n) - 3.14159 / n); }
+  void main(){
+    vec2 p = vUv * 2.0 - 1.0; float r = length(p), a = atan(p.y, p.x);
+    float sweep = step(fract(a / 6.28318 + 0.5), uDraw * 1.02);
+    float v = ring(r, 0.965, 0.010) + ring(r, 0.895, 0.006) + ring(r, 0.47, 0.007) + ring(r, 0.43, 0.004);
+    float ta = (a + uT * 0.30) * 30.0 / 6.28318, h = fract(sin(floor(ta) * 91.7 + uSeed) * 43758.5);
+    v += step(0.35, h) * smoothstep(0.10, 0.0, abs(fract(ta) - 0.5) - 0.10 - 0.22 * h) * step(0.905, r) * step(r, 0.955);
+    v += ring(r, 0.885 * poly(a - uT * 0.20 + 1.5708, 3.0), 0.007) + ring(r, 0.885 * poly(a - uT * 0.20 - 1.5708, 3.0), 0.007);
+    v += ring(r, 0.44 * poly(a + uT * 0.6, 4.0), 0.006) * step(r, 0.47);
+    float sp = abs(sin((a - uT * 0.20) * 3.0));
+    v += smoothstep(0.03, 0.0, sp) * step(0.47, r) * step(r, 0.62) * 0.8;
+    float halo = exp(-abs(r - 0.93) * 9.0) * 0.30 + exp(-abs(r - 0.45) * 12.0) * 0.18;
+    gl_FragColor = vec4(uColor * (v + halo), uAlpha * sweep * step(r, 1.0));` + V_END;
+// a column of light with streaks running up (or down) it
+const V_PILLAR = `varying vec2 vUv; uniform float uT, uAlpha, uDir; uniform vec3 uColor;
+  void main(){
+    float n = fract(sin(floor(vUv.x * 56.0) * 12.9898) * 43758.5453);
+    float f = fract(vUv.y * (0.8 + n) - uT * uDir * (0.35 + 0.6 * n) + n * 7.0);
+    float streak = smoothstep(0.0, 0.2, f) * smoothstep(1.0, 0.3, f) * step(0.4, n);
+    float v = (0.16 + 0.9 * streak) * pow(1.0 - vUv.y, 1.5) + 0.2 * exp(-vUv.y * 14.0);
+    gl_FragColor = vec4(uColor * v, uAlpha);` + V_END;
+// a shell that shows only at its rim
+const V_SHELL_V = 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }';
+const V_SHELL = 'varying vec3 vN; varying vec3 vV; uniform float uAlpha, uPow; uniform vec3 uColor; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), uPow); gl_FragColor = vec4(uColor * f, uAlpha);' + V_END;
+// the night sky seen in a direction: STAR_LAYERS depths of stars (3 as in Moon Faire; fewer on phones) and a faint river of dust
+const V_SKY = `
+  float h31(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+  vec3 sky(vec3 d, float t){
+    vec3 col = vec3(0.0);
+    for (int i = 0; i < STAR_LAYERS; i++) {
+      float fi = float(i), s = 16.0 + fi * 19.0;
+      vec3 g = d * s + fi * 7.7, id = floor(g), f = fract(g) - 0.5;
+      float h = h31(id);
+      vec3 o = (vec3(h31(id + 1.3), h31(id + 2.7), h31(id + 4.1)) - 0.5) * 0.7;
+      float r = length(f - o), tw = 0.65 + 0.35 * sin(t * (1.0 + 5.0 * h) + h * 40.0);
+      float b = step(0.58, h) * tw * smoothstep(0.11, 0.0, r) * (0.7 + 3.4 * h * h);
+      col += b * mix(vec3(0.72, 0.80, 1.0), vec3(1.0, 0.92, 0.80), h31(id + 9.1)) * (1.0 - 0.22 * fi);
+    }
+    float n = sin(d.x * 3.1 + sin(d.y * 2.3 + t * 0.05) * 1.7) * sin(d.y * 4.3 + d.z * 2.9), m = sin(d.z * 5.3 + d.x * 2.1 + 1.0) * sin(d.y * 3.7 - d.x * 1.9);
+    return col + vec3(0.0015, 0.0012, 0.006) + vec3(0.012, 0.005, 0.034) * smoothstep(0.1, 1.0, n) + vec3(0.003, 0.010, 0.022) * smoothstep(0.3, 1.0, m);
+  }`;
+const V_VOID_V = 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }';
+// a ball of nothing with the sky inside it and a thin rim of light
+const V_VOID_BALL = V_SKY + `varying vec3 vN; varying vec3 vV; varying vec3 vW; uniform float uT, uAlpha, uPow, uStars; uniform vec3 uRim;
+  void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), uPow);
+    gl_FragColor = vec4(sky(normalize(vW - cameraPosition), uT) * uStars * (1.0 - f) + uRim * f, uAlpha);` + V_END;
+// a flat hole in the world: a disc (shape 0), or a drape with a bright hem on its right (1) or left (2) edge
+const V_VOID_FLAT = V_SKY + `varying vec2 vUv; varying vec3 vW; uniform float uT, uAlpha, uShape, uStars; uniform vec3 uRim;
+  void main(){ vec2 p = vUv * 2.0 - 1.0; float e, k = 1.0;
+    if (uShape < 0.5) { float r = length(p); if (r > 1.0) discard; e = smoothstep(0.016, 0.0, abs(r - 0.978)) + 0.16 * exp(-(1.0 - r) * 22.0); }
+    else { float x = uShape < 1.5 ? p.x : -p.x; e = exp(-(1.0 - x) * 90.0) + exp(-(1.0 - x) * 12.0) * 0.025; k = 0.7 + 0.3 * sin(p.x * 16.0 + sin(p.y * 3.0 + uT) * 1.3); }
+    gl_FragColor = vec4(sky(normalize(vW - cameraPosition), uT) * uStars * k + uRim * e, uAlpha);` + V_END;
+// the disc of light falling into a black hole: streaks that wind faster the nearer they are
+const V_ACCRETE = `varying vec2 vUv; uniform float uT, uAlpha; uniform vec3 uColor;
+  void main(){ vec2 p = vUv * 2.0 - 1.0; float r = length(p), a = atan(p.y, p.x);
+    float band = smoothstep(0.40, 0.50, r) * smoothstep(1.0, 0.70, r), w = a + uT * (1.3 / (r + 0.15));
+    float st = (0.55 + 0.45 * sin(w * 7.0 + r * 31.0)) * (0.6 + 0.4 * sin(w * 3.0 - r * 13.0));
+    vec3 col = mix(uColor, vec3(1.0), smoothstep(0.80, 0.44, r));
+    gl_FragColor = vec4(col * band * (0.25 + 0.75 * st) * (1.15 - 0.55 * r), uAlpha * step(r, 1.0));` + V_END;
+// darkness around a point: it takes light away from whatever is behind it (the share of light left, in screen values)
+const V_SHADE = 'varying vec2 vUv; uniform float uAlpha; void main(){ float r = length(vUv * 2.0 - 1.0); gl_FragColor = vec4(vec3(pow(1.0 - uAlpha * smoothstep(1.0, 0.12, r), 0.4545)), 1.0); }';
+
+// how heavy the void shaders are: on phones draw fewer layers of stars (they fill much of the screen)
+export const FX_QUALITY = { starLayers: 3 };
+export function setFxQuality(q) { Object.assign(FX_QUALITY, q || {}); }
+
+// n seeds of four random numbers each (the same every time), for dust worked out on the graphics chip
+const SEEDS = {};
+export function seedGeo(n) {
+  if (SEEDS[n]) return SEEDS[n];
+  const g = new THREE.BufferGeometry(), a = new Float32Array(n * 4); let s = 9001 + n; for (let i = 0; i < a.length; i++) { s = (s * 16807) % 2147483647; a[i] = s / 2147483647; }
+  g.setAttribute('aSeed', new THREE.BufferAttribute(a, 4)); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); return (SEEDS[n] = g);
+}
 export function makeLook(fx, camNow) {
   const pool = new Map(), auto = [], plane = new THREE.PlaneGeometry(1, 1), moteGeo = {}, _vsz = new THREE.Vector2();
   const tex = textures();
-  const seeds = (n) => { const g = new THREE.BufferGeometry(), a = new Float32Array(n * 4); let s = 9001 + n; for (let i = 0; i < a.length; i++) { s = (s * 16807) % 2147483647; a[i] = s / 2147483647; } g.setAttribute('aSeed', new THREE.BufferAttribute(a, 4)); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); return g; };
+  const seeds = seedGeo;
   const basic = (map, color, gain) => new THREE.MeshBasicMaterial(Object.assign({ map, color: vC(color, gain), toneMapped: false }, VBLEND));
   const shader = (frag, uniforms, vert) => new THREE.ShaderMaterial(Object.assign({ vertexShader: vert || V_VERT, fragmentShader: frag, uniforms }, VBLEND));
   const flatQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), _tq = new THREE.Quaternion(), _sq = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1);
   const _d = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Vector3()), _m4 = new THREE.Matrix4();
+  const tube = new THREE.CylinderGeometry(1, 1, 1, 56, 1, true).translate(0, 0.5, 0), ball = new THREE.SphereGeometry(1, 40, 24), ID = new THREE.Quaternion();
+  const SKYDEF = { STAR_LAYERS: FX_QUALITY.starLayers | 0 || 1 };
   let ns = '';
   function get(id, make) { id = ns + id; let o = pool.get(id); if (!o) { o = make(); o.renderOrder = 30; o.frustumCulled = false; fx.add(o); auto.push(o); pool.set(id, o); } o.visible = true; return o; }
   // tilt 0 stands the picture up facing the way rootQ faces, 1 lays it flat; or pass a quaternion
@@ -178,6 +260,58 @@ export function makeLook(fx, camNow) {
       if (alpha <= 0.003 || size <= 0) return;
       const m = get(id, () => new THREE.Mesh(plane, shader(V_HOOP, { uAlpha: { value: 1 }, uColor: { value: vC(color == null ? V_STAR : color, (gain == null ? 2.0 : gain) * 0.75) } })));
       place(m, pos, rootQ, size, spin, tilt == null ? 1 : tilt); m.material.uniforms.uAlpha.value = Math.min(1, alpha);
+    },
+    rune(id, pos, rootQ, size, t, draw, alpha, tilt, color, gain, seed) {
+      if (alpha <= 0.003 || size <= 0 || draw <= 0) return;
+      const m = get(id, () => new THREE.Mesh(plane, shader(V_RUNE, { uT: { value: 0 }, uDraw: { value: 1 }, uAlpha: { value: 1 }, uSeed: { value: seed || 1 }, uColor: { value: vC(color == null ? V_VIOLET : color, gain == null ? 2.2 : gain) } })));
+      place(m, pos, rootQ, size, 0, tilt == null ? 1 : tilt); const u = m.material.uniforms; u.uT.value = t; u.uDraw.value = draw; u.uAlpha.value = Math.min(1, alpha);
+    },
+    pillar(id, base, radius, height, t, alpha, dir, color, gain) {
+      if (alpha <= 0.003) return;
+      const m = get(id, () => new THREE.Mesh(tube, shader(V_PILLAR, { uT: { value: 0 }, uAlpha: { value: 1 }, uDir: { value: 1 }, uColor: { value: vC(color == null ? V_VIOLET : color, gain == null ? 1.8 : gain) } })));
+      m.position.copy(base); m.quaternion.identity(); m.scale.set(radius, height, radius);
+      const u = m.material.uniforms; u.uT.value = t; u.uAlpha.value = Math.min(1, alpha); u.uDir.value = dir == null ? 1 : dir;
+    },
+    shell(id, pos, radius, alpha, color, gain, pow) {
+      if (alpha <= 0.003 || radius <= 0) return;
+      const m = get(id, () => new THREE.Mesh(ball, shader(V_SHELL, { uAlpha: { value: 1 }, uPow: { value: pow || 2.5 }, uColor: { value: vC(color == null ? V_DUSK : color, gain == null ? 2.2 : gain) } }, V_SHELL_V)));
+      m.position.copy(pos); m.scale.setScalar(radius); m.material.uniforms.uAlpha.value = Math.min(1, alpha);
+    },
+    accrete(id, pos, size, t, alpha, tilt, color, gain) {
+      if (alpha <= 0.003 || size <= 0) return;
+      const m = get(id, () => new THREE.Mesh(plane, shader(V_ACCRETE, { uT: { value: 0 }, uAlpha: { value: 1 }, uColor: { value: vC(color == null ? V_EMBER : color, gain == null ? 1.15 : gain) } })));
+      place(m, pos, ID, size, 0, tilt == null ? 0.84 : tilt); m.material.uniforms.uT.value = t; m.material.uniforms.uAlpha.value = Math.min(1, alpha);
+    },
+    // ---- the void: these hide and darken, where everything else here adds light ----
+    voidBall(id, pos, radius, alpha, rim, gain, pow, stars, t) {
+      if (alpha <= 0.01 || radius <= 0.002) return;
+      const m = get(id, () => new THREE.Mesh(ball, new THREE.ShaderMaterial({ vertexShader: V_VOID_V, fragmentShader: V_VOID_BALL, defines: SKYDEF, transparent: true, depthWrite: true,
+        uniforms: { uT: { value: 0 }, uAlpha: { value: 1 }, uPow: { value: pow || 4.0 }, uStars: { value: stars == null ? 1 : stars }, uRim: { value: vC(rim == null ? V_STAR : rim, (gain == null ? 3.0 : gain) * 0.7) } } })));
+      m.renderOrder = 29; m.position.copy(pos); m.scale.setScalar(radius); m.quaternion.identity();
+      const u = m.material.uniforms; u.uT.value = t || 0; u.uAlpha.value = Math.min(1, alpha);
+    },
+    // size is the width across, or [width, height] for a drape. shape: 0 disc, 1 drape with its hem on the right, 2 on the left
+    voidFlat(id, pos, quat, size, t, alpha, shape, rim, gain, stars) {
+      const w = Array.isArray(size) ? size[0] : size, h = Array.isArray(size) ? size[1] : size;
+      if (alpha <= 0.01 || w <= 0.01) return;
+      const m = get(id, () => new THREE.Mesh(plane, new THREE.ShaderMaterial({ vertexShader: V_VOID_V, fragmentShader: V_VOID_FLAT, defines: SKYDEF, transparent: true, depthWrite: true, side: THREE.DoubleSide,
+        uniforms: { uT: { value: 0 }, uAlpha: { value: 1 }, uShape: { value: shape || 0 }, uStars: { value: stars == null ? 1 : stars }, uRim: { value: vC(rim == null ? V_STAR : rim, (gain == null ? 2.6 : gain) * 0.6) } } })));
+      m.renderOrder = 29; m.position.copy(pos); m.quaternion.copy(quat); m.scale.set(w, h, 1);
+      const u = m.material.uniforms; u.uT.value = t; u.uAlpha.value = Math.min(1, alpha); u.uShape.value = shape || 0;
+    },
+    shade(id, pos, size, alpha) {              // always faces the camera
+      if (alpha <= 0.01 || size <= 0) return;
+      const m = get(id, () => new THREE.Mesh(plane, new THREE.ShaderMaterial({ vertexShader: V_VERT, fragmentShader: V_SHADE, transparent: true, depthWrite: false, uniforms: { uAlpha: { value: 0 } },
+        blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })));
+      m.renderOrder = 28; m.quaternion.copy(camNow().quaternion); m.position.copy(pos); m.scale.set(size, size, 1); m.material.uniforms.uAlpha.value = Math.min(1, alpha);
+    },
+    // a black hole as films draw it: a ball of nothing, a thin ring of light bent round it, a disc of light spinning into it, and the dark it casts
+    hole(id, pos, radius, t, alpha, stars) {
+      if (alpha == null) alpha = 1; if (alpha <= 0.01 || radius <= 0.002) return;
+      VF.shade(id + 's', pos, radius * 8, 0.8 * alpha);
+      VF.voidBall(id + 'b', pos, radius, alpha, V_STAR, 3.2, 5.0, stars == null ? 0.6 : stars, t);
+      VF.wave(id + 'h', pos, ID, radius * 2.42, 0.8 * alpha, camNow().quaternion, V_EMBER, 0.85);
+      VF.accrete(id + 'd', pos, radius * 4.4, t * 4, 0.9 * alpha, 0.84, V_EMBER, 0.8);
     },
     orb(id, pos, size, alpha, color, gain) {
       if (alpha <= 0.003 || size <= 0) return;
@@ -215,7 +349,7 @@ export function makeLook(fx, camNow) {
 // A soft tint that fades with distance from the light, stronger at her silhouette's edge. set(worldPos, hexColour, strength, reach)
 export function heroGlow(hero) {
   if (hero.userData.glowU) return glowControl(hero.userData.glowU);      // already set up on this hero: share it
-  const U = hero.userData.glowU = { uGlowPos: { value: new THREE.Vector3() }, uGlowCol: { value: new THREE.Color(0) }, uGlowK: { value: 0 }, uGlowR: { value: 3.2 } };
+  const U = hero.userData.glowU = { uGlowPos: { value: new THREE.Vector3() }, uGlowCol: { value: new THREE.Color(0) }, uGlowK: { value: 0 }, uGlowR: { value: 3.2 }, uTrCol: { value: new THREE.Color(0xb05cff) }, uTrK: { value: 0 } };
   const mats = new Set();
   hero.traverse((o) => { if (o.isMesh && o.material && !mats.has(o.material)) mats.add(o.material); });
   for (const m of mats) {
@@ -226,12 +360,17 @@ export function heroGlow(hero) {
       // our heroes carry no vertex normals (unlit, painted): the facet's own normal comes from the screen-space slope
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGlowW;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n vGlowW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGlowW; uniform vec3 uGlowPos, uGlowCol; uniform float uGlowK, uGlowR;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGlowW; uniform vec3 uGlowPos, uGlowCol, uTrCol; uniform float uGlowK, uGlowR, uTrK;')
         .replace('#include <opaque_fragment>', `if (uGlowK > 0.001) {
             vec3 gN = normalize(cross(dFdx(vGlowW), dFdy(vGlowW))), gV = normalize(cameraPosition - vGlowW);
             float gf = uGlowK * pow(clamp(1.0 - distance(vGlowW, uGlowPos) / uGlowR, 0.0, 1.0), 1.6);
             float ge = 1.0 - clamp(abs(dot(gN, gV)), 0.0, 1.0); ge *= ge;
             outgoingLight += uGlowCol * gf * (0.15 + 0.8 * ge) + uGlowCol * gf * outgoingLight * 0.25;
+          }
+          if (uTrK > 0.001) {            // her trance: lit from within along her edges, a tint and not a wash
+            vec3 tN = normalize(cross(dFdx(vGlowW), dFdy(vGlowW))), tV = normalize(cameraPosition - vGlowW);
+            float te = 1.0 - clamp(abs(dot(tN, tV)), 0.0, 1.0); te = te * te;
+            outgoingLight = mix(outgoingLight, outgoingLight * (0.7 + 0.6 * uTrCol), 0.35 * uTrK) + uTrCol * uTrK * (0.05 + 0.55 * te);
           }
           #include <opaque_fragment>`);
     };
@@ -247,6 +386,43 @@ function glowControl(U) {
     begin() { k = 0; },
     light(p, strength, hex) { if (strength <= k) return; k = strength; pos.copy(p); col.set(hex == null ? 0xb060ff : hex); },
     update(dt) { kNow += (k - kNow) * Math.min(1, dt * 14 + (dt === 0 ? 1 : 0)); U.uGlowPos.value.copy(pos); U.uGlowCol.value.copy(col); U.uGlowK.value = kNow; },
-    clear() { k = kNow = 0; U.uGlowK.value = 0; }
+    clear() { k = kNow = 0; U.uGlowK.value = 0; },
+    trance(v, hex) { U.uTrK.value = v; if (hex != null) U.uTrCol.value.set(hex); }
   };
+}
+
+// ---------- the Hour's glow (Coven's battle/trance.js): a hero's trance. Pixel motes rising off her, a low mist turning round
+// her feet, and her own surfaces lit from within at their edges. She is unlit, so the light on her is a tint in her material
+// (heroGlow's trance), not a point light. Sizes in Moon Faire metres; the group follows the hero's root (hero.parent).
+//   const tr = makeTrance(scene, hero, { color: 0xb05cff }); tr.set(0 to 1); tr.update(dt, t) every frame
+export function makeTrance(scene, hero, o) {
+  o = o || {};
+  const COLR = new THREE.Color(o.color || 0xb05cff);
+  const SHADES = (o.colors || [0xb05cff, 0x8a3cff, 0xe0a8ff, 0xff6ad5, 0xffffff]).map((c) => new THREE.Color(c));
+  const N = o.motes || 150, H = o.height || 2.2, glow = heroGlow(hero);
+  let level = 0, want = 0;
+  const sq = (() => { const c = cvs(8, 8), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(1, 1, 6, 6); const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; })();
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), M = [];
+  for (let i = 0; i < N; i++) M.push({ a: Math.random() * TAU, r: 0.25 + Math.random() * 0.55, y: Math.random() * H, v: 0.35 + Math.random() * 0.75, w: (Math.random() - 0.5) * 1.6, c: SHADES[i % SHADES.length] });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const pm = new THREE.PointsMaterial({ size: o.size || 0.055, map: sq, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true, opacity: 0 });
+  const group = new THREE.Group(); scene.add(group);
+  const pts = new THREE.Points(g, pm); pts.frustumCulled = false; pts.renderOrder = 5; group.add(pts);
+  const soft = textures().soft, mist = [];
+  if (o.mist !== false) for (let i = 0; i < 9; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: COLR, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); s.renderOrder = 4; group.add(s); mist.push({ s, a: i / 9 * TAU, r: 0.55 + 0.35 * Math.random(), y: 0.12 + 0.45 * Math.random(), k: 0.7 + 0.6 * Math.random() }); }
+  const _p = new THREE.Vector3();
+  function update(dt, t) {
+    level += (want - level) * Math.min(1, dt * (want > level ? 2.5 : 1.5));
+    const k = level; (hero.parent || hero).getWorldPosition(_p); const px = _p.x, py = _p.y, pz = _p.z;
+    group.visible = k > 0.01; pm.opacity = Math.min(1, k * 1.2);
+    if (group.visible) {
+      for (let i = 0; i < N; i++) { const q = M[i]; q.y += q.v * dt * (0.6 + 0.8 * k); q.a += q.w * dt; if (q.y > H) { q.y = 0; q.r = 0.25 + Math.random() * 0.55; }
+        const r = q.r * (1 + 0.35 * q.y / H); pos[i * 3] = px + Math.cos(q.a) * r; pos[i * 3 + 1] = py + q.y; pos[i * 3 + 2] = pz + Math.sin(q.a) * r;
+        const fade = Math.sin(Math.PI * q.y / H), tw = 0.6 + 0.4 * Math.sin(t * 9 + i); col[i * 3] = q.c.r * fade * tw; col[i * 3 + 1] = q.c.g * fade * tw; col[i * 3 + 2] = q.c.b * fade * tw; }
+      g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true;
+      for (const m of mist) { m.a += dt * 0.35 * m.k; m.s.position.set(px + Math.cos(m.a) * m.r, py + m.y + 0.06 * Math.sin(t * 1.3 + m.a), pz + Math.sin(m.a) * m.r * 0.8); m.s.scale.setScalar(1.3 * m.k); m.s.material.opacity = 0.22 * k * (0.7 + 0.3 * Math.sin(t * 2 + m.a)); }
+    }
+    glow.trance(0.9 * k * (0.85 + 0.15 * Math.sin(t * 5)), COLR);
+  }
+  return { set(v) { want = cl(v, 0, 1); }, update, get level() { return level; }, reset() { level = want = 0; glow.trance(0); group.visible = false; }, dispose() { glow.trance(0); scene.remove(group); } };
 }

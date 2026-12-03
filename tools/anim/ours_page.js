@@ -7,7 +7,7 @@ import { clipsFromFile } from '/game/anim/clips.js';
 import { makeSprings, KORE_SPRINGS } from '/game/anim/springs.js';
 
 const MF_SCALE = 0.61;
-let RT = null, heroA = null, heroB = null, R = null, scene = null, cam = null, foe = null, fxMod = null;
+let RT = null, heroA = null, heroB = null, R = null, scene = null, cam = null, foe = null, floor = null, fxMod = null; const extra = [];
 const loader = new GLTFLoader();
 async function loadHero(url) { const g = await loader.loadAsync(url); g.scene.traverse((o) => { if (o.isMesh) o.frustumCulled = false; }); return g.scene; }
 
@@ -20,7 +20,7 @@ window.init = async function (rest, glb, fxUrl) {
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x15111c);
   scene.add(new THREE.HemisphereLight(0xcfc4ff, 0x2a2030, 2.2));
   const key = new THREE.DirectionalLight(0xfff0dd, 2.4); key.position.set(2, 4, 3); scene.add(key);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.MeshStandardMaterial({ color: 0x2a2236, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.MeshStandardMaterial({ color: 0x2a2236, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
   foe = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 1.4, 32), new THREE.MeshStandardMaterial({ color: 0x8a8494, roughness: 0.9 })); foe.position.set(2.6, 0.7, 0); scene.add(foe);
   const wrap = new THREE.Group(); wrap.name = 'hero'; wrap.scale.setScalar(1 / MF_SCALE); wrap.add(heroB); scene.add(wrap);
   cam = new THREE.PerspectiveCamera(42, 1, 0.05, 100);
@@ -52,17 +52,24 @@ window.renderRow = async function (job, file) {
   heroB.traverse((o) => { if (o.isBone) o.quaternion.identity(); });
   const clip = clips[job.move]; if (!clip) throw new Error('no clip ' + job.move);
   const act = mixer.clipAction(clip); act.setLoop(clip.userData.loop ? THREE.LoopRepeat : THREE.LoopOnce); act.clampWhenFinished = true; act.play();
-  const fx = fxMod && job.fx ? fxMod.makeKoreFx({ hero: heroB, scene, camera: cam }) : null;
-  if (fx) fx.play(job.move);
+  const fx = fxMod && job.fx ? fxMod.makeKoreFx({ hero: heroB, scene, camera: cam, clips }) : null;
+  for (const o of extra) scene.remove(o); extra.length = 0;
+  for (const [x, z] of job.others || []) { const o = foe.clone(); o.material = foe.material; o.position.set(x, 0.7, z); o.visible = true; scene.add(o); extra.push(o); }
+  // what the fight tells her (Moon Faire's J.charge and J.game), set at given moments
+  const setState = (S) => { if (!S || !fx) return; const st = fx.state; if (S.charge != null) st.charge = S.charge; if (S.catches != null) st.catches = S.catches;
+    if (S.fateK != null) st.fates = [{ x: 2.6, y: 0, z: 0, r: 0.3, h: 1.4, k: S.fateK, sealed: !!S.sealed }]; };
+  if (fx) { fx.state.others = (job.others || []).map(([x, z]) => ({ x, z, h: 1.4 })); setState(job.state); fx.play(job.move); }
+  const keysS = (job.stateKeys || []).slice();
+  const shadeStage = () => { const k = 1 - 0.85 * (fx ? fx.dark : 0); scene.background.setHex(0x15111c).multiplyScalar(k); floor.material.color.setHex(0x2a2236).multiplyScalar(k); foe.material.color.setHex(0x8a8494).multiplyScalar(k); };
   mixer.update(0); springs.update(0);
   const cv = document.createElement('canvas'); cv.width = W * job.times.length; cv.height = H; const g = cv.getContext('2d');
   let now = 0; const STEP = 1 / 60;
   for (let i = 0; i < job.times.length; i++) {
     const T = job.times[i];
-    while (now < T - 1e-6) { const d = Math.min(STEP, T - now); mixer.update(d); springs.update(d); if (fx) fx.update(d); now += d; }
-    R.render(scene, cam); g.drawImage(R.domElement, i * W, 0);
+    while (now < T - 1e-6) { while (keysS.length && keysS[0][0] <= now + 1e-6) setState(keysS.shift()[1]); const d = Math.min(STEP, T - now); mixer.update(d); springs.update(d); if (fx) fx.update(d); now += d; }
+    shadeStage(); R.render(scene, cam); g.drawImage(R.domElement, i * W, 0);
   }
-  if (fx) fx.dispose(); mixer.stopAllAction();
+  if (fx) fx.dispose(); mixer.stopAllAction(); for (const o of extra) scene.remove(o); extra.length = 0; shadeStage();
   return cv.toDataURL('image/png');
 };
 

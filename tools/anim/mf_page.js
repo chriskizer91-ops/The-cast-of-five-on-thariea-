@@ -9,7 +9,7 @@
     'thighR', 'thighL', 'shinR', 'shinL', 'footR', 'footL', 'toeR', 'toeL', 'bell0', 'bell3'];
   const ANCH = ['handR', 'handL', 'tipR', 'tipL', 'chest', 'feet', 'bells', 'pendant', 'head'];
   const STEP = 1 / 60;
-  let W = 620, H = 540, R = null, scene = null, cam = null, foe = null;
+  let W = 620, H = 540, R = null, scene = null, cam = null, foe = null, floor = null; const extra = [];
   function stage() {
     if (R) return;
     R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -19,7 +19,7 @@
     scene.add(new THREE.HemisphereLight(0xcfc4ff, 0x2a2030, 0.9));
     const key = new THREE.DirectionalLight(0xfff0dd, 1.6); key.position.set(2, 4, 3); scene.add(key);
     const rim = new THREE.DirectionalLight(0x9a8cff, 0.8); rim.position.set(-3, 2, -3); scene.add(rim);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshStandardMaterial({ color: 0x0e0b12, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshStandardMaterial({ color: 0x0e0b12, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
     foe = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 1.4, 10), new THREE.MeshStandardMaterial({ color: 0x55505e, roughness: 0.9 })); foe.position.set(2.6, 0.7, 0); scene.add(foe);
     cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 100);
   }
@@ -97,6 +97,7 @@
       t += dt; const wb = job.kind === 'walk' || job.kind === 'run' ? 1 : 0, rb = job.kind === 'run' ? 1 : 0;
       if (wb) ph += dt * 2 * Math.PI / per;
       m.animate(ph, wb, t, dt, rb); m.root.rotation.y = m.spin || 0;
+      const k = 1 - 0.85 * (m.dark || 0); scene.background.setHex(0x15111c).multiplyScalar(k); floor.material.color.setHex(0x0e0b12).multiplyScalar(k); foe.material.color.setHex(0x55505e).multiplyScalar(k);
     };
     for (let i = 0; i < 90; i++) tick(1 / 30);
     if (job.kind === 'action') m.play(job.src, true);
@@ -104,14 +105,21 @@
     else if (job.kind === 'battle') { m.play('battle_in', true); for (let i = 0; i < 36; i++) tick(1 / 60); }
     if (job.kind === 'walk' || job.kind === 'run') ph = 0;
     foe.visible = !!job.foe;
+    for (const o of extra) scene.remove(o); extra.length = 0;
+    for (const [x, z] of job.others || []) { const o = foe.clone(); o.position.set(x, 0.7, z); o.visible = true; scene.add(o); extra.push(o); }
+    const setState = (S) => { if (!S) return; if (S.charge != null) m.charge = S.charge; const g = m.game; if (!g) return;
+      if (S.fateK != null) g.fates = [{ x: 2.6, y: 0, z: 0, r: 0.3, h: 1.4, k: S.fateK, sealed: !!S.sealed }];
+      if (S.catches != null) g.catches = S.catches; };
+    if (m.game) m.game.others = (job.others || []).map(([x, z]) => ({ x, z, h: 1.4 }));
+    setState(job.state); const keysS = (job.stateKeys || []).slice();
     const c = job.cam || {}; cam.position.set(...(c.pos || [1.3, 1.3, 4.8])); cam.lookAt(...(c.look || [1.3, 0.95, 0])); cam.fov = c.fov || 42; cam.aspect = W / H; cam.updateProjectionMatrix();
     const cv = document.createElement('canvas'); cv.width = W * job.times.length; cv.height = H; const g = cv.getContext('2d');
     let now = 0;
     job.times.forEach((T, i) => {
-      while (now < T - 1e-6) { const d = Math.min(STEP, T - now); tick(d); now += d; }
+      while (now < T - 1e-6) { while (keysS.length && keysS[0][0] <= now + 1e-6) setState(keysS.shift()[1]); const d = Math.min(STEP, T - now); tick(d); now += d; }
       R.render(scene, cam); g.drawImage(R.domElement, i * W, 0);
     });
-    scene.remove(m.root); if (m.fx) scene.remove(m.fx);
+    scene.remove(m.root); if (m.fx) scene.remove(m.fx); for (const o of extra) scene.remove(o); extra.length = 0;
     return cv.toDataURL('image/png');
   };
   window.__ready = true;
