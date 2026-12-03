@@ -7,6 +7,7 @@
 #    assets/3d/characters/Callisto.glb and Callisto-Hare.glb, and adds them to the viewer's list
 # 3. renders proofs from the written files, runs the checks against the art, makes the pictures in docs/callisto/v1
 #    and docs/callisto-hare/v1 (the hare also gets her ears, tail and bow on one picture)
+# 3b. sets her height beside the others (scale_glb.py: crown 2% over Europa's), then takes the phone pictures
 # 4. makes play/callisto-viewer.html (one file, both forms) and opens it from disk once
 # It does not rebuild play/characters-viewer.html.
 set -e
@@ -19,10 +20,14 @@ for C in callisto callisto-hare; do
   python3 ../$C/ramps.py
   node run.cjs $C build
   node run.cjs $C checks
-  node phone.cjs $C
   python3 sheets.py
 done
 CHAR=callisto-hare python3 ../callisto/extras.py
+python3 ../callisto/scale_glb.py
+for C in callisto callisto-hare; do
+  node phone.cjs $C
+done
 python3 ../callisto/viewer.py
 node ../callisto/viewer_test.cjs
+# (before_after.py makes the before/after sheets against the first round's proofs; run it by hand)
 echo "done: see docs/callisto/v1, docs/callisto-hare/v1 and play/callisto-viewer.html"
