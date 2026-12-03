@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1626">
+<title>The Five · Moves</title>
+<style>
+/* VOICE: a quiet stage; the hero's move is the only thing that matters
+   PICTURE: the hero edge to edge on a dark stage, a stand-in foe where her blows land
+   COLOUR and TYPE: night plum like the other viewers, parchment text, gold for the chosen move and the moment the blow lands
+   LAYOUT: move name on top; play, slider and the move chips at the thumb */
+:root{--bg:#1d1626;--card:#2c2338;--ink:#f3e8d6;--soft:#bfae99;--gold:#e7b96a;--line:#4a3c5a;--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Georgia,'Iowan Old Style',serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;text-align:center;pointer-events:none}
+#name{font-size:24px;margin:0}
+#nums{margin:2px 0 0;color:var(--soft);font:14px system-ui,sans-serif}
+nav{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(12px + var(--sb));display:flex;flex-direction:column;gap:10px;align-items:center}
+.row{display:flex;gap:10px;align-items:center;width:min(520px,100%)}
+#play{width:56px;height:56px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 22px system-ui,sans-serif;cursor:pointer}
+#slow{height:40px;flex:none;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--soft);font:14px system-ui,sans-serif}
+#slow.on{border-color:var(--gold);color:var(--gold)}
+.track{position:relative;flex:1;height:56px;display:flex;align-items:center}
+#t{width:100%;margin:0;accent-color:var(--gold);height:40px}
+.tick{position:absolute;top:6px;width:2px;height:10px;background:var(--gold);border-radius:1px;pointer-events:none}
+#time{position:absolute;right:0;bottom:-4px;color:var(--soft);font:12px system-ui,sans-serif;pointer-events:none}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;width:min(520px,100%);padding:0 2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--soft);font:14px system-ui,sans-serif;cursor:pointer}
+.chip.on{border-color:var(--gold);color:var(--gold)}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);font:15px system-ui,sans-serif;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js","gltf":"../../lib/three/jsm/loaders/GLTFLoader.js","orbit":"../../lib/three/jsm/controls/OrbitControls.js","five/clips":"../../game/anim/clips.js","five/springs":"../../game/anim/springs.js","five/fx-kore":"../../game/fx/kore.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header><h1 id="name">Kore</h1><p id="nums"></p></header>
+<div id="msg">Loading…</div>
+<nav>
+  <div class="row"><button id="play" aria-label="Play or pause">❚❚</button>
+    <div class="track"><input id="t" type="range" min="0" max="1000" value="0" aria-label="Time"><span id="time"></span></div>
+    <button id="slow" aria-label="Half speed">½×</button></div>
+  <div class="chips" id="chips"></div>
+</nav>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'gltf';
+import { OrbitControls } from 'orbit';
+import { clipsFromFile } from 'five/clips';
+import { makeSprings, KORE_SPRINGS } from 'five/springs';
+import { makeKoreFx } from 'five/fx-kore';
+
+const q = new URLSearchParams(location.search);
+const HEROES = { kore: { name: 'Kore', glb: '../../assets/3d/characters/Kore.glb', anims: '../../assets/3d/anims/Kore.anims.json', springs: KORE_SPRINGS, fx: makeKoreFx } };
+const HERO = HEROES[(q.get('hero') || 'kore').toLowerCase()] || HEROES.kore;
+const MF_SCALE = 0.61;                                    // the fight draws heroes at Moon Faire's size, so her spell lights keep their numbers
+const NAMES = { idle: 'Idle', walk: 'Walk', run: 'Run', battle: 'Battle stance', hurt_laugh: 'Hurt (laugh)', hurt_dust: 'Hurt (dust off)', faint: 'Faint', win: 'Win', g_rebuke: 'Gilded Rebuke' };
+
+const cv = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: !!q.get('still') });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#15111c');
+scene.add(new THREE.HemisphereLight('#cfc4ff', '#2a2030', 2.2));
+const key = new THREE.DirectionalLight('#fff0dd', 2.4); key.position.set(2, 4, 3); scene.add(key);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 64), new THREE.MeshStandardMaterial({ color: '#2a2236', roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const foe = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 1.4, 32), new THREE.MeshStandardMaterial({ color: '#8a8494', roughness: 0.9 })); foe.position.set(2.6, 0.7, 0); scene.add(foe);
+const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 60);
+const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 1.5; controls.maxDistance = 12; controls.maxPolarAngle = Math.PI * 0.49;
+
+const msg = document.getElementById('msg');
+async function bytesOf(url, inline) { if (inline) { const b = atob(inline), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; } return (await fetch(url)).arrayBuffer(); }
+const D = window.__FIVE || {};
+const gltf = await new GLTFLoader().parseAsync(await bytesOf(HERO.glb, D.glb), '');
+const hero = gltf.scene; hero.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+const stage = new THREE.Group(); stage.scale.setScalar(1 / MF_SCALE); stage.add(hero); scene.add(stage);
+const file = D.anims || await (await fetch(HERO.anims)).json();
+const clips = clipsFromFile(THREE, file), mixer = new THREE.AnimationMixer(hero), springs = makeSprings(THREE, hero, HERO.springs);
+const fx = HERO.fx({ hero, scene, camera });
+msg.remove();
+
+// the moves, as chips
+const order = Object.keys(file.moves);
+let move = order.includes(q.get('move')) ? q.get('move') : (order.includes('g_rebuke') ? 'g_rebuke' : order[0]);
+const chips = document.getElementById('chips');
+for (const m of order) { const b = document.createElement('button'); b.className = 'chip'; b.textContent = NAMES[m] || m; b.dataset.m = m; b.onclick = () => choose(m); chips.appendChild(b); }
+
+let action = null, t = 0, playing = !q.get('paused'), speed = 1, hold = 0;
+const slider = document.getElementById('t'), timeEl = document.getElementById('time'), playBtn = document.getElementById('play'), slowBtn = document.getElementById('slow');
+function clip() { return clips[move]; }
+function frameCamera() {
+  const withFoe = fx.has(move);
+  foe.visible = withFoe;
+  if (withFoe) { const p = innerWidth < innerHeight; camera.position.set(p ? -2.6 : -0.9, p ? 2.0 : 1.6, p ? 8.4 : 6.2); controls.target.set(p ? 1.05 : 1.25, 0.95, 0); }      // her and her foe, from in front and a little to her right
+  else if (move === 'walk' || move === 'run') { camera.position.set(3.4, 1.3, 2.2); controls.target.set(0, 0.85, 0); }
+  else { camera.position.set(1.3, 1.25, 3.6); controls.target.set(0, 0.85, 0); }
+  controls.update();
+}
+function resetTo(time) {                               // springs and lights depend on what came before: replay from the start
+  mixer.stopAllAction(); hero.traverse((o) => { if (o.isBone) o.quaternion.identity(); });
+  action = mixer.clipAction(clip()); action.reset(); action.setLoop(clip().userData.loop ? THREE.LoopRepeat : THREE.LoopOnce); action.clampWhenFinished = true; action.play();
+  springs.reset(); fx.reset(); if (fx.has(move)) fx.play(move);
+  mixer.update(0); springs.update(0); fx.update(0);
+  t = 0; const STEP = 1 / 60;
+  while (t < time - 1e-6) { const d = Math.min(STEP, time - t); mixer.update(d); springs.update(d); fx.update(d); t += d; }
+}
+function choose(m) {
+  move = m; for (const b of chips.children) b.classList.toggle('on', b.dataset.m === m);
+  const c = clip(), u = c.userData;
+  document.getElementById('name').textContent = HERO.name + ' · ' + (NAMES[m] || m);
+  document.getElementById('nums').textContent = u.dur.toFixed(1) + ' s' + (u.loop ? ' · loops' : '') + (u.hits.length ? ' · blow lands at ' + (u.hits[0] * u.dur).toFixed(2) + ' s' : '');
+  document.querySelectorAll('.tick').forEach((e) => e.remove());
+  for (const h of u.hits) { const e = document.createElement('i'); e.className = 'tick'; e.style.left = 'calc(' + (h * 100).toFixed(2) + '% - 1px)'; slider.parentNode.appendChild(e); }
+  const url = new URL(location.href); url.searchParams.set('move', m); history.replaceState(null, '', url);
+  frameCamera(); resetTo(0); hold = 0; show();
+  chips.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+function show() { const d = clip().userData.dur; slider.value = Math.round(Math.min(1, (t % d) / d) * 1000); timeEl.textContent = (t % (d + 1e-9)).toFixed(2) + ' s'; }
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? '❚❚' : '▶'; };
+slowBtn.onclick = () => { speed = speed === 1 ? 0.5 : 1; slowBtn.classList.toggle('on', speed !== 1); };
+slider.oninput = () => { playing = false; playBtn.textContent = '▶'; resetTo(slider.value / 1000 * clip().userData.dur); show(); };
+if (!playing) playBtn.textContent = '▶';
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 44 : 34; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+choose(move);
+if (q.get('t')) { resetTo(+q.get('t')); show(); }
+
+// frame rate, for the tests
+const fps = { n: 0, t0: performance.now(), v: 0 }; window.__fps = () => fps.v;
+let last = performance.now();
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) {
+    const c = clip(), d = c.userData.dur, step = dt * speed;
+    if (!c.userData.loop && t >= d) { hold += step; if (hold > 0.8) { resetTo(0); hold = 0; } }
+    else { mixer.update(step); springs.update(step); fx.update(step); t += step; }
+    show();
+  }
+  controls.update(); renderer.render(scene, camera);
+  fps.n++; if (now - fps.t0 > 1000) { fps.v = fps.n * 1000 / (now - fps.t0); fps.n = 0; fps.t0 = now; }
+});
+window.__viewerReady = true;
+window.__seek = (time) => { playing = false; playBtn.textContent = '▶'; resetTo(time); show(); };
+</script>
+</body>
+</html>
