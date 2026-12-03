@@ -14,20 +14,20 @@ Chris's to change with a word. New questions go here as they come up.
 Some Moon Faire spells are long: Curtain Call 13 s, the Elderwood Guardian 15 s, Moonflower Garden 12 s. Play them
 in full every time, in full the first time and short after, or always short?
 - **Until Chris answers:** every move is baked at full length; how it plays in a fight is decided later.
-- **Answer:**
+- **Answer (Dec 4):** the default stands for now ("I think that that'll work"). The fight's speed is still to decide.
 
 ### A2. Finger bones for Kore and Io (Dec 4)
 Moon Faire's Kore talks with her hands (pointing, the hush finger, cupping). Our approved Kore and Io have no finger
 bones, so their hands stay flat. Adding them changes the approved models slightly.
 - **Until Chris answers:** no fingers added.
-- **Answer:**
+- **Answer (Dec 4):** the default stands for now ("I think that that'll work"). Can be revisited.
 
 ### A3. Pip's borrowed moves (Dec 4)
 Pip has no moves in any of Chris's games. Proposed (see `docs/spells/plan.md`): Callisto's sword cut for his attack,
 Europa's twin-dagger cuts for Flurry, fire or foxfire on the blade for Ember Edge and Tide Edge, Kore's jump into
 the cut with falling sparks for Starfall Cut, a map pane and Kore's clock ring for Chart, Europa's fox pounce for
 Pilfer, nine gold foxfire tails for True North.
-- **Answer:**
+- **Answer (Dec 4):** "I like the suggestions for moves." Approved.
 
 ---
 
@@ -72,3 +72,6 @@ Pilfer, nine gold foxfire tails for True North.
 | Dec 3 | 4.10 The airship | Claude's call: Noi is the captain, Pip the navigator |
 | Dec 3 | 4.11 The wink between games | Claude's call: keep it, once |
 | Dec 3 | 4.12 Spelling | Claude's call: Thareia |
+| Dec 4 | Pip v3 | "Good enough for now" |
+| Dec 4 | Pip's borrowed moves | "I like the suggestions for moves" |
+| Dec 4 | A1, A2 animation defaults | "I think that that'll work" |

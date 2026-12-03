@@ -4,6 +4,15 @@ Newest first. Chris's own answers, dated. A decision here beats anything older, 
 proposal.
 
 ## December 4, 2026
+- **Pip v3 is approved for now** (Chris): "Yeah, Pip is good enough for now." `assets/3d/characters/Pip.glb`, 46,398
+  triangles, proofs in `docs/pip/v3/`. Known: the front face reads as a small cream snout, the back of the head is
+  spiky, the satchel is boxy; a later pass can fix these.
+- **Pip's borrowed moves are approved** (Chris): "I like the suggestions for moves." Callisto's sword cut (attack),
+  Europa's twin-dagger cuts (Flurry), fire or foxfire on the blade (Ember Edge, Tide Edge), Kore's jump into the cut
+  with falling sparks (Starfall Cut), a map pane and Kore's clock ring (Chart), Europa's fox pounce (Pilfer), nine gold
+  foxfire tails (True North).
+- **The animation defaults stand** (Chris: "I think that that'll work"): every move baked at full Moon Faire length,
+  with how long spells play in a fight decided later; no finger bones added to Kore and Io for now.
 - **Pip gets one more pass** on his face and head, the hip sword, the coat's star trim and the satchel (Chris: "Yes, I
   think Pip needs that pass").
 - **Then rig and animate Kore, Io and Pip fully, before the other models** (Chris): "before we continue on to the other
