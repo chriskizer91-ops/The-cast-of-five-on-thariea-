@@ -66,6 +66,7 @@ export function makeBattleFX() {
       let next = 0;
       return {
         mat, size,
+        clear() { for (let i = 0; i < n; i++) { life[i] = 0; pos[i * 3 + 1] = -99; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0; } geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; },
         emit(p, color, count, o) {
           o = o || {};
           for (let c = 0; c < count; c++) {
@@ -161,7 +162,7 @@ export function makeBattleFX() {
           if (Math.random() < 0.6) embers.emit(b.s.position, [0.55, 0.68, 1], 1, { speed: 0.2, life: 0.3, grav: 0, drag: 4 });
         }
         return !list.some((b) => b.state === 'orbit');
-      });
+      }, () => { for (const b of list) if (b.state === 'orbit') drop(b.s); });
       return list;
     }
     function launchBlade(b, toFn, dur) {
@@ -190,11 +191,11 @@ export function makeBattleFX() {
       geo.computeVertexNormals(); return geo;
     })();
     const tentMat = new THREE.MeshStandardMaterial({ color: lin(0x0c0a12), roughness: 0.5, emissive: lin(0x0d4a26) });
-    function tendrils(p, dur) {
+    function tendrils(p, dur, mat) {
       const gT = new THREE.Group(); gT.position.set(p.x, 0, p.z); grp.add(gT);
       const list = [], q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), ax = new THREE.Vector3();
       for (let i = 0; i < 8; i++) {
-        const a = i / 8 * TAU + rnd(-0.25, 0.25), r = rnd(0.38, 0.62), m = new THREE.Mesh(tentGeo, tentMat);
+        const a = i / 8 * TAU + rnd(-0.25, 0.25), r = rnd(0.38, 0.62), m = new THREE.Mesh(tentGeo, mat || tentMat);
         m.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
         ax.set(-Math.sin(a), 0, Math.cos(a)); q1.setFromAxisAngle(ax, rnd(0.25, 0.5)); q2.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd(0, TAU));
         m.quaternion.copy(q1).multiply(q2); m.scale.set(1, 0.001, 1); gT.add(m); list.push({ m, ph: rnd(0, 6), h: rnd(0.8, 1.25) });
@@ -319,6 +320,8 @@ export function makeBattleFX() {
     }
     // pointScale (from the battle screen): its camera is far off with a narrow lens, which leaves three.js's points under a
     // pixel at their sizes in meters; the screen says how much bigger they must be to show at their real size
+    // drop every running effect at once (the viewer's seek and reset start the move again from nothing)
+    function clear() { for (let k = 0; k < 4 && anims.length; k++) for (const a of anims.splice(0)) { if (a.done) a.done(); } for (const P of [sparks, embers, puffs]) P.clear(); for (const l of lights) { l.t = l.dur; l.L.intensity = 0; } }
     function update(dt, t, pointScale) {
       if (pointScale > 0) for (const P of [sparks, embers, puffs]) P.mat.size = P.size * pointScale;
       sparks.update(dt); embers.update(dt); puffs.update(dt);
@@ -336,5 +339,5 @@ export function makeBattleFX() {
         shieldM.material.rotation = 0; shieldM.rotateZ(dt * 0.6);
       }
     }
-    return { grp, T, lights, sparks, embers, puffs, burst, ring, slash, flashLight, anim, sprite, drop, projectile, blades, launchBlade, beam, sigil, tendrils, blackSun, briars, spiral, geyser, converge, moonfall, shield, shieldHit() { shieldFlash = 1; }, rise, update };
+    return { grp, T, lights, sparks, embers, puffs, burst, ring, slash, flashLight, anim, sprite, drop, projectile, blades, launchBlade, beam, sigil, tendrils, blackSun, briars, spiral, geyser, converge, moonfall, shield, shieldHit() { shieldFlash = 1; }, rise, update, clear };
 }

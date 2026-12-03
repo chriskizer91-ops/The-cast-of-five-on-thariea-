@@ -27,7 +27,8 @@ mods = {
     'five/fx-kit': rd('game/fx/kit.js'),
     'five/fx-kore': rd('game/fx/kore.js').replace("from './kit.js'", "from 'five/fx-kit'"),
     'five/fx-battle': rd('game/fx/battle.js'),
-    'five/fx-io': rd('game/fx/io.js').replace("from './kit.js'", "from 'five/fx-kit'").replace("from './battle.js'", "from 'five/fx-battle'"),
+    'five/fx-io-spells': rd('game/fx/io-spells.js'),
+    'five/fx-io': rd('game/fx/io.js').replace("from './kit.js'", "from 'five/fx-kit'").replace("from './battle.js'", "from 'five/fx-battle'").replace("from './io-spells.js'", "from 'five/fx-io-spells'"),
     'five/sound': rd('game/sound/sound.js'),
 }
 for k, v in mods.items():

@@ -150,7 +150,7 @@ function shrink(f) {
       if (ONLY && !ONLY.includes(mv.name)) continue;
       for (const st of [].concat(mv.strip || [])) {
       const t1 = Date.now();
-      const job = Object.assign({ w: 520, h: 520, foe: false }, st, { kind: mv.sample.kind, src: mv.sample.src, period: mv.sample.period, speed: mv.sample.speed, warm: mv.sample.warm, move: mv.name });
+      const job = Object.assign({ w: 520, h: 520, foe: false }, st, { kind: mv.sample.kind, src: mv.sample.src, period: mv.sample.period, speed: mv.sample.speed, warm: mv.sample.warm, then: mv.sample.then, move: mv.name });
       const mf = await A.evaluate((j) => renderRow(j), job);
       const ours = await B.evaluate(([j, f]) => renderRow(j, f), [job, file]);
       const png = await B.evaluate((o) => compose(o), { mf, ours, times: st.times, title: st.title || (HERO.name + ': ' + mv.label), scale: st.scale || 0.5 });

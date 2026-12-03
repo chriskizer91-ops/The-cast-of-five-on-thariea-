@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { textures, makePoints, makeSprite, show, heroGlow, makeTrance, TAU, cl, sm, lerp, rs } from './kit.js';
 import { makeBattleFX } from './battle.js';
+import { makeIoSpells } from './io-spells.js';
 
 const PI = Math.PI;
 // her colours (Moon Faire's FXC): soft gold, a green edge, pearl at the brightest
@@ -21,7 +22,20 @@ export const IO_SOUNDS = {
   hurt: [[0.04, 'hit', 0.9]],
   item: [[0.35, 'herb']],
   win: [[1.05, 'swish']],
-  crescent: [[1.08, 'blessCast'], [2.34, 'swing', 'io'], [2.38, 'strike', 0.9]]
+  crescent: [[1.08, 'blessCast'], [2.34, 'swing', 'io'], [2.38, 'strike', 0.9]],
+  flame: [[0.05, 'witchfire'], [1.10, 'witchfireBurst', 0.8]],
+  starbolt: [[0.55, 'moonBladeFly'], [1.10, 'moonBladeHit', 1.2], [1.10, 'hit', 0.6]],
+  tidewhisper: [[0.55, 'swish'], [1.15, 'salve'], [1.15, 'hit', 0.6]],
+  gale: [[0.55, 'swish'], [1.05, 'swish'], [1.05, 'hit', 0.7]],
+  blades: [[0.05, 'moonBlades'], [1.38, 'moonBladeFly'], [1.51, 'moonBladeFly'], [1.64, 'moonBladeFly'], [1.77, 'moonBladeFly'], [1.90, 'moonBladeFly'],
+    [1.70, 'moonBladeHit', 0.7], [1.83, 'moonBladeHit', 0.7], [1.96, 'moonBladeHit', 0.7], [2.09, 'moonBladeHit', 0.7], [2.22, 'moonBladeHit', 0.7]],
+  briars: [[0.05, 'rootCast'], [0.5, 'briarsRise'], [1.15, 'thornHit', 1.1]],
+  rootsnare: [[0.05, 'rootCast'], [0.5, 'briarsRise'], [1.15, 'thornHit', 0.9]],
+  mend: [[0.05, 'mend']], moondew: [[0.05, 'mend'], [1.5, 'salve']], remedy: [[0.05, 'herb'], [1.5, 'mend']],
+  moonsteel: [[0.05, 'blessCast'], [1.5, 'moonsteel']], harvest: [[0.05, 'blessCast'], [1.6, 'harvestMoon']],
+  waxing: [[0.05, 'waxingLight']],
+  moonlight: [[0.05, 'moonlight'], [2.0, 'moonlightHit', 1.1], [2.3, 'moonlightHit', 1.0], [2.6, 'moonlightHit', 0.9]],
+  twin_moons: [[0.05, 'tranceBegin'], [0.6, 'lunarTrance'], [2.85, 'moonlight'], [4.45, 'tranceBurst', 0.7], [4.5, 'tranceShine', 'io'], [4.8, 'moonlightHit', 1.1], [5.1, 'moonlightHit', 1.0], [5.4, 'moonlightHit', 0.9]]
 };
 
 export function makeIoFx(opts) {
@@ -199,6 +213,25 @@ export function makeIoFx(opts) {
     const tipOut = outer[Math.round(N * 0.92)], tipIn = inner[Math.round(N * 0.92)], mid = outer[Math.round(N * 0.5)], hilt = at(0.09);
     return { G, blade, Pc, S, N, pts: { hilt, mid, tipOut, tipIn, inner: at(0.095), outer: outer[N], far: outer[Math.round(N * 0.55)] } };
   })();
+  // ----- the friend she heals (Moon Faire's: "a plain grey artist's mannequin the same height as her, with no face and no
+  // clothes"), 1.30 m in front of her and facing her; it holds a plain sword for Moonsteel and Harvest Moon -----
+  const fxStd = (hex, rough) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough });
+  const lathe = (pts, seg) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(Math.max(0.0001, r), y)), seg || 20);
+  const capsule = (r0, r1, len, seg) => { const pts = []; for (let i = 0; i <= 6; i++) { const q = (i / 6) * PI / 2; pts.push([r0 * Math.sin(q), -r0 * Math.cos(q)]); } for (let i = 0; i <= 6; i++) { const q = (i / 6) * PI / 2; pts.push([r1 * Math.cos(q), len + r1 * Math.sin(q)]); } return lathe(pts, seg || 14); };
+  const fxPart = (grp, geo, mat, x, y, z, rx, ry, rz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); grp.add(m); return m; };
+  const ALLY = new THREE.Group(); ALLY.position.set(0, 0, 1.30); ALLY.rotation.y = PI; ALLY.visible = false; fxL.add(ALLY);
+  { const grey = fxStd(0x85878f, 0.7), joint = fxStd(0x63656d, 0.6), ball = (r, x, y, z) => fxPart(ALLY, new THREE.SphereGeometry(r, 14, 10), joint, x, y, z);
+    fxPart(ALLY, lathe([[0, 1.41], [0.062, 1.43], [0.082, 1.50], [0.078, 1.57], [0.05, 1.62], [0, 1.63]], 18), grey, 0, 0, 0); fxPart(ALLY, capsule(0.036, 0.034, 0.05), grey, 0, 1.345, 0);
+    fxPart(ALLY, lathe([[0, 1.01], [0.10, 1.02], [0.115, 1.12], [0.14, 1.24], [0.15, 1.31], [0.10, 1.355], [0, 1.36]], 18), grey, 0, 0, 0).scale.z = 0.72; fxPart(ALLY, lathe([[0, 0.83], [0.11, 0.85], [0.135, 0.92], [0.12, 0.99], [0, 1.005]], 18), grey, 0, 0, 0).scale.z = 0.74;
+    for (const sd of [-1, 1]) { ball(0.046, sd * 0.17, 1.30, 0); fxPart(ALLY, capsule(0.040, 0.034, 0.22), grey, sd * 0.185, 1.03, 0, 0, 0, sd * 0.07); ball(0.036, sd * 0.20, 1.00, 0); fxPart(ALLY, capsule(0.032, 0.026, 0.20), grey, sd * 0.215, 0.775, 0.012, 0.06, 0, sd * 0.05); fxPart(ALLY, capsule(0.026, 0.030, 0.085), grey, sd * 0.228, 0.66, 0.02, 0.1, 0, sd * 0.03);
+      ball(0.052, sd * 0.085, 0.84, 0); fxPart(ALLY, capsule(0.058, 0.046, 0.33), grey, sd * 0.09, 0.47, 0, 0, 0, sd * 0.012); ball(0.044, sd * 0.094, 0.455, 0); fxPart(ALLY, capsule(0.042, 0.032, 0.33), grey, sd * 0.096, 0.085, 0); fxPart(ALLY, capsule(0.036, 0.034, 0.12), grey, sd * 0.098, 0.036, -0.03, PI / 2, 0, 0).scale.x = 1.1; } }
+  const SWORD = new THREE.Group(); SWORD.visible = false; ALLY.add(SWORD); SWORD.position.set(-0.235, 0.68, 0.06);
+  { const steel = new THREE.MeshStandardMaterial({ color: 0xb8bcc8, roughness: 0.3, metalness: 0.8, flatShading: true }), hilt = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.8, flatShading: true });
+    fxPart(SWORD, new THREE.BoxGeometry(0.03, 0.10, 0.03), hilt, 0, 0.0, 0); fxPart(SWORD, new THREE.BoxGeometry(0.13, 0.018, 0.03), steel, 0, 0.06, 0); fxPart(SWORD, new THREE.CylinderGeometry(0.004, 0.022, 0.66, 4), steel, 0, 0.40, 0); }
+  const swordEnds = (A, Bp) => { SWORD.updateMatrixWorld(true); A.set(0, 0.73, 0).applyMatrix4(SWORD.matrixWorld); Bp.set(0, 0.07, 0).applyMatrix4(SWORD.matrixWorld); };
+  let allyW = 0;
+  function allyTick(dt, want) { allyW = want ? 1 : 0; ALLY.visible = !!want; }   // the friend simply stands there for the whole cast
+  const IOS = makeIoSpells(BF);
   const PEND = new THREE.Vector3(0, -0.042, 0.068);      // her moon pendant, in her chest's frame (Io.glb)
   // k: 0 folded in her pendant .. 1 open in her hand
   function sickleSet(k) {
@@ -255,7 +288,123 @@ export function makeIoFx(opts) {
     if (cut > 0 && cut < 1) glow.light(hp.clone().applyMatrix4(fxL.matrixWorld), 0.3, 0xffd27a);
   };
 
-  let act = null, time = 0, bt = 0;
+  // ================= her short casts (Moon Faire's added moves, io-new-moves.frag.js), with the battle screen's effects =================
+  const E_VIO = [0.80, 0.46, 1.0], E_SIL = [0.82, 0.90, 1.0], E_MINT = [0.70, 1.0, 0.80];
+  const W = (x, y, z, out) => at0(out || V(), x, y, z);                                  // a point in her frame, in the world
+  const foeChest = () => W(0, 1.05, DZ), foeFeet = () => W(0, 0, DZ), friendChest = () => W(0, 1.05, 1.3), friendFeet = () => W(0, 0, 1.3);
+  const handW = (s) => anchor(s === 'L' ? 'handL' : 'handR', V());
+  // her own small hand lights for each cast, as Moon Faire draws them
+  function castGlow(kind, T, col) {
+    const hp = anchorL('handR', V());
+    if (kind === 'e_throw') { const ch = pulse(T, 0.08, 0.32, 0.56, 0.62); if (ch < 0.01) return; const c = col || E_VIO; glw(hp, 0.17 * ch, c, 0.9 * ch); glw(hp, 0.06 * ch, FXC.pearl, ch, 1); if (frnd() < 0.7 * ch) emit(hp.x + frs(0.03), hp.y + frs(0.03), hp.z + frs(0.03), frs(0.12), 0.1 + frnd() * 0.3, frs(0.12), 0.4 + frnd() * 0.4, 0.016 + frnd() * 0.012, c, 1, 1.6, -0.2); }
+    if (kind === 'e_raise') { const g = Math.max(pulse(T, 0.15, 0.55, 1.15, 1.40), pulse(T, 1.20, 1.42, 1.90, 2.30)) * pulse(T, 0.2, 0.5, 1.6, 2.0); if (g < 0.01) return; glw(hp, 0.16 * g, E_SIL, 0.8 * g); glw(hp, 0.05 * g, FXC.pearl, g, 1); if (frnd() < 0.5 * g) emit(hp.x + frs(0.04), hp.y + frs(0.04), hp.z + frs(0.04), frs(0.08), 0.05 + frnd() * 0.2, frs(0.08), 0.5 + frnd() * 0.5, 0.014, E_SIL, 1, 1.4, -0.05); }
+    if (kind === 'e_grasp') { const g = pulse(T, 0.30, 0.55, 1.10, 1.30); if (g < 0.01) return; const c = col || E_VIO; glw(hp, 0.14 * g, c, 0.7 * g); for (let i = 0; i < 2; i++) if (frnd() < g) emit(hp.x + frs(0.06), hp.y - 0.04, hp.z + frs(0.06), frs(0.10), -0.5 - frnd() * 0.8, frs(0.10) + 0.15, 0.4 + frnd() * 0.4, 0.018, c, 1, 1.2, 0.8); }
+    if (kind === 'e_bless') { const g = pulse(T, 0.35, 0.65, 1.35, 1.7); if (g < 0.01) return; const c = col || E_MINT; hp.y += 0.07; glw(hp, 0.15 * g, c, 0.7 * g); glw(hp, 0.05 * g, FXC.pearl, g, 1); if (frnd() < 0.6 * g) emit(hp.x + frs(0.05), hp.y, hp.z + frs(0.05), frs(0.05), 0.15 + frnd() * 0.2, frs(0.05), 0.6 + frnd() * 0.5, 0.013, frnd() < 0.5 ? c : FXC.gold, 0, 0.8, -0.1); }
+    if (kind === 'e_sky' || kind === 'e_moon') { const moon = kind === 'e_moon', end = moon ? 3.15 : 2.7, k = pulse(T, 0.05, 0.60, end - 0.6, end), g = k * (moon ? pulse(T, 0.3, 0.7, 1.45, 1.7) : pulse(T, 0.3, 0.8, 1.9, 2.4)); if (g < 0.01) return;
+      for (const sd of ['R', 'L']) { const p = anchorL(sd === 'R' ? 'handR' : 'handL', V()), c = col || E_SIL; glw(p, 0.14 * g, c, 0.7 * g); if (frnd() < 0.5 * g) emit(p.x + frs(0.05), p.y + 0.03, p.z + frs(0.05), frs(0.06), 0.3 + frnd() * 0.4, frs(0.06), 0.7 + frnd() * 0.6, 0.014, frnd() < 0.6 ? c : FXC.pearl, 0, 0.6, -0.15); } }
+  }
+  const lightAt = (p, k, hex) => glow.light(p, k, hex);
+  // roots of living wood (the magic rules: "pale brown, smooth, with small green leaves opening along them"), lit faintly green
+  const ROOT_MAT = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHex(0x8a6a40), roughness: 0.86, emissive: new THREE.Color().setHex(0x1c3a12) });
+  // the Gale Knot: three pale strokes of wind wound round a bright middle
+  const GALE_TEX = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.translate(64, 64); g.lineCap = 'round'; g.shadowColor = '#fff'; g.shadowBlur = 10;
+    for (let k = 0; k < 3; k++) { g.rotate(TAU / 3); for (let i = 0; i < 24; i++) { const t = i / 23, a0 = t * 4.2, r0 = 8 + 46 * t, a1 = (t + 1 / 23) * 4.2, r1 = 8 + 46 * (t + 1 / 23); g.strokeStyle = 'rgba(255,255,255,' + (0.95 * (1 - t)).toFixed(3) + ')'; g.lineWidth = 7 * (1 - 0.7 * t); g.beginPath(); g.moveTo(Math.cos(a0) * r0, Math.sin(a0) * r0); g.lineTo(Math.cos(a1) * r1, Math.sin(a1) * r1); g.stroke(); } }
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(-16, -16, 32, 32); return new THREE.CanvasTexture(c); })();
+  // ---- e_throw: one bolt for each element, thrown at her cue (0.60 s), landing half a second later ----
+  const BOLTS = {
+    // Flame Bolt: the battle's violet witchfire (her witchfire moves are the only fire she has)
+    flame: { col: E_VIO, proj: { dur: 0.5, arc: 0.45, color: 0xe08cff, halo: 0x9a3cff, size: 0.34, trail: [0.8, 0.35, 1] }, hit: (p) => { BF.burst(p, [0.85, 0.4, 1], 60, 4.2); BF.ring(foeFeet(), 0xc060ff, 0.2, 1.9, 0.6, 0.9); }, light: 0xc070ff },
+    // Starbolt: a four-pointed star of pale gold, spinning, that bursts into her star sparks
+    starbolt: { col: FXC.gold, proj: { tex: 'star', dur: 0.5, arc: 0.6, color: 0xfff0c8, halo: 0xffc860, size: 0.42, spin: 9, trail: [1, 0.86, 0.5] }, hit: (p) => { BF.burst(p, [1, 0.9, 0.6], 40, 3.6); BF.ring(foeFeet(), 0xffe0a0, 0.2, 1.6, 0.55, 0.8); const q = local(p.clone()); for (let i = 0; i < 26; i++) emit(q.x + frs(0.1), q.y + frs(0.1), q.z + frs(0.1), frs(1.4), frs(1.4) + 0.3, frs(1.4), 0.5 + frnd() * 0.5, 0.04 + frnd() * 0.03, frnd() < 0.6 ? FXC.gold : FXC.pearl, 1, 2.2, 0.6); }, light: 0xffe0a0 },
+    // Tidewhisper: a low, quick ball of sea-blue water that splashes up round the foe
+    tidewhisper: { col: [0.55, 0.85, 1.0], proj: { dur: 0.55, arc: 0.22, color: 0xb8ecff, halo: 0x3c9cff, size: 0.3, trail: [0.45, 0.8, 1] }, hit: (p) => { BF.burst(p, [0.55, 0.85, 1], 46, 3.2, { up: 1 }); BF.ring(foeFeet(), 0x7fd0ff, 0.2, 1.7, 0.7, 0.9); const f = foeFeet(); for (let i = 0; i < 70; i++) { const a = Math.random() * TAU, r = 0.25 + Math.random() * 0.25; BF.sparks.emit({ x: f.x + Math.cos(a) * r, y: 0.15, z: f.z + Math.sin(a) * r }, [0.6, 0.88, 1], 1, { speed: 0.4, dir: { x: Math.cos(a) * 0.8, y: 3 + Math.random() * 2.5, z: Math.sin(a) * 0.8 }, life: 0.9, grav: -7, drag: 0.4 }); } BF.puffs.emit(p, [0.3, 0.45, 0.6], 8, { speed: 0.6, life: 0.7, spread: 0.1, grav: 0.2, drag: 2 }); }, light: 0x9fe0ff },
+    // Gale Knot: a pale green knot of wind that spins as it flies and unwinds round the foe in a whirl
+    gale: { col: [0.72, 1.0, 0.82], proj: { tex: GALE_TEX, dur: 0.45, arc: 0.3, side: 0.25, color: 0xe0fff0, halo: 0x8fe0b0, size: 0.36, spin: 16, trail: [0.7, 1, 0.8] }, hit: (p) => { BF.burst(p, [0.75, 1, 0.85], 30, 3.0); BF.spiral(() => p, [0.75, 1, 0.85], 0.9, 110); BF.ring(foeFeet(), 0xc8ffe0, 0.3, 2.1, 0.6, 0.8); for (let i = 0; i < 3; i++) BF.slash(p.clone().add(V().set(0, (i - 1) * 0.25, 0)), 0xdfffee, i * 2.1, 0.8, 0.3); }, light: 0xd0ffe0 }
+  };
+  for (const [name, b] of Object.entries(BOLTS)) MOVES[name] = (a) => {
+    castGlow('e_throw', a.t, b.col);
+    if (cue(a, 0.60)) { const pr = Object.assign({}, b.proj, { from: handW('R'), to: () => foeChest() }); if (typeof pr.tex === 'string') pr.tex = BF.T[pr.tex]; BF.projectile(pr); }
+    if (cue(a, 0.60 + b.proj.dur)) { const p = foeChest(); b.hit(p); a.flash = a.t; }
+    if (a.flash != null) { const k = Math.max(0, 1 - (a.t - a.flash) / 0.4); if (k > 0) lightAt(foeChest(), 0.6 * k, b.light); }
+    const h = pulse(a.t, 0.1, 0.35, 0.55, 0.65); if (h > 0) lightAt(handW('R'), 0.35 * h, b.light);
+  };
+  // ---- e_raise: Crescent Blades. Five blades of moonlight round her chest at her first cue, flung one after another at her second ----
+  MOVES.blades = (a) => {
+    castGlow('e_raise', a.t);
+    if (cue(a, 0.55)) a.list = BF.blades(() => anchor('chest', V()), 5);
+    if (a.list) for (let i = 0; i < 5; i++) if (cue(a, 1.38 + 0.13 * i)) BF.launchBlade(a.list[i], () => foeChest(), 0.32).then(() => { if (act !== a) return; const p = foeChest(); BF.slash(p, 0xcfe0ff, Math.random() * TAU, 0.9, 0.25); BF.burst(p, [0.7, 0.8, 1], 18, 2.8); a.flash = a.t; });
+    if (a.flash != null) { const k = Math.max(0, 1 - (a.t - a.flash) / 0.25); if (k > 0) lightAt(foeChest(), 0.4 * k, 0xcfe0ff); }
+  };
+  // ---- e_grasp: Nightbloom Briars (the battle's violet briars) and Rootsnare (roots of living wood, green) ----
+  MOVES.briars = (a) => {
+    castGlow('e_grasp', a.t);
+    if (cue(a, 0.5)) { BF.sigil(foeFeet(), 0xc070ff, 2.4, 1.8, 2); BF.briars(foeFeet(), 1.7); BF.burst(W(0, 0.25, DZ), [0.75, 0.35, 1], 50, 3, { up: 1 }); }
+    if (cue(a, 1.15)) a.flash = a.t; if (a.flash != null) { const k = Math.max(0, 1 - (a.t - a.flash) / 0.4); if (k > 0) lightAt(foeChest(), 0.6 * k, 0xb455ff); }
+  };
+  MOVES.rootsnare = (a) => {
+    castGlow('e_grasp', a.t, FXC.green);
+    if (cue(a, 0.5)) { BF.sigil(foeFeet(), 0x9fe08a, 2.2, 1.8, -1.5); BF.tendrils(foeFeet(), 1.7, ROOT_MAT); BF.burst(W(0, 0.2, DZ), [0.55, 0.9, 0.4], 40, 2.6, { up: 1 }); BF.puffs.emit(W(0, 0.1, DZ), [0.35, 0.28, 0.18], 10, { speed: 0.8, life: 0.8, spread: 0.3, grav: 0.4, drag: 2, flat: true }); }
+    if (a.t > 0.55 && a.t < 1.6) { const q = local(foeFeet()); if (frnd() < 0.6) emit(q.x + frs(0.5), 0.05, q.z + frs(0.5), frs(0.1), 0.3 + frnd() * 0.4, frs(0.1), 0.8 + frnd() * 0.5, 0.03, FXC.leaf, 2, 1.2, 0.3); }
+    if (cue(a, 1.15)) { a.flash = a.t; BF.burst(foeChest(), [0.6, 0.95, 0.45], 30, 2.4); } if (a.flash != null) { const k = Math.max(0, 1 - (a.t - a.flash) / 0.4); if (k > 0) lightAt(foeChest(), 0.5 * k, 0xa8f088); }
+  };
+  // ---- e_bless: her heals and blessings on a friend ----
+  const HEALS = {
+    // Lunar Mend: the battle's mend: green-white light rising round the friend, a sigil under them, a burst when it lands
+    mend: { col: E_MINT, start: () => { BF.rise(() => friendFeet(), [0.6, 1, 0.75], 1.5, 40, 0.55); BF.sigil(friendFeet(), 0xb8ffd0, 1.8, 1.8, 1.5); }, land: () => BF.burst(friendChest(), [0.6, 1, 0.75], 30, 2, { up: 1 }), light: 0xc8ffd8 },
+    // Moondew: cool silver dew gathers over the friend and falls on them in drops
+    moondew: { col: [0.80, 0.90, 1.0], start: () => { BF.sigil(friendFeet(), 0xcfe0ff, 1.6, 1.8, -1.2); }, tick: (t) => { if (t > 0.5 && t < 1.55) { const c = friendChest(); for (let i = 0; i < 2; i++) BF.embers.emit({ x: c.x + (Math.random() - 0.5) * 0.6, y: c.y + 0.9, z: c.z + (Math.random() - 0.5) * 0.5 }, [0.75, 0.88, 1], 1, { speed: 0.05, dir: { x: 0, y: -1.8, z: 0 }, life: 0.7, grav: -1.5, drag: 0.3 }); const q = local(c.clone()); if (frnd() < 0.5) glw(q.set(q.x + frs(0.3), q.y + 0.9, q.z + frs(0.25)), 0.05, [0.85, 0.92, 1], 0.8); } }, land: () => { BF.burst(friendChest(), [0.75, 0.88, 1], 34, 2.2, { up: 1 }); BF.ring(friendFeet(), 0xd8e8ff, 0.2, 1.1, 0.6, 0.8); }, light: 0xdfe8ff },
+    // Bitter Remedy: a bitter green-brown smoke from her palm that clears into a clean gold-green light on the friend
+    remedy: { col: [0.78, 0.86, 0.40], start: () => { BF.sigil(friendFeet(), 0xd8e070, 1.6, 1.8, 1.0); }, tick: (t) => { if (t > 0.5 && t < 1.3 && Math.random() < 0.5) { const c = friendChest(); BF.puffs.emit({ x: c.x, y: c.y - 0.2, z: c.z }, [0.30, 0.36, 0.14], 1, { speed: 0.5, life: 0.9, spread: 0.2, grav: 0.3, drag: 1.5 }); } }, land: () => { BF.burst(friendChest(), [0.8, 0.95, 0.45], 30, 2.2, { up: 1 }); BF.rise(() => friendFeet(), [0.95, 0.9, 0.5], 0.8, 30, 0.45); }, light: 0xe8f0a0 }
+  };
+  for (const [name, h] of Object.entries(HEALS)) MOVES[name] = (a) => {
+    a.ally = true; castGlow('e_bless', a.t, h.col);
+    if (cue(a, 0.02)) h.start(); if (h.tick) h.tick(a.t);
+    if (cue(a, 1.5)) { h.land(); a.flash = a.t; } if (a.flash != null) { const k = Math.max(0, 1 - (a.t - a.flash) / 0.5); if (k > 0) lightAt(friendChest(), 0.5 * k, h.light); }
+  };
+  // Moonsteel and Harvest Moon: io-spells.js's own, as the battle screen stages them (her cues 0.5 and 0.95 s, the hit 1.5 s)
+  MOVES.moonsteel = (a) => { a.ally = a.sword = true; castGlow('e_bless', a.t, E_SIL); if (cue(a, 0.5)) IOS.moonsteel({ palm: () => handW('R'), blade: swordEnds, releaseIn: 0.45, landIn: 1.0, glowFor: 2.2 }); };
+  MOVES.harvest = (a) => { a.ally = a.sword = true; castGlow('e_bless', a.t, FXC.gold); if (cue(a, 0.5)) IOS.harvestMoon({ palm: () => handW('R'), chest: () => friendChest(), feet: () => friendFeet(), blade: swordEnds, releaseIn: 0.45, landIn: 1.1, glowFor: 2.2 }); };
+  // ---- e_sky: Waxing Light. The moon waxes over them both, and its light falls on both ----
+  MOVES.waxing = (a) => { a.ally = true; castGlow('e_sky', a.t); if (cue(a, 0.75)) IOS.waxingLight({ sky: () => W(0, 2.9, 0.65), allies: [() => anchor('chest', V()), () => friendChest()], landIn: 1.15 }); };
+  // ---- e_moon: Moonlight, her great spell. The beam and the sigil on the foe at her second cue; three blows ----
+  function moonlightAt(a, t0) {
+    if (cue(a, t0 + 1.6)) { BF.beam(foeFeet(), 0xe6eeff, 3.4, 14, 1.9); BF.sigil(foeFeet(), 0xdfe9ff, 3.4, 2.1, 3); }
+    for (const h of [2.0, 2.3, 2.6]) if (cue(a, t0 + h)) { const p = foeChest(); BF.burst(p, [0.85, 0.92, 1], 70, 5, { spread: 0.3 }); BF.ring(foeFeet(), 0xe6eeff, 0.3, 3.2, 0.7, 1); a.flash = a.t; a.shake = 1; }
+    if (a.t > t0 + 1.6 && a.t < t0 + 3.5) lightAt(foeChest(), 0.35, 0xe6eeff);
+    if (a.flash != null) { const k = Math.max(0, 1 - (a.t - a.flash) / 0.35); if (k > 0) lightAt(foeChest(), 0.9 * k, 0xffffff); }
+    a.dark = pulse(a.t, t0 + 0.3, t0 + 1.0, t0 + 2.9, t0 + 3.3) * 0.55;
+  }
+  MOVES.moonlight = (a) => { castGlow('e_moon', a.t); moonlightAt(a, 0); };
+  // ---- Twin Moons, her Hour: her sky cast, then her moon cast. Two moons rise from her hands, silver and green, and circle
+  // over her; they come down into her as she turns to the foe, and the Hour's glow comes up round her in silver and green ----
+  const MOONS = [0, 1].map((i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex(), color: new THREE.Color().setHex(i ? 0xb8ffc8 : 0xe8eeff, THREE.LinearSRGBColorSpace), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.visible = false; s.renderOrder = 21; fxL.add(s); return s; });
+  MOVES.twin_moons = (a) => {
+    const T = a.t; a.trance = T > 0.5;
+    castGlow(T < 2.8 ? 'e_sky' : 'e_moon', T < 2.8 ? T : T - 2.8, T < 2.8 ? null : [0.75, 1.0, 0.82]);
+    const up = sm(0.6, 1.6, T), down = sm(4.0, 4.5, T);
+    MOONS.forEach((m, i) => {
+      const sd = i ? 1 : -1, ang = T * 0.9 + i * PI, hp = anchorL(i ? 'handL' : 'handR', V());
+      const sky = V().set(Math.cos(ang) * 0.42, 2.25 + 0.06 * Math.sin(T * 2 + i), 0.15 + Math.sin(ang) * 0.30);
+      const p = hp.clone().lerp(sky, up); if (down > 0) p.lerp(anchorL('chest', V()), down);
+      m.visible = up > 0.01 && down < 0.99; m.position.copy(p); m.scale.setScalar(0.12 + 0.62 * up * (1 - 0.7 * down)); m.material.opacity = Math.min(1, up * 1.5) * (1 - down);
+      if (m.visible && frnd() < 0.6) emit(p.x + frs(0.08), p.y + frs(0.08), p.z + frs(0.08), frs(0.1), -0.05, frs(0.1), 0.7, 0.02, i ? FXC.green : FXC.pearl, 1, 1.5, 0.05);
+      if (m.visible) glw(p, 0.6 * up, i ? [0.5, 0.95, 0.6] : [0.8, 0.86, 1.0], 0.35 * (1 - down));
+    });
+    if (cue(a, 4.5)) { const c = anchorL('feet', V()); for (let i = 0; i < 50; i++) { const an = frnd() * TAU, v = 0.6 + frnd() * 1.2; emit(c.x, 0.3 + frnd() * 1.0, c.z, Math.cos(an) * v, 0.4 + frnd() * 0.8, Math.sin(an) * v, 0.6 + frnd() * 0.6, 0.03, i % 2 ? FXC.green : FXC.pearl, 1, 2.0, 0.3); } BF.ring(W(0, 0, 0), 0xdfe8ff, 0.2, 2.2, 0.7, 0.9); BF.ring(W(0, 0, 0), 0xb8ffc8, 0.2, 1.6, 0.8, 0.8); }
+    if (T < 4.6 && up > 0.1) lightAt(anchor('head', V()), 0.3 * up, 0xdff0e8);
+    // then her moon cast: a full moon falls on the foe as the beam comes down, and her three blows land (Moonlight's, 2.8 s later)
+    if (cue(a, 3.8)) BF.moonfall(foeChest(), MOON_TEX, 1.0);
+    moonlightAt(a, 2.8);
+  };
+  function moonTex() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), m = 64;
+    let gr = g.createRadialGradient(m, m, 20, m, m, 63); gr.addColorStop(0, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    g.shadowColor = 'rgba(255,255,255,0.9)'; g.shadowBlur = 9; gr = g.createRadialGradient(m + 8, m - 8, 2, m, m, 28); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#d8dce8'); g.fillStyle = gr; g.beginPath(); g.arc(m, m, 28, 0, TAU); g.fill();
+    g.shadowBlur = 0; g.fillStyle = 'rgba(120,130,150,0.25)'; for (const [x, y, r] of [[-8, -6, 7], [7, 5, 5], [-2, 11, 4], [11, -9, 3]]) { g.beginPath(); g.arc(m + x, m + y, r, 0, TAU); g.fill(); }
+    return new THREE.CanvasTexture(c); }
+  const MOON_TEX = moonTex();
+  const trance = makeTrance(scene, hero, { color: 0xcfeedd, colors: [0xe8eeff, 0xb8ffc8, 0xdfe8ff, 0x8fe0a0, 0xffffff] });
+
+  let act = null, time = 0, bt = 0, darkNow = 0, shakeNow = 0;
   function update(dt) {
     time += dt; bt += dt;
     frame();
@@ -264,7 +413,11 @@ export function makeIoFx(opts) {
     let shieldWant = false;
     fxL.position.copy(_rp); fxL.quaternion.copy(_rq); fxL.updateMatrixWorld(true); _inv.copy(fxL.matrixWorld).invert();
     WAVE.visible = false; sickleSet(0);
-    if (act) { act.t += dt; if (act.fn) act.fn(act, dt); shieldWant = !!act.shield; }
+    MOONS.forEach((m) => { m.visible = false; });
+    if (act) { act.t += dt; act.shake = 0; if (act.fn) act.fn(act, dt); shieldWant = !!act.shield; }
+    allyTick(dt, !!(act && act.ally)); SWORD.visible = !!(act && act.sword);
+    trance.set(act && act.trance ? 1 : 0); trance.update(dt, time);
+    darkNow += ((act && act.dark || 0) - darkNow) * Math.min(1, dt * 8 + (dt === 0 ? 1 : 0)); shakeNow = act && act.shake ? 1 : 0;
     for (const r of RIBS) r.tick(dt); fxParticles(dt);
     if (!shieldWant) BF.shield(false);
     if (!(act && act.name === 'faint')) hatFall(0);
@@ -277,9 +430,10 @@ export function makeIoFx(opts) {
     stop() { act = null; },
     has: (name) => !!MOVES[name],
     moves: Object.keys(MOVES),
-    get dark() { return 0; }, get shake() { return 0; },
-    reset() { act = null; P.clear(); glow.clear(); BF.shield(false); hatFall(0); PT.n = 0; IM.length = 0; for (const r of RIBS) r.pts.length = 0; WAVE.visible = false; sickleSet(0); fxSeed = 20261114; },
+    get dark() { return darkNow; }, get shake() { return shakeNow; },
+    set trance(v) { if (act) act.trance = !!v; },
+    reset() { act = null; P.clear(); glow.clear(); BF.shield(false); hatFall(0); PT.n = 0; IM.length = 0; for (const r of RIBS) r.pts.length = 0; WAVE.visible = false; sickleSet(0); fxSeed = 20261114; allyW = 0; allyTick(0, false); trance.reset(); darkNow = 0; BF.clear && BF.clear(); },
     set targetDist(v) { DZ = v > 0 ? v : 2.4; }, get targetDist() { return DZ; },
-    dispose() { this.reset(); scene.remove(fx); if (hatProp) hero.remove(hatProp.g); if (SICK.G.parent) SICK.G.parent.remove(SICK.G); }
+    dispose() { this.reset(); trance.dispose(); scene.remove(fx); if (hatProp) hero.remove(hatProp.g); if (SICK.G.parent) SICK.G.parent.remove(SICK.G); }
   };
 }

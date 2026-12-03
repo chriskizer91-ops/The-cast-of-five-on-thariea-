@@ -436,5 +436,659 @@
     "title": "Io: Harvest Crescent, close: the sickle unfolds from her moon pendant onto her hand"
    }
   ]
+ },
+ {
+  "name": "flame",
+  "label": "Flame Bolt: violet witchfire gathers in her palm and she throws it overhand",
+  "src": "e_throw",
+  "hitsS": [
+   1.1
+  ],
+  "cuesS": [
+   0.6
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_throw"
+  },
+  "strip": {
+   "times": [
+    0.35,
+    0.62,
+    0.85,
+    1.12
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     4.6,
+     1.6,
+     1.0
+    ],
+    "look": [
+     0,
+     1.0,
+     1.3
+    ],
+    "fov": 44
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "flame"
+  }
+ },
+ {
+  "name": "starbolt",
+  "label": "Starbolt: a spinning star of pale gold, thrown overhand, bursting into star sparks",
+  "src": "e_throw",
+  "hitsS": [
+   1.1
+  ],
+  "cuesS": [
+   0.6
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_throw"
+  },
+  "strip": {
+   "times": [
+    0.35,
+    0.62,
+    0.85,
+    1.12
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     4.6,
+     1.6,
+     1.0
+    ],
+    "look": [
+     0,
+     1.0,
+     1.3
+    ],
+    "fov": 44
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "tidewhisper",
+  "label": "Tidewhisper: a low ball of sea-blue water that splashes up round the foe",
+  "src": "e_throw",
+  "hitsS": [
+   1.15
+  ],
+  "cuesS": [
+   0.6
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_throw"
+  },
+  "strip": {
+   "times": [
+    0.35,
+    0.62,
+    0.9,
+    1.2
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     4.6,
+     1.6,
+     1.0
+    ],
+    "look": [
+     0,
+     1.0,
+     1.3
+    ],
+    "fov": 44
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "gale",
+  "label": "Gale Knot: a pale green knot of wind that unwinds round the foe in a whirl",
+  "src": "e_throw",
+  "hitsS": [
+   1.05
+  ],
+  "cuesS": [
+   0.6
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_throw"
+  },
+  "strip": {
+   "times": [
+    0.35,
+    0.62,
+    0.85,
+    1.12
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     4.6,
+     1.6,
+     1.0
+    ],
+    "look": [
+     0,
+     1.0,
+     1.3
+    ],
+    "fov": 44
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "blades",
+  "label": "Crescent Blades: five blades of moonlight gather round her and fly one after another",
+  "src": "e_raise",
+  "hitsS": [
+   1.7,
+   1.83,
+   1.96,
+   2.09,
+   2.22
+  ],
+  "cuesS": [
+   0.55,
+   1.38
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_raise"
+  },
+  "strip": {
+   "times": [
+    0.8,
+    1.35,
+    1.6,
+    1.9
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "blades"
+  }
+ },
+ {
+  "name": "briars",
+  "label": "Nightbloom Briars: violet briars burst up round the foe and grip",
+  "src": "e_grasp",
+  "hitsS": [
+   1.15
+  ],
+  "cuesS": [
+   0.5
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_grasp"
+  },
+  "strip": {
+   "times": [
+    0.45,
+    0.8,
+    1.15,
+    1.5
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "briars"
+  }
+ },
+ {
+  "name": "rootsnare",
+  "label": "Rootsnare: roots of living wood burst up round the foe and bind it",
+  "src": "e_grasp",
+  "hitsS": [
+   1.15
+  ],
+  "cuesS": [
+   0.5
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_grasp"
+  },
+  "strip": {
+   "times": [
+    0.45,
+    0.8,
+    1.15,
+    1.5
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "mend",
+  "label": "Lunar Mend: green-white light rises round a friend (the grey stand-in)",
+  "src": "e_bless",
+  "hitsS": [
+   1.5
+  ],
+  "cuesS": [
+   0.5,
+   0.95
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_bless"
+  },
+  "strip": {
+   "times": [
+    0.5,
+    1.0,
+    1.5,
+    1.75
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "mend",
+   "friend": true
+  }
+ },
+ {
+  "name": "moondew",
+  "label": "Moondew: silver dew gathers over a friend and falls on them",
+  "src": "e_bless",
+  "hitsS": [
+   1.5
+  ],
+  "cuesS": [
+   0.5,
+   0.95
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_bless"
+  },
+  "strip": {
+   "times": [
+    0.5,
+    1.0,
+    1.5,
+    1.75
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none",
+   "friend": true
+  }
+ },
+ {
+  "name": "remedy",
+  "label": "Bitter Remedy: a bitter green smoke that clears into gold-green light on a friend",
+  "src": "e_bless",
+  "hitsS": [
+   1.5
+  ],
+  "cuesS": [
+   0.5,
+   0.95
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_bless"
+  },
+  "strip": {
+   "times": [
+    0.5,
+    1.0,
+    1.5,
+    1.75
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none",
+   "friend": true
+  }
+ },
+ {
+  "name": "moonsteel",
+  "label": "Moonsteel: a silver crescent forms in her palm and sinks into a friend's sword",
+  "src": "e_bless",
+  "hitsS": [
+   1.5
+  ],
+  "cuesS": [
+   0.5,
+   0.95
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_bless"
+  },
+  "strip": {
+   "times": [
+    0.75,
+    1.1,
+    1.5,
+    1.9
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "moonsteel",
+   "friend": true
+  }
+ },
+ {
+  "name": "harvest",
+  "label": "Harvest Moon: a warm low moon swells over her palm and sinks into a friend",
+  "src": "e_bless",
+  "hitsS": [
+   1.6
+  ],
+  "cuesS": [
+   0.5,
+   0.95
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_bless"
+  },
+  "strip": {
+   "times": [
+    0.75,
+    1.1,
+    1.6,
+    1.95
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "harvest",
+   "friend": true
+  }
+ },
+ {
+  "name": "waxing",
+  "label": "Waxing Light: a moon waxes over them both and its light falls on them",
+  "src": "e_sky",
+  "hitsS": [
+   1.9
+  ],
+  "cuesS": [
+   0.75
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_sky"
+  },
+  "strip": {
+   "times": [
+    0.8,
+    1.4,
+    1.95,
+    2.4
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.6,
+     1.7,
+     1.6
+    ],
+    "look": [
+     0,
+     1.35,
+     0.8
+    ],
+    "fov": 46
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "waxing",
+   "friend": true
+  }
+ },
+ {
+  "name": "moonlight",
+  "label": "Moonlight: she gathers the moon and brings its beam down on the foe in three blows",
+  "src": "e_moon",
+  "hitsS": [
+   2.0,
+   2.3,
+   2.6
+  ],
+  "cuesS": [
+   0.6,
+   1.6
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_moon"
+  },
+  "strip": {
+   "times": [
+    0.8,
+    1.7,
+    2.05,
+    2.6
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.6,
+     1.7,
+     1.9
+    ],
+    "look": [
+     0,
+     1.2,
+     1.2
+    ],
+    "fov": 46
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "moonlight"
+  }
+ },
+ {
+  "name": "twin_moons",
+  "label": "Twin Moons, her Hour: two moons rise, silver and green, then a full moon falls on the foe",
+  "src": "e_sky + e_moon",
+  "hitsS": [
+   4.8,
+   5.1,
+   5.4
+  ],
+  "cuesS": [
+   0.75,
+   3.4,
+   4.4
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_sky",
+   "then": "e_moon"
+  },
+  "strip": {
+   "times": [
+    1.3,
+    2.4,
+    4.3,
+    4.85
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.8,
+     1.8,
+     1.7
+    ],
+    "look": [
+     0,
+     1.35,
+     1.0
+    ],
+    "fov": 48
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "twin"
+  }
  }
 ]
