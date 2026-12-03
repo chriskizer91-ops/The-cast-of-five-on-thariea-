@@ -21,8 +21,8 @@
     const key = new THREE.DirectionalLight(0xfff0dd, 1.6); key.position.set(2, 4, 3); scene.add(key);
     const rim = new THREE.DirectionalLight(0x9a8cff, 0.8); rim.position.set(-3, 2, -3); scene.add(rim);
     floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshStandardMaterial({ color: 0x0e0b12, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
-    // his foe stands 2.6 m to his left (+x), as Kore's does: Callisto's sword cuts toward screen right
-    foe = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 1.4, 10), new THREE.MeshStandardMaterial({ color: 0x55505e, roughness: 0.9 })); foe.position.set(2.6, 0.7, 0); scene.add(foe);
+    // his foe stands to his left (+x), as Kore's does (Callisto's sword cuts toward screen right), close enough for her sword to reach
+    foe = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 1.4, 10), new THREE.MeshStandardMaterial({ color: 0x55505e, roughness: 0.9 })); foe.position.set(1.35, 0.7, 0); scene.add(foe);
     cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 100);
     friend = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.54, 16), new THREE.MeshStandardMaterial({ color: 0x85878f, roughness: 0.7 })); friend.position.set(1.3, 0.77, 0); friend.visible = false; scene.add(friend);
   }
@@ -62,10 +62,14 @@
     m.play(job.src);
     if (job.kind === 'loop') { for (let i = 0; i < (job.warm || 180); i++) tick(1 / 60); }
     if (!dur) dur = shot(m, job.src) / sp;
-    const n = Math.round(dur * fps), frames = [grab(m)];
-    for (let i = 1; i <= n; i++) { let left = 1 / fps; while (left > 1e-9) { const d = Math.min(STEP, left); tick(d); left -= d; } frames.push(grab(m)); }
+    // then: a stretch of a second move straight after (Counter: the dodge, then the sword move from his guard on): { src, from, to } in seconds
+    const first = dur, th = job.then; if (th) dur += (th.to - th.from) / sp;
+    const n = Math.round(dur * fps), frames = [grab(m)]; let tt = 0, switched = false;
+    for (let i = 1; i <= n; i++) { let left = 1 / fps; while (left > 1e-9) { const d = Math.min(STEP, left); if (th && !switched && tt + d >= first - 1e-6) { switched = true; thenTo(m, th); } tick(d); tt += d; left -= d; } const f = grab(m); if (th && !switched && job.blade1) f.blade = job.blade1; frames.push(f); }
+    if (th && job.blade1) frames[0].blade = job.blade1;
     return { dur, fps, frames };
   }
+  const thenTo = (m, th) => { m.seek(th.src, th.from / ((m.slow && m.slow[th.src]) || 1)); };
   // a held moment of a move (his battle stance: Callisto on guard), with her idle's breathing laid over her body
   const BREATHE = ['hips', 'spine1', 'spine2', 'spine3', 'neck', 'head'];
   function hold(job) {
@@ -94,7 +98,7 @@
 
   // ---- the battle screen's effects (Coven's battle/screen.js), staged on the move's own clock ----
   let BFX = null;
-  const FOE = new THREE.Vector3(2.6, 0, 0), chestOf = (p) => new THREE.Vector3(p.x, 1.05, p.z);
+  const FOE = new THREE.Vector3(1.35, 0, 0), chestOf = (p) => new THREE.Vector3(p.x, 1.05, p.z);
   const stagers = {};
   window.renderRow = function (job) {
     stage(); W = job.w || 620; H = job.h || 540; R.setSize(W, H);
@@ -111,9 +115,9 @@
     const cv = document.createElement('canvas'); cv.width = W * job.times.length; cv.height = H; const g = cv.getContext('2d');
     const st = stagers[job.stage || job.move], fired = {};
     const at = (s) => { if (now >= s && !fired[s]) { fired[s] = true; return true; } return false; };
-    let now = 0;
+    let now = 0, switched = false; const th = job.then, first = th ? shot(m, job.src) / sp : 0;
     job.times.forEach((T, i) => {
-      while (now < T - 1e-6) { const d = Math.min(STEP, T - now); tick(d); now += d; if (st) st(now, BFX, at, m); }
+      while (now < T - 1e-6) { const d = Math.min(STEP, T - now); if (th && !switched && now + d >= first - 1e-6) { switched = true; thenTo(m, th); } tick(d); now += d; if (st) st(now, BFX, at, m); }
       R.render(scene, cam); g.drawImage(R.domElement, i * W, 0);
     });
     scene.remove(m.root); for (let i = 0; i < 300; i++) BFX.update(1 / 30, bt += 1 / 30, 1);

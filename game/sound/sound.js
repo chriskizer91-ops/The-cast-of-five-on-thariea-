@@ -438,6 +438,19 @@ export function makeSound(opts) {
   }, [1.3]);
   // Lunara, the moth goddess
 
+  // ------------------------------------------- Pip's sword: steel (Coven sound.js: blade, bladeSwing, bladeHit) -------------------------------------------
+  family('Steel', 'Pip’s short sword: the shing as it leaves the scabbard, its swing, and the clang when it lands.');
+  def('blade', 'A plain bright "shing" of a blade.', 'spellbook.js (Envoi Io’s Crescent and Moonsteel); here: Pip draws his sword', (t) => {
+    const d = chan({ wet: 0.3 }); fm(d, 1900, 1.41, 1, t, 0.4, 0.14, { to: 2600, idx1: 0.1 }); noise(d, t, 0.15, 0.3, { type: 'highpass', f: 5500, att: 0.01 });
+  });
+  def('bladeSwing', 'A blade swings: a hard bright swish with steel singing in it.', 'screen.js counterBlow, halMelee (Halcyon’s swing); here: Pip’s cuts', (t) => {
+    const d = chan({ wet: 0.2, pan: -0.4, panTo: 0.4, panT: 0.18 }); whoosh(d, t, 0.17, 0.44, 3000, 7500, { q: 1.2 }); fm(d, 1850, 1.41, 0.8, t, 0.32, 0.06, { idx1: 0.1 });
+  });
+  def('bladeHit', 'A blade lands: a clang of steel, a hard thud, and a light ringing for a moment.', 'screen.js counterBlow and halHitFx (Halcyon’s blows); here: Pip’s cuts land', (t, p) => {
+    p = p || 1; const d = chan({ wet: 0.35 }); partials(d, 880 * rnd(0.97, 1.03), t, RING.steel, 0.14 * p, 0.55); noise(d, t, 0.05, 0.8 * p, { type: 'highpass', f: 2200, att: 0.001 }); thump(d, t, 160, 60, 0.18, 0.8 * p);
+    tone(d, 'sine', 1318.5, t, 0.5, 0.06 * p); tone(d, 'sine', 1323, t, 0.5, 0.06 * p);
+  }, [1.2]);
+
   const sfx = new Proxy(RAW, { get: (o, k) => (...a) => {
     if (!ctx || muted) return;
     if (typeof o[k] !== 'function') { missing.add(String(k)); return; }

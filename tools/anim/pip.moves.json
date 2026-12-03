@@ -354,5 +354,101 @@
    "h": 540,
    "scale": 0.62
   }
+ },
+ {
+  "name": "attack",
+  "label": "Attack: Callisto's sword move, from the draw to the cut and back on guard",
+  "src": "Callisto: sword (0 to 2.9 s)",
+  "hitsS": [
+   1.7
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "sword",
+   "dur": 2.9
+  },
+  "strip": {
+   "times": [
+    0.4,
+    1.0,
+    1.66,
+    1.74
+   ],
+   "cam": {
+    "pos": [
+     0.3,
+     1.3,
+     4.3
+    ],
+    "look": [
+     0.45,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "foe": true,
+   "fx": true,
+   "title": "Pip: Attack (Callisto's sword: draw, guard, the cut)"
+  }
+ },
+ {
+  "name": "counter",
+  "label": "Counter: Callisto's dodge, then her cut from the guard",
+  "src": "Callisto: dodge, then sword (1.0 to 2.9 s)",
+  "hitsS": [
+   1.95
+  ],
+  "splice": [
+   [
+    0,
+    1.3
+   ],
+   [
+    1.35,
+    3.2
+   ]
+  ],
+  "blend": 0.3,
+  "sample": {
+   "kind": "move",
+   "src": "dodge",
+   "blade1": "hand",
+   "then": {
+    "src": "sword",
+    "from": 1.0,
+    "to": 2.9
+   }
+  },
+  "strip": {
+   "times": [
+    0.25,
+    0.6,
+    1.5,
+    1.95
+   ],
+   "cam": {
+    "pos": [
+     0.3,
+     1.3,
+     4.3
+    ],
+    "look": [
+     0.45,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "foe": true,
+   "fx": true,
+   "title": "Pip: Counter (Callisto's dodge, then her cut)"
+  }
  }
 ]

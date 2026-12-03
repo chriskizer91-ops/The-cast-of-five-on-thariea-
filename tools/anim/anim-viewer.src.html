@@ -78,8 +78,8 @@ const HEROES = {
     foe: [0, 0.7, 2.4], others: [[-1.3, 3.3], [1.4, 3.1]], self: ['win', 'item', 'faint', 'hurt', 'garden', 'revive', 'cradle', 'lunara', 'envoi'],
     cams: { wide: [[5.2, 2.4, 2.4, 0, 1.1, 1.3], [4.6, 2.9, 8.6, 0, 1.1, 1.2]], foe: [[6.2, 1.6, -0.9, 0, 0.95, 1.25], [8.4, 2.0, -1.4, 0, 0.95, 1.05]] } },
   pip: { name: 'Pip', glb: '../../assets/3d/characters/Pip.glb', anims: '../../assets/3d/anims/Pip.anims.json', springs: 'PIP_SPRINGS', mod: 'five/fx-pip', make: 'makePipFx', snd: 'PIP_SOUNDS', first: 'battle',
-    foe: [2.6, 0.7, 0], others: [[3.6, -1.4], [1.8, -2.0]], self: ['win', 'item', 'faint', 'hurt', 'hurt_big'],
-    cams: { wide: [[-1.4, 2.2, 8.6, 1.3, 1.2, -0.3], [-3.6, 2.8, 12.0, 1.2, 1.2, -0.3]], foe: [[-0.9, 1.6, 6.2, 1.25, 0.95, 0], [-2.6, 2.0, 8.4, 1.05, 0.95, 0]] } }
+    foe: [1.15, 0.7, 0], others: [[2.2, -1.2], [1.0, -1.8]], self: ['win', 'item', 'faint', 'hurt', 'hurt_big'],
+    cams: { wide: [[-1.0, 2.0, 6.4, 0.7, 1.1, -0.3], [-2.4, 2.6, 9.0, 0.6, 1.1, -0.3]], foe: [[-0.4, 1.5, 4.6, 0.55, 0.9, 0], [-1.3, 1.9, 6.6, 0.5, 0.9, 0]] } }
 };
 const D = window.__FIVE || {};
 if (D.heroes) for (const k of Object.keys(HEROES)) if (!D.heroes[k]) delete HEROES[k];
@@ -88,6 +88,7 @@ let HERO = HEROES[heroKey];
 const NAMES = { idle: 'Idle', walk: 'Walk', run: 'Run', battle: 'Battle stance', hurt_laugh: 'Hurt (laugh)', hurt_dust: 'Hurt (dust off)', faint: 'Faint', win: 'Win', g_rebuke: 'Gilded Rebuke',
   taunt_attack: 'Attack Taunt', taunt_heal: 'Heal Taunt', charge_fate: 'Charge & Fate', g_seal: 'Sealed Fate', g_curtain: 'Curtain Call', doom_dance: 'Doom Dance',
   ill_omen: 'Ill Omen', jest_sparks: 'Jest Sparks', hush: 'Hush', stop: 'Stop', gravity: 'Gravity', royal_reversal: 'Royal Reversal', against_all_odds: 'Against All Odds', last_toll: 'The Last Toll', mirage: 'Mirage',
+  attack: 'Attack', counter: 'Counter', flurry: 'Flurry', ember: 'Ember Edge', tide: 'Tide Edge', starfall: 'Starfall Cut', chart: 'Chart', pilfer: 'Pilfer', true_north: 'True North',
   jog: 'Jog', defend: 'Defend', hurt: 'Hurt', hurt_big: 'Big hurt', dodge: 'Dodge', item: 'Item', crescent: 'Harvest Crescent',
   flame: 'Flame Bolt', starbolt: 'Starbolt', tidewhisper: 'Tidewhisper', gale: 'Gale Knot', blades: 'Crescent Blades', briars: 'Nightbloom Briars', rootsnare: 'Rootsnare',
   mend: 'Lunar Mend', moondew: 'Moondew', remedy: 'Bitter Remedy', moonsteel: 'Moonsteel', harvest: 'Harvest Moon', waxing: 'Waxing Light', moonlight: 'Moonlight', twin_moons: 'Twin Moons',

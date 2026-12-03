@@ -40,7 +40,7 @@ window.retargetMove = function (raw, opts) {
   let err = 0, slide = 0, prev = null, prevMF = null;
   const anyBook = raw.frames.some((f) => f.book && f.book.k > 0);
   for (const f of raw.frames) {
-    RT.apply(f, raw.blade); const r = RT.read(); const fr = { q: r.q, p: { hips: r.p } }; if (r.book && anyBook) { fr.q.book = r.book.q; fr.p.book = r.book.p; }
+    RT.apply(f, raw.blade || f.blade); const r = RT.read(); const fr = { q: r.q, p: { hips: r.p } }; if (r.book && anyBook) { fr.q.book = r.book.q; fr.p.book = r.book.p; }
     if (r.blade) { fr.q.blade = r.blade.q; fr.p.blade = r.blade.p; } frames.push(fr); err = Math.max(err, r.footErr);
     const mf = [f.p.footR, f.p.footL];
     if (prev) for (let k = 0; k < 2; k++) { const dm = Math.hypot(...mf[k].map((x, i) => x - prevMF[k][i])), d = Math.hypot(...r.feet[k].map((x, i) => x - prev[k][i])); if (dm < 1e-4) slide = Math.max(slide, d); }

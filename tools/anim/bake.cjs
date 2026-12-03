@@ -24,7 +24,7 @@ const HEROES = {
         [0.60, 0.154, 0.078, -0.089], [0.64, 0.155, 0.081, -0.095], [0.68, 0.145, 0.081, -0.135], [0.72, 0.144, 0.057, -0.119], [0.76, 0.127, 0.073, -0.091]] } },
   pip: { name: 'Pip', moves: 'pip.moves.json', glb: '/assets/3d/characters/Pip.glb', fx: 'game/fx/pip.js', mf: '/tools/anim/mf_pip.html', proof: 'docs/pip/anim',
     source: 'Moon Faire Callisto (Coven of the Moon Faire, ranger_lod.js: his body, his sword and his fingers) and Io (io_lod.js with io-new-moves.frag.js: the item), sampled and retargeted by tools/anim/bake.cjs',
-    opts: { name: 'Pip', scale: 'auto', springs: 'PIP_SPRINGS', fx: 'makePipFx', foe: [2.6, 0.7, 0], handMid: [0.001, -0.036, 0.006], maxWrist: 1.4, head: { c: [0, 0.05, 0.02], r: 0.1 },
+    opts: { name: 'Pip', scale: 'auto', springs: 'PIP_SPRINGS', fx: 'makePipFx', foe: [1.15, 0.7, 0], handMid: [0.001, -0.036, 0.006], maxWrist: 1.4, head: { c: [0, 0.05, 0.02], r: 0.1 },
       // his sword (Pip.glb, the 'blade' bone's vertices): toward the tip, and across the edges; his right hand at rest: along the fingers, the back of the hand
       blade: { tip: [0.134, -0.981, 0.142], edge: [0.949, 0.168, 0.268], hand: { d: [-0.2181, -0.9755, 0.03], n: [-0.798, 0.196, 0.5699] },
         rel: [0.57923, -0.40558, -0.66446, 0.24184] },       // Callisto's sword in her right hand's frame, on guard: how he holds it when no sword of hers leads
