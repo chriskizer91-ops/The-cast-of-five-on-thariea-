@@ -27,16 +27,16 @@
   "group": "characters",
   "name": "Callisto",
   "file": "Callisto.glb",
-  "triangles": 45732,
-  "dense": 256755,
-  "kb": 2214
+  "triangles": 46732,
+  "dense": 248867,
+  "kb": 2256
  },
  {
   "group": "characters",
   "name": "Callisto-Hare",
   "file": "Callisto-Hare.glb",
-  "triangles": 46730,
-  "dense": 258931,
-  "kb": 2076
+  "triangles": 47837,
+  "dense": 270248,
+  "kb": 2274
  }
 ]
