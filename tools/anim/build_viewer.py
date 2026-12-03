@@ -26,6 +26,7 @@ mods = {
     'five/springs': rd('game/anim/springs.js'),
     'five/fx-kit': rd('game/fx/kit.js'),
     'five/fx-kore': rd('game/fx/kore.js').replace("from './kit.js'", "from 'five/fx-kit'"),
+    'five/sound': rd('game/sound/sound.js'),
 }
 for k, v in mods.items():
     bad = re.findall(r"from '\.\.?/[^']+'", v)

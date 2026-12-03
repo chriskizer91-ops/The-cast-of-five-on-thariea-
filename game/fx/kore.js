@@ -117,7 +117,7 @@ export function makeKoreFx(opts) {
   const hushRing = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 12, 96), addMat(COL.violet)); hushRing.renderOrder = 27; fx.add(hushRing); auto.push(hushRing);
   const floorSig = [0, 1].map((i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), glowOnly(new THREE.MeshBasicMaterial({ map: tex.sigil, color: new THREE.Color(...COL.violet), transparent: true, depthWrite: false, opacity: 0, side: THREE.DoubleSide }))); m.rotation.x = -PI / 2; m.renderOrder = 25; fx.add(m); auto.push(m); return m; });
   function floorSigil(c, R, op, t, col) { floorSig.forEach((m, i) => { m.visible = op > 0.003; if (!m.visible) return; m.position.set(c.x, c.y + 0.014 + i * 0.004, c.z); m.scale.setScalar(R * (i ? 0.6 : 1)); m.rotation.z = (i ? -1.6 : 1) * t * 0.45; m.material.opacity = op * (i ? 0.6 : 0.8); m.material.color.setRGB(...(col || COL.violet)); }); }
-  const shaft = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), glowOnly(new THREE.MeshBasicMaterial({ map: tex.shaft, color: new THREE.Color(...COL.pale), transparent: true, depthWrite: false, depthTest: false, opacity: 0, side: THREE.DoubleSide }))); shaft.renderOrder = 24; fx.add(shaft); auto.push(shaft);
+  const shaft = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), glowOnly(new THREE.MeshBasicMaterial({ map: tex.shaft, color: new THREE.Color(...COL.pale), transparent: true, depthWrite: false, opacity: 0, side: THREE.DoubleSide }))); shaft.renderOrder = 24;      // behind her, not over her: her painted colours wash out under added light fx.add(shaft); auto.push(shaft);
   shaft.onBeforeRender = (rn, sc, cam) => { shaft.rotation.set(0, Math.atan2(cam.position.x - shaft.position.x, cam.position.z - shaft.position.z), 0); shaft.updateMatrixWorld(); };
   function beam(c, w, h, op, col) { shaft.visible = op > 0.003; if (!shaft.visible) return; shaft.position.set(c.x, c.y + h / 2, c.z); shaft.scale.set(w, h, 1); shaft.material.opacity = op; shaft.material.color.setRGB(...col); }
   const well = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uA: { value: 1 } },
@@ -183,7 +183,7 @@ export function makeKoreFx(opts) {
   // the gold trail behind the bells: Moon Faire's numbers (5 cm wide, full strength). Theirs never showed: it was set before the move said how strong
   const TRAIL_N = 26, trailPts = []; for (let i = 0; i < TRAIL_N; i++) trailPts.push(V());
   const trailGeo = new THREE.BufferGeometry(); trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 6), 3));
-  { const col = new Float32Array(TRAIL_N * 6), idx = []; for (let i = 0; i < TRAIL_N; i++) { const a = Math.pow(1 - i / (TRAIL_N - 1), 1.5); for (let k = 0; k < 6; k++) col[i * 6 + k] = [1.0, 0.72, 0.28][k % 3] * a * (k < 3 ? 1 : 1); if (i < TRAIL_N - 1) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } trailGeo.setAttribute('color', new THREE.BufferAttribute(col, 3)); trailGeo.setIndex(idx); }
+  { const col = new Float32Array(TRAIL_N * 6), idx = []; for (let i = 0; i < TRAIL_N; i++) { const a = Math.pow(1 - i / (TRAIL_N - 1), 2.0); for (let k = 0; k < 6; k++) col[i * 6 + k] = [1.0, 0.62, 0.18][k % 3] * a; if (i < TRAIL_N - 1) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } trailGeo.setAttribute('color', new THREE.BufferAttribute(col, 3)); trailGeo.setIndex(idx); }
   const trail = new THREE.Mesh(trailGeo, glowOnly(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }))); trail.frustumCulled = false; trail.visible = false; trail.renderOrder = 29; fx.add(trail);
   let flInit = false, trailOn = 0;
   const _im = new THREE.Matrix4(), _fa = V(), _fb = V(), _tw = V(), _tv = V();
@@ -763,7 +763,7 @@ export function makeKoreFx(opts) {
       const tw1 = 0.8 + 0.2 * Math.sin(T * 5.1), tw2 = 0.8 + 0.2 * Math.sin(T * 4.3 + 1);
       show(gHandR, above(_c1, hr, 0.15), 0.24 * tw1, k); show(gHandL, above(_c2, hl, 0.15), 0.24 * tw2, k);
       show(gCore, above(_c1, hr, 0.15), 0.09, k * tw1);
-      const c = anchor('feet', _c3); light(above(_c2, c, 1.9), 0.8 * k, 0xffd890); show(gAux, above(_c2, c, 1.25), 2.3, 0.10 * k);
+      const c = anchor('feet', _c3); light(above(_c2, c, 1.9), 0.4 * k, 0xffd890); show(gAux, above(_c2, c, 1.25), 2.3, 0.10 * k);
       const n = 34 * dt * k;
       for (let i = 0; i < n || (i === 0 && Math.random() < n); i++) { const an = Math.random() * TAU, r = 0.35 + Math.random() * 0.45; emit(c.x + r * Math.cos(an), c.y + 0.1 + Math.random() * 0.5, c.z + r * Math.sin(an), 0, 0.28 + Math.random() * 0.3, 0, 2.2 + Math.random(), 0.03 + Math.random() * 0.04, Math.random() < 0.35 ? COL.gold : Math.random() < 0.5 ? COL.pale : COL.violet, -0.02, 0.3); }
       if (Math.random() < 14 * dt * k) mist(above(_c1, Math.random() < 0.5 ? hr : hl, 0.15), 1, 0.06, 0.9, 0.04, COL.pale, 0.1);
