@@ -48,8 +48,11 @@ for ch, name in [(2, 'patch'), (1, 'fur'), (0, 'mask')]:
 
 base = {}
 # ---- the patchwork (both forms): the four cloths, and the darker underside
+# each cloth's own pixels only: well inside its blocks, and of its own hue (the printed flowers and the stitches on it left out)
+LH = np.degrees(np.arctan2(bb, aa)); LH[LH < -90] += 360
+OWN = {1: (LH < 20) & (aa > 8), 2: (LH >= 18) & (LH < 40) & (aa > 20), 3: (LH >= 40) & (LH < 75), 4: (aa < 10) & (bb < 18)}
 for k, nm in [(1, 'patchPlum'), (2, 'patchRed'), (3, 'patchGold'), (4, 'patchTeal')]:
-    base[nm] = plain(cv2.erode((LB['patch'] == k).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0, keep_gold=True)
+    base[nm] = plain((cv2.erode((LB['patch'] == k).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0) & OWN[k], keep_gold=True)
 base['lining'] = darker(base['patchRed'], 0.55)
 
 # ---- the outfit's other parts
@@ -82,15 +85,25 @@ if not FOX:
     base['hairEar'] = plain((both('front', 30, 60, 805, 845)) & (Vv > 40) & ~(Vv > 200), keep_gold=True)
     # the mask: its own blocks, from the turnaround; the face's skin and lips from the portrait (a closed smile there, a grin in the turnaround)
     base['mask'] = plain(LB['mask'] == 1, keep_gold=True); base['maskRed'] = plain(LB['mask'] == 2, keep_gold=True); base['maskDark'] = plain(LB['mask'] == 3, keep_gold=True)
-    base['maskEye'] = base['maskDark']
     po = cv2.imread(ART + CFG['portrait']); prgb = po[..., ::-1].astype(float); phsv = cv2.cvtColor(po, cv2.COLOR_BGR2HSV).astype(int); pH, pS, pV = phsv[..., 0], phsv[..., 1], phsv[..., 2]
     def pbox(x0, x1, y0, y1): r = np.zeros(po.shape[:2], bool); r[y0:y1, x0:x1] = True; return r
     pskin = ((pH <= 22) | (pH >= 172)) & (pS > 50) & (pS < 170) & (pV > 120)
-    base['face'] = plain((pbox(500, 700, 700, 790) | pbox(620, 720, 620, 660) | pbox(440, 520, 620, 700)) & pskin, src=prgb)
+    # the face's skin from the turnaround (the portrait's warm light makes it oranger than the rest of her): chin and both cheeks
+    base['face'] = plain((B('front', -16, 24, 702, 714) | B('front', -32, -16, 718, 740) | B('front', 24, 40, 718, 740)) & SKIN) or plain((pbox(500, 700, 700, 790) | pbox(620, 720, 620, 660) | pbox(440, 520, 620, 700)) & pskin, src=prgb)
     base['lip'] = plain(pbox(530, 620, 660, 692) & (pS > 80) & ((pH <= 10) | (pH >= 165)), src=prgb)
     base['teeth'] = flat([238, 230, 214], 0.08)
     base['mouth'] = flat([92, 34, 30], 0.25)
     if base['lip'] is None: base['lip'] = flat([196, 98, 84], 0.15)
+    # her eyes, seen through the mask's eye holes (the portrait's): brown irises, dark pupils and lash line, the whites in the mask's shade
+    EYE = pbox(615, 680, 495, 548) | pbox(435, 490, 530, 580)
+    base['iris'] = plain(EYE & (pH >= 6) & (pH <= 25) & (pS > 120) & (pV > 70) & (pV < 230), src=prgb) or flat([150, 84, 30], 0.2)
+    base['pupil'] = plain(EYE & (pV < 40), src=prgb) or flat([30, 16, 12], 0.2)
+    base['eyeWhite'] = plain((pbox(600, 700, 505, 545) | pbox(430, 500, 535, 575)) & (pS < 90) & (pV > 150) & (pV < 250), src=prgb) or flat([236, 222, 204], 0.08)
+    base['eyeHi'] = flat([252, 250, 244], 0.02)
+    base['lash'] = flat([44, 26, 22], 0.25)
+    base['maskRim'] = darker(base['mask'], 0.82)
+    base['maskDark'] = flat([52, 36, 36], 0.25)
+    base['eyeWhite'] = darker(base['eyeWhite'], 0.86)
 else:
     FUR = LB['fur']
     warm = WARM

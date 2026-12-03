@@ -11,7 +11,9 @@ import { Soup, V, lerp, clamp, sst, hash, pw, loft, fan, facetUV, mixSk, splitFa
 
 // material numbers as the kit's shader knows them: 0, 8, 17 = cloth (17 without the gold hem line); 2, 6 and 20 and up = painted clean; 10..19 mottled plain
 export const MAT = { cloth: 0, gold: 2, skin: 3, lip: 5, eye: 6, bodice: 8, leather: 10, gem: 11, cuff: 12, sock: 13, boot: 14, hair: 15, glove: 16, ruffle: 17, steel: 18, fur: 20, mask: 21, cord: 22, glow: 23, wood: 24 };
-export const SHEET = { CX: { front: 381, side: 855, back: 1400 }, ground: 866, W: 1774, H: 887, motif: /^(tier|bloomer|bodice)/, spray: /^$/ };
+export const SHEET = { CX: { front: 381, side: 855, back: 1400 }, ground: 866, W: 1774, H: 887, motif: /^(tier|bloomer|bodice)/, spray: /^$/,
+  // the patchwork's blocks, per pixel (labels.py writes the picture; the kit reads it only for characters that ask)
+  patch: { tex: 'out/patch4x.png', groups: ['patchPlum', 'patchRed', 'patchGold', 'patchTeal'] } };
 const PI = Math.PI;
 const pos = x => Math.max(0, x);
 const one = b => () => [[b, 1]];
@@ -181,10 +183,13 @@ function choker(S, P) {
   for (let k = 0; k < 14; k++) { const a = k / 14 * 2 * PI + 0.22, n = V(Math.sin(a), 0, Math.cos(a)), c = V(18 * Math.sin(a), cy, 1 + 18 * Math.cos(a));
     loft(S, { spine: [c.toArray(), c.clone().addScaledVector(n, 1.4).toArray(), c.clone().addScaledVector(n, 2.2).toArray()], radius: [1.8, 1.4, 0.5], sides: 5, rings: 2, jitter: 0, stagger: false, cap: 'end', skin: one('neck') }); }
   // the ring at the front and the round bell on it
-  const ring = []; for (let k = 0; k <= 12; k++) { const a = k / 12 * 2 * PI; ring.push([4 + 4 * Math.sin(a), cy - 10 + 4 * Math.cos(a), 21]); }
-  loft(S, { spine: ring, radius: [1.1], sides: 5, rings: 12, jitter: 0, stagger: false, cap: false, skin: one('bellNeck'), up0: [0, 0, 1] });
+  // the bell hangs from a short loop at the choker's front and rests on her chest just below it (the art's)
+  const br = P.form === 'fox' ? 9 : 7.5, by = cy - 7 - 4 - br, bz = frontAt(surfTris(S, /^(chestSkin|bodice|neck|neckRuffle)$/), 1, 7, by, by + br) + br * 0.85;
+  const ring = []; for (let k = 0; k <= 12; k++) { const a = k / 12 * 2 * PI; ring.push([4 + 2.6 * Math.sin(a), cy - 8 + 3.2 * Math.cos(a), 19.6]); }
+  loft(S, { spine: ring, radius: [1.0], sides: 5, rings: 12, jitter: 0, stagger: false, cap: false, skin: one('neck'), up0: [0, 0, 1] });
+  chainLinks(S, V(4, cy - 10.5, 20.5), V(4, by + br + 1.5, bz - 1), 2, 'bellNeck', 2.2);
   facetUV(S, i0);
-  bell(S, V(4, cy - 22, 23), P.form === 'fox' ? 10 : 8, 'bellNeck', 'round');
+  bell(S, V(4, by, bz), br, 'bellNeck', 'round');
   if (S.hi) S.subdivide(i0, S.sub * 0.5, 0);
 }
 // a bell: round (a sleigh bell with its slot) or long (the witch's tall brass bell on her belt)
@@ -355,7 +360,7 @@ function tier(S, P, T, ti) {
     const k = sst(0.05, 1, v) * 0.75, leg = sst(0.3, 1, v) * 0.35 * (0.4 + 0.6 * side);
     return mixSk([[[['hips', 1]], 1 - k - leg], [sway, k], [[['thigh_L', 1]], leg]]);
   };
-  S.part('tier' + T.n, { mat: MAT.ruffle, grp: 'patchRed', dens: 1.6, bone: 'hips' }); const i0 = S.T.length;
+  S.part('tier' + T.n, { mat: MAT.ruffle, grp: 'patchRed', dens: 3.2, bone: 'hips' }); const i0 = S.T.length;
   fan(S, { top: topPt, hem: hemPt, out: s => V(Math.sin(s), 0, -Math.cos(s)).normalize(), creases: splitFaces(cr, 2, 0, true), depth: 7, tall: 0.25,
     rows: [0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.7, 0.79, 0.87, 0.94, 1], flare: v => T.fl * Math.sin(v * PI) * (1 - 0.3 * v) + 4 * sst(0.7, 1, v), sub: S.sub, skin, f: { hemW: 8, tier: T.n } });
   S.lining(i0, 0.6, { grp: 'lining', dens: 0.6 });
@@ -363,7 +368,7 @@ function tier(S, P, T, ti) {
 // the bloomers: one balloon per leg, gathered into a frill at the boot top
 function bloomer(S, P) {
   const B = P.bloomer, sk = t => { const y = lerp(B.sp[0][1], B.sp[B.sp.length - 1][1], t); return mixSk([[[['thigh_L', 1]], 1 - sst(330, 230, y)], [[['shin_L', 1]], sst(330, 230, y)]]); };
-  S.part('bloomer', { mat: MAT.ruffle, grp: 'patchRed', dens: 1.4, bone: 'thigh_L' }); let i0 = S.T.length;
+  S.part('bloomer', { mat: MAT.ruffle, grp: 'patchRed', dens: 2.8, bone: 'thigh_L' }); let i0 = S.T.length;
   const r = loft(S, { spine: B.sp, radius: B.r, sides: 14, rings: 12, jitter: 0.1, seed: 31, cap: false, up0: [1, 0, 0], skin: sk });
   // the cloth gathers into folds toward the cuff: pull every other column in near the bottom
   const seen = new Set(), c0 = V(...B.sp[B.sp.length - 1]);
@@ -401,7 +406,7 @@ function boot(S, P) {
   freshChart(S); const s0 = S.T.length;
   slab(-36, 100, 9, 15, 1.8); slab(-36, 100, 3, 9, 2.4); slab(10, 100, 0, 3, 1.4); slab(-36, -4, 0, 3, 1.4);
   facetUV(S, s0);
-  if (S.hi) S.subdivide(i0, S.sub * 1.1, 0.05);
+  if (S.hi) S.subdivide(i0, S.sub * 2.2, 0.05);
   // the laces: criss-crossed up the front from the toe cap to the collar, eyelets either side, a bow with two loops at the top
   S.part('bootLace', { mat: MAT.cord, grp: 'bootLace', dens: 4, bone: 'shin_L' }); i0 = S.T.length;
   const zF = pw([[36, 64], [46, 56], [58, 46], [74, 40], [100, 36], [top, 37]]), lp = (x, y) => V(bx + x, y, bz + zF(y) + 1.2);
@@ -465,10 +470,18 @@ function scissors(S, c, size, bone, yaw = 0) {
   facetUV(S, j0);
   if (S.hi) S.subdivide(i0, S.sub * 0.5, 0);
 }
+// where the outfit's outer surface is: rays from outside in, against the parts already built (the skirt, the belt, the chest), so the hanging gear
+// rests on the cloth in front of it instead of sinking into it
+function surfTris(S, re) { return S.T.filter(t => re.test(t.f.part || '')).map(t => t.v.map(v => v.p)); }
+function outerAt(tris, p, dir) { const d = dir.clone().normalize(), h = ray(tris, p.clone().addScaledVector(d, 400), d.clone().negate()); return h ? h.p : p.clone(); }
+// the most outward point of the surface over a box of the front view (x0..x1, y0..y1), along dir (default: straight to the front)
+function frontAt(tris, x0, x1, y0, y1, zc = 0, dir = V(0, 0, 1)) { let best = -1e9; const d = dir.clone().normalize();
+  for (let i = 0; i <= 3; i++) for (let j = 0; j <= 4; j++) { const p = outerAt(tris, V(lerp(x0, x1, i / 3), lerp(y0, y1, j / 4), zc), d); best = Math.max(best, p.dot(d)); } return best; }
 function witchGear(S, P) {
   const zc = RIG.zc;
   // the pouch on her right hip: a leather bag with a flap, two straps with gold buckles
-  { const c = V(-80, 466, 40), ya = -0.95, ax = V(Math.cos(ya), 0, Math.sin(ya)), az = V(-Math.sin(ya), 0, Math.cos(ya)), at = (x, y, z) => c.clone().addScaledVector(ax, x).add(V(0, y, 0)).addScaledVector(az, z), sk = one('pouch');
+  const cloth = surfTris(S, /^(tier|belt[0-9]|peplum|bloomer)/), beltT = surfTris(S, /^belt[0-9]$/);
+  { const c0 = V(-80, 466, 40), od = V(c0.x, 0, c0.z - zc).normalize(), c = outerAt(cloth, c0, od).addScaledVector(od, 12.5), ya = -0.95, ax = V(Math.cos(ya), 0, Math.sin(ya)), az = V(-Math.sin(ya), 0, Math.cos(ya)), at = (x, y, z) => c.clone().addScaledVector(ax, x).add(V(0, y, 0)).addScaledVector(az, z), sk = one('pouch');
     S.part('pouch', { mat: MAT.leather, grp: 'pouch', dens: 2.2, bone: 'pouch' }); let i0 = S.T.length;
     block(S, at, sk, 54, 48, 24, 7, 0, 0, 0, {}, 0.15);
     block(S, at, sk, 56, 26, 6, 2, 0, 12, 13, {}, 0.3);
@@ -478,123 +491,222 @@ function witchGear(S, P) {
     for (const x of [-14, 14]) { const z = 19, fr = [[-6, -6], [6, -6], [6, 6], [-6, 6]];
       for (let k = 0; k < 4; k++) { const a = fr[k], b = fr[(k + 1) % 4]; loft(S, { spine: [at(x + a[0], -4 + a[1], z).toArray(), at(x + b[0], -4 + b[1], z).toArray()], radius: [1.5, 1.5], sides: 4, rings: 1, jitter: 0, stagger: false, cap: true, skin: sk }); } }
     facetUV(S, i0); }
-  { const c = V(84, 470, 12), ya = 1.25, ax = V(Math.cos(ya), 0, -Math.sin(ya)), az = V(Math.sin(ya), 0, Math.cos(ya)), at = (x, y, z) => c.clone().addScaledVector(ax, x).add(V(0, y, 0)).addScaledVector(az, z), sk = one('belt');
+  { const c0 = V(92, 474, 22), ya = 1.25, od = V(Math.sin(ya), 0, Math.cos(ya)), c = (() => { let m = -1e9; for (const dy of [-16, 0, 16]) for (const dz of [-14, 0, 14]) m = Math.max(m, outerAt(cloth, V(c0.x, c0.y + dy, c0.z + dz), od).dot(od)); return c0.clone().addScaledVector(od, m - c0.dot(od) + 9.5); })(), ax = V(Math.cos(ya), 0, -Math.sin(ya)), az = V(Math.sin(ya), 0, Math.cos(ya)), at = (x, y, z) => c.clone().addScaledVector(ax, x).add(V(0, y, 0)).addScaledVector(az, z), sk = one('belt');
     S.part('pouchL', { mat: MAT.leather, grp: 'pouch', dens: 2.2, bone: 'belt' }); let i0 = S.T.length;
     block(S, at, sk, 36, 38, 18, 5, 0, 0, 0, {}, 0.15); block(S, at, sk, 38, 18, 5, 2, 0, 10, 10, {}, 0.3);
     facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.9, 0.05);
     S.part('pouchLGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'belt' }); i0 = S.T.length;
     { const fr = [[-5, -5], [5, -5], [5, 5], [-5, 5]]; for (let k = 0; k < 4; k++) { const a = fr[k], b = fr[(k + 1) % 4]; loft(S, { spine: [at(a[0], -2 + a[1], 14).toArray(), at(b[0], -2 + b[1], 14).toArray()], radius: [1.3, 1.3], sides: 4, rings: 1, jitter: 0, stagger: false, cap: true, skin: sk }); } }
     facetUV(S, i0); }
-  // from the belt at the front: the little gold scissors, the tall brass bell, the needle with its glowing thread
+  // from the belt at the front (the art's): the little gold scissors, blades down; the tall brass bell; the needle with its glowing thread. Each hangs on
+  // a chain from the belt and lies on the skirt in front of it
+  const bz = x => outerAt(beltT, V(x, 488, zc), V(0, 0, 1)).z + 1;
+  const sc = V(-20, 466, 0); sc.z = frontAt(cloth, sc.x - 12, sc.x + 12, sc.y - 34, sc.y + 26) + 3.2;
+  const bc = V(-38, 438, 0), br = 8.5; bc.z = frontAt(cloth, bc.x - 10, bc.x + 10, bc.y - 28, bc.y) + br * 1.12 + 1;
+  const nz = frontAt(cloth, -14, -4, 392, 452) + 2.4;
   S.part('gearChain', { mat: MAT.gold, grp: 'gold', dens: 3, bone: 'belt' }); let i0 = S.T.length;
-  chainLinks(S, V(-20, 488, 74), V(-20, 470, 76), 3, 'shears'); chainLinks(S, V(-34, 486, 72), V(-38, 432, 72), 7, 'bellBelt');
+  chainLinks(S, V(sc.x, 490, bz(sc.x)), V(sc.x, sc.y + 26 * 0.99, sc.z), 3, 'shears'); chainLinks(S, V(bc.x + 2, 488, bz(bc.x + 2)), V(bc.x, bc.y + 4, bc.z), 7, 'bellBelt');
   if (S.hi) S.subdivide(i0, S.sub * 0.5, 0);
-  scissors(S, V(-20, 456, 77), 26, 'shears', 0.1);
-  bell(S, V(-38, 428, 72), 9, 'bellBelt', 'long');
+  scissors(S, sc, 26, 'shears', 0.1);
+  bell(S, bc, br, 'bellBelt', 'long');
   S.part('needle', { mat: MAT.steel, grp: 'steel', dens: 3, bone: 'needle' }); i0 = S.T.length;
-  loft(S, { spine: [[-8, 452, 79], [-9, 420, 80], [-10, 392, 80]], radius: [1.8, 1.6, 0.3], sides: 5, rings: 3, jitter: 0, stagger: false, cap: true, skin: one('needle') });
+  loft(S, { spine: [[-8, 452, nz], [-9, 420, nz + 1], [-10, 392, nz + 1]], radius: [1.8, 1.6, 0.3], sides: 5, rings: 3, jitter: 0, stagger: false, cap: true, skin: one('needle') });
   facetUV(S, i0);
   S.part('thread', { mat: MAT.glow, grp: 'thread', dens: 3, bone: 'needle' }); i0 = S.T.length;
-  { const sp = []; for (let k = 0; k <= 14; k++) { const t = k / 14; sp.push([-8 + 6 * Math.sin(t * 3), 450 - t * 60, 81 + 3 * Math.sin(t * 5)]); } loft(S, { spine: sp, radius: [0.9], sides: 4, rings: 14, jitter: 0, stagger: false, cap: true, skin: one('needle') }); }
+  { const sp = []; for (let k = 0; k <= 14; k++) { const t = k / 14; sp.push([-8 + 6 * Math.sin(t * 3), 450 - t * 60, nz + 2 + 3 * Math.sin(t * 5)]); } loft(S, { spine: sp, radius: [0.9], sides: 4, rings: 14, jitter: 0, stagger: false, cap: true, skin: one('needle') }); }
   facetUV(S, i0);
 }
 function foxGear(S, P) {
-  // the round brass bell at the front of the belt, on a short ring
+  const zc = RIG.zc, cloth = surfTris(S, /^(tier|belt[0-9]|peplum|bloomer)/), beltT = surfTris(S, /^belt[0-9]$/), bz = x => outerAt(beltT, V(x, 488, zc), V(0, 0, 1)).z + 1;
+  // the art's: a brass hand bell at the front of the belt, the big gold shears on her right hip, blades down, each on a chain, lying on the skirt
+  const bc = V(-6, 452, 0); bc.z = frontAt(cloth, bc.x - 14, bc.x + 14, bc.y - 16, bc.y + 13) + 14.8;
+  const sc = V(-62, 428, 0), size = 44; sc.z = frontAt(cloth, sc.x - 34, sc.x + 34, sc.y - 60, sc.y + 44) + 3.5;
   S.part('gearChain', { mat: MAT.gold, grp: 'gold', dens: 3, bone: 'belt' }); let i0 = S.T.length;
-  chainLinks(S, V(-6, 484, 75), V(-6, 470, 77), 2, 'bellFront');
-  chainLinks(S, V(-56, 488, 62), V(-74, 470, 66), 4, 'shearsHip');
+  chainLinks(S, V(bc.x, 486, bz(bc.x)), V(bc.x, bc.y + 14, bc.z), 3, 'bellFront');
+  chainLinks(S, V(sc.x + 8, 488, bz(sc.x + 8)), V(sc.x + 2, sc.y + size * 0.99, sc.z), 4, 'shearsHip');
   if (S.hi) S.subdivide(i0, S.sub * 0.5, 0);
   { // a bell with a flared mouth, as the fox's art draws it
-    const c = V(-6, 456, 78), sk = one('bellFront'); S.part('bellFront', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'bellFront' }); i0 = S.T.length;
+    const c = bc, sk = one('bellFront'); S.part('bellFront', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'bellFront' }); i0 = S.T.length;
     loft(S, { spine: [[c.x, c.y + 13, c.z], [c.x, c.y + 10, c.z], [c.x, c.y + 3, c.z], [c.x, c.y - 6, c.z], [c.x, c.y - 11, c.z], [c.x, c.y - 13, c.z]], radius: [2, 6.5, 8.5, 10.5, 14, 14.5], sides: 12, rings: 6, jitter: 0.02, seed: 7, cap: 'start', up0: [1, 0, 0], skin: sk });
     loft(S, { spine: [[c.x, c.y - 11, c.z], [c.x, c.y - 16, c.z]], radius: [3, 3.4], sides: 8, rings: 1, jitter: 0, stagger: false, cap: true, skin: sk });
     facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.5, 0); }
-  scissors(S, V(-80, 440, 66), 46, 'shearsHip', -0.35);
-  // the spool on her left hip: wooden ends, a body of glowing gold thread, a leather loop to the belt
-  { const c = V(88, 478, 30), sk = one('spool'); S.part('spoolWood', { mat: MAT.wood, grp: 'wood', dens: 3, bone: 'spool' }); i0 = S.T.length;
-    for (const [y0, y1] of [[22, 16], [-16, -22]]) loft(S, { spine: [[c.x, c.y + y0, c.z], [c.x, c.y + y1, c.z]], radius: [17, 17], sides: 12, rings: 1, jitter: 0.02, seed: 8, stagger: false, cap: true, up0: [1, 0, 0], skin: sk });
+  scissors(S, sc, size, 'shearsHip', -0.2);
+  // the thread-spool lantern on her left hip: two wooden end discs, four posts between them, a body of glowing gold thread, a leather loop to the belt
+  { const od = V(0.96, 0, 0.28), c0 = V(90, 480, 30), sk = one('spool');
+    const c = (() => { let m = -1e9; for (const dy of [-26, 0, 26]) for (const dz of [-12, 0, 12]) m = Math.max(m, outerAt(cloth, V(c0.x, c0.y + dy, c0.z + dz), od).dot(od)); return c0.clone().addScaledVector(od, m - c0.dot(od) + 16); })();
+    S.part('spoolWood', { mat: MAT.wood, grp: 'wood', dens: 3, bone: 'spool' }); i0 = S.T.length;
+    for (const [y0, y1] of [[31, 25], [-25, -31]]) loft(S, { spine: [[c.x, c.y + y0, c.z], [c.x, c.y + y1, c.z]], radius: [15, 15], sides: 10, rings: 1, jitter: 0.02, seed: 8, stagger: false, cap: true, up0: [1, 0, 0], skin: sk });
+    for (let k = 0; k < 4; k++) { const a = PI / 4 + k * PI / 2; loft(S, { spine: [[c.x + 12.5 * Math.sin(a), c.y + 25, c.z + 12.5 * Math.cos(a)], [c.x + 12.5 * Math.sin(a), c.y - 25, c.z + 12.5 * Math.cos(a)]], radius: [1.7, 1.7], sides: 4, rings: 1, jitter: 0, stagger: false, cap: false, skin: sk }); }
+    loft(S, { spine: [[c.x, c.y + 31, c.z], [c.x, c.y + 36, c.z]], radius: [3.5, 2.5], sides: 6, rings: 1, jitter: 0, stagger: false, cap: true, skin: sk });
     facetUV(S, i0);
     S.part('spoolThread', { mat: MAT.glow, grp: 'thread', dens: 3, bone: 'spool' }); i0 = S.T.length;
-    loft(S, { spine: [[c.x, c.y + 16, c.z], [c.x, c.y, c.z], [c.x, c.y - 16, c.z]], radius: [13, 13.5, 13], sides: 12, rings: 4, jitter: 0.03, seed: 9, cap: false, up0: [1, 0, 0], skin: sk });
+    loft(S, { spine: [[c.x, c.y + 25, c.z], [c.x, c.y, c.z], [c.x, c.y - 25, c.z]], radius: [9.5, 10.5, 9.5], sides: 10, rings: 4, jitter: 0.03, seed: 9, cap: false, up0: [1, 0, 0], skin: sk });
     facetUV(S, i0);
     S.part('spoolLoop', { mat: MAT.leather, grp: 'belt', dens: 2.4, bone: 'spool' }); i0 = S.T.length;
-    loft(S, { spine: [[c.x - 14, c.y + 26, c.z - 4], [c.x - 12, c.y + 10, c.z - 14], [c.x - 10, c.y - 6, c.z - 14]], radius: [[5, 1.5]], sides: 4, rings: 2, jitter: 0, stagger: false, cap: true, up0: [1, 0, 0], skin: sk });
+    const bt = outerAt(beltT, V(c0.x - 6, 490, c0.z), od);
+    loft(S, { spine: [bt.toArray(), [c.x - 3, c.y + 38, c.z], [c.x, c.y + 35.5, c.z]], radius: [[4.5, 1.4]], sides: 4, rings: 2, jitter: 0, stagger: false, cap: true, up0: [0, 0, 1], skin: sk });
     facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.6, 0); }
 }
 
 // ------------------------------------------------------------------ the witch's head: her face (chin, grin, cheeks), the half mask, the mane of curls with its two ear-shaped tufts, the headband
 const HEADW = [[700, 24, 9, 12, 8], [705, 20, 22, 28, 14], [713, 16, 29, 36, 22], [723, 13, 33, 41, 30], [735, 11, 36, 43, 38], [750, 10, 38, 42, 44], [766, 8, 38, 41, 46], [784, 6, 36, 37, 46], [800, 4, 31, 30, 42], [813, 2, 22, 20, 31], [822, 2, 9, 8, 12]];
 const prof = (T, y) => { let k = 1; while (k < T.length - 1 && T[k][0] < y) k++; const a = T[k - 1], b = T[k], t = clamp((y - a[0]) / (b[0] - a[0]), 0, 1), u = t * t * (3 - 2 * t) * 0.5 + t * 0.5; return a.map((v, i) => lerp(v, b[i], u)); };
-const FX = 3;   // her face's middle is 3 px to her left of the sheet's centre line (the art)
-function mouthY(x) { return 721 + 0.016 * (x - FX) * (x - FX); }
+const FX = 4;   // her face's middle is 4 px to her left of the sheet's centre line (the art: eyes, nose, mouth and ears all centre there)
 function headSurf(a, y, lift = 0) {
   const [, zc, rx, rzF, rzB] = prof(HEADW, y), c = Math.cos(a), rz = c > 0 ? rzF : rzB;
   let x = rx * Math.sin(a), z = zc + rz * c;
-  // the face's features, pushed out along the front: chin, cheeks, the grin's lips and the hollow of the open mouth
+  // the face's shape, pushed out along the front: the chin and the round of the cheeks lifted by the smile
   const fr = sst(0.15, 0.7, c), g = (cx, cy, sx, sy) => Math.exp(-(((x - cx) / sx) ** 2) - (((y - cy) / sy) ** 2));
-  const my = mouthY(x), hw = 17;
-  const inMouth = Math.abs(x - FX) < hw ? 1 - ((x - FX) / hw) ** 2 : 0;
-  const b = fr * (2.2 * g(FX, 706, 9, 4) + 2.4 * g(FX - 21, 732, 9, 7) + 2.4 * g(FX + 21, 732, 9, 7) + 1.4 * g(FX, 742, 5, 5)
-    + 1.8 * inMouth * Math.exp(-(((y - (my + 4.2)) / 1.8) ** 2)) + 1.6 * inMouth * Math.exp(-(((y - (my - 4.6)) / 1.9) ** 2)) - 2.2 * inMouth * Math.exp(-(((y - my) / 1.6) ** 2)));
+  const b = fr * (2.2 * g(FX, 706, 9, 4) + 2.2 * g(FX - 21, 733, 9, 6) + 2.2 * g(FX + 21, 733, 9, 6) + 1.0 * g(FX, 742, 5, 5));
   const n = V(Math.sin(a) / rx, 0, c / rz).normalize();
   return V(x, y, z).addScaledVector(n, b + lift);
 }
+// a point on the face, from the front view's x and y (decals: eyes, lips)
+function facePt(x, y, lift = 0) { const rx = prof(HEADW, y)[2]; return headSurf(Math.asin(clamp(x / rx, -1, 1)), y, lift); }
+// Delaunay triangles of a point set (Bowyer-Watson): the mask is cut from these, so its outline and eye holes follow their own curves, with no stair-steps
+function delaunay(P) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [x, y] of P) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const d = Math.max(x1 - x0, y1 - y0) * 20, mx = (x0 + x1) / 2, my = (y0 + y1) / 2, n = P.length;
+  const Q = P.concat([[mx - d, my - d], [mx + d, my - d], [mx, my + d]]);
+  const circ = (a, b, c) => { const [ax, ay] = Q[a], [bx, by] = Q[b], [cx, cy] = Q[c], D = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+    const A2 = ax * ax + ay * ay, B2 = bx * bx + by * by, C2 = cx * cx + cy * cy, ux = (A2 * (by - cy) + B2 * (cy - ay) + C2 * (ay - by)) / D, uy = (A2 * (cx - bx) + B2 * (ax - cx) + C2 * (bx - ax)) / D;
+    return [ux, uy, (ax - ux) ** 2 + (ay - uy) ** 2]; };
+  let T = [[n, n + 1, n + 2, ...circ(n, n + 1, n + 2)]];
+  for (let i = 0; i < n; i++) { const [px, py] = Q[i], bad = [], keep = [];
+    for (const t of T) ((px - t[3]) ** 2 + (py - t[4]) ** 2 < t[5] ? bad : keep).push(t);
+    const E = new Map(); for (const t of bad) for (const [a, b] of [[t[0], t[1]], [t[1], t[2]], [t[2], t[0]]]) { const k = Math.min(a, b) + ',' + Math.max(a, b); E.set(k, E.has(k) ? null : [a, b]); }
+    T = keep; for (const e of E.values()) if (e) T.push([e[0], e[1], i, ...circ(e[0], e[1], i)]); }
+  return T.filter(t => t[0] < n && t[1] < n && t[2] < n).map(t => [t[0], t[1], t[2]]);
+}
+const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c; } return c; };
+const segD = (px, py, [ax, ay], [bx, by]) => { const vx = bx - ax, vy = by - ay, t = clamp(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy || 1), 0, 1); return Math.hypot(px - ax - t * vx, py - ay - t * vy); };
+// a flat painted shape lying on a surface: two edges (lists of [x, y, lift]) joined by quads; surf(x, y, lift) -> the 3D point
+function band(S, A, B, surf, f = {}, sk = [['head', 1]]) {
+  freshChart(S); const va = A.map(([x, y, l]) => ({ p: surf(x, y, l), uv: [x * 2, y * 2], sk })), vb = B.map(([x, y, l]) => ({ p: surf(x, y, l), uv: [x * 2, y * 2], sk }));
+  for (let k = 0; k < A.length - 1; k++) S.quad(va[k], va[k + 1], vb[k + 1], vb[k], { out: V(0, 0, 1), E: [0.05, 0.05, 0.05, 0.05], diag: 0.02, ...f });
+}
+// a round shape: a ring of [x, y, lift] round a centre, as a fan
+function dot(S, ring, ctr, surf, f = {}, sk = [['head', 1]]) {
+  freshChart(S); const c = { p: surf(...ctr), uv: [ctr[0] * 2, ctr[1] * 2], sk }, vr = ring.map(([x, y, l]) => ({ p: surf(x, y, l), uv: [x * 2, y * 2], sk }));
+  for (let k = 0; k < ring.length; k++) S.tri(c, vr[k], vr[(k + 1) % ring.length], { out: V(0, 0, 1), e: [0.05, 0.02, 0.02], ...f });
+}
+// a leaf or a stroke: from base, along a bending axis, pointed at both ends
+function leaf(base, len, w, ang, bend = 0, n = 8, l = 0.35, tipW = 0) {
+  const L = [], R = [];
+  for (let k = 0; k <= n; k++) { const t = k / n, an = ang + bend * (t - 0.5), d = [Math.sin(an), Math.cos(an)], q = [-d[1], d[0]];
+    let x = base[0], y = base[1]; for (let m = 0; m < k; m++) { const am = ang + bend * ((m + 0.5) / n - 0.5); x += Math.sin(am) * len / n; y += Math.cos(am) * len / n; }
+    const hw = (w / 2) * Math.max(Math.sin(PI * Math.min(t, 0.999)) ** 0.75, tipW * t); L.push([x + q[0] * hw, y + q[1] * hw, l]); R.push([x - q[0] * hw, y - q[1] * hw, l]); }
+  return [L, R];
+}
+// the almond of an eye or of the mask's eye hole: inner corner to outer corner, the upper and lower lids
+const almond = (sd, xi, yi, xo, yo, up, dn, n = 12) => Array.from({ length: n + 1 }, (_, k) => { const t = k / n, x = FX + sd * lerp(xi, xo, t), yc = lerp(yi, yo, t), s = Math.sin(PI * t) ** 0.72; return [x, yc + up * s, yc - dn * s]; });
+
 function witchHead(S, P) {
-  // one grid all round the head, rows dense round the mouth; the facets of lips, teeth and the dark of the mouth marked by where they sit
-  S.part('face', { mat: MAT.skin, grp: 'face', dens: 5, bone: 'head' }); let i0 = S.T.length;
-  const ys = []; { let y = 699; while (y < 823) { ys.push(y); const step = y > 708 && y < 734 ? 1.4 : y < 760 ? 3 : 5; y += step; } ys.push(823); }
-  const NA = 44, as = Array.from({ length: NA + 1 }, (_, i) => { const t = i / NA * 2 - 1; return Math.sign(t) * Math.abs(t) ** 1.25 * PI; });
+  // the face: one grid all round the head, its rows and columns big enough that the chin, jaw and cheeks read as flat planes
+  S.part('face', { mat: MAT.skin, grp: 'face', dens: 2.5, bone: 'head' }); let i0 = S.T.length;
+  const ys = [699, 701.5, 704.5, 708, 712, 716, 720, 724, 728, 732, 736.5, 741, 746, 752, 758, 765, 772, 780, 790, 800, 810, 818, 823];
+  const NA = 36, as = Array.from({ length: NA + 1 }, (_, i) => { const t = i / NA * 2 - 1; return Math.asin(clamp(FX / 40, -1, 1)) * (1 - Math.abs(t)) + Math.sign(t) * Math.abs(t) ** 1.3 * PI; });
   const G = ys.map(y => as.map(a => ({ p: headSurf(a, y), uv: [a * 40, y], sk: [['head', 1]] })));
   for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < NA; i++) {
-    const a = G[j + 1][i], b = G[j + 1][i + 1], c = G[j][i + 1], d = G[j][i], mid = V().add(a.p).add(c.p).multiplyScalar(0.5), cx = mid.x - FX;
-    const my = mouthY(mid.x), hw = 17, inside = Math.abs(cx) < hw && mid.z > 30;
-    const ul = inside && mid.y >= my + 1.2 && mid.y < my + 1.2 + 4.2 * Math.sqrt(1 - (cx / hw) ** 2) + 0.3;
-    const ll = inside && mid.y < my - 2.4 && mid.y > my - 2.4 - 4.4 * Math.sqrt(1 - (cx / hw) ** 2);
-    const teeth = inside && mid.y >= my - 0.4 && mid.y < my + 1.2 && Math.abs(cx) < hw * 0.82;
-    const dark = inside && !teeth && mid.y >= my - 2.4 && mid.y < my + 1.2;
-    const grp = ul || ll ? 'lip' : teeth ? 'teeth' : dark ? 'mouth' : 'face';
-    S.quad(a, b, c, d, { out: V(mid.x, 0, mid.z - 10), mat: ul || ll ? MAT.lip : teeth || dark ? MAT.eye : MAT.skin, grp, E: [0.1, 0.1, 0.1, 0.1], diag: 0.06 }, (i + j) % 2 === 1);
+    const a = G[j + 1][i], b = G[j + 1][i + 1], c = G[j][i + 1], d = G[j][i], mid = V().add(a.p).add(c.p).multiplyScalar(0.5);
+    S.quad(a, b, c, d, { out: V(mid.x, 0, mid.z - 10), E: [0.12, 0.12, 0.12, 0.12], diag: 0.08 }, (i + j) % 2 === 1);
   }
-  // close the top and the bottom
   for (const [row, yy, fl] of [[0, 699, true], [ys.length - 1, 824, false]]) { const c = { p: V(FX * 0.3, yy, fl ? 18 : 3), uv: [0, yy], sk: [['head', 1]] };
-    for (let i = 0; i < NA; i++) S.tri(c, G[row][i], G[row][i + 1], { out: V(0, fl ? -1 : 1, 0), grp: 'face', mat: MAT.skin }); }
-  if (S.hi) S.subdivide(i0, S.sub * 0.45, 0.04);
-  // the half mask: a shell standing off the face, from the nose to the brow with two pointed ears, its fox snout over her nose; painted from the art
-  S.part('mask', { mat: MAT.mask, grp: 'mask', dens: 5, bone: 'mask' }); i0 = S.T.length;
-  const OUT = [[FX, 735], [-6, 737], [-18, 741], [-30, 746], [-38, 752], [-39, 764], [-36, 772], [-36, 796], [-26, 788], [-14, 778], [FX, 775], [20, 778], [32, 788], [43, 796], [44, 772], [46, 764], [45, 752], [37, 746], [25, 741], [13, 737]];
-  const inside = (x, y) => { let c = false; for (let i = 0, j = OUT.length - 1; i < OUT.length; j = i++) { const [xi, yi] = OUT[i], [xj, yj] = OUT[j]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c; } return c; };
-  const snout = (x, y) => 7 * Math.exp(-(((x - FX) / 7) ** 2)) * sst(733, 742, y) * (1 - sst(748, 760, y));
-  const MY = Array.from({ length: 45 }, (_, j) => 733 + j * 1.5), MA = Array.from({ length: 49 }, (_, i) => lerp(-1.32, 1.32, i / 48));
-  const MG = MY.map(y => MA.map(a => { const p = headSurf(a, Math.min(y, 790), 3.6 + 0.12 * pos(y - 772)); if (y > 772) p.y = y; p.z += snout(p.x, y); return { p, uv: [p.x, y], sk: [['mask', 1]] }; }));
-  const keep = []; for (let j = 0; j < MY.length - 1; j++) for (let i = 0; i < MA.length - 1; i++) { const a = MG[j + 1][i], b = MG[j + 1][i + 1], c = MG[j][i + 1], d = MG[j][i], m = V().add(a.p).add(c.p).multiplyScalar(0.5);
-    if (!inside(m.x, m.y)) continue; S.quad(a, b, c, d, { out: V(m.x, 0, m.z - 10), E: [0.15, 0.15, 0.15, 0.15], diag: 0.1 }, (i + j) % 2 === 1); keep.push([i, j]); }
-  // its rim: a thin wall round the outline, back toward the face
-  { const has = new Set(keep.map(([i, j]) => i + ',' + j)), sk = [['mask', 1]];
-    for (const [i, j] of keep) for (const [di, dj, e0, e1] of [[-1, 0, [i, j], [i, j + 1]], [1, 0, [i + 1, j + 1], [i + 1, j]], [0, -1, [i + 1, j], [i, j]], [0, 1, [i, j + 1], [i + 1, j + 1]]]) {
-      if (has.has((i + di) + ',' + (j + dj))) continue; const p = MG[e0[1]][e0[0]].p, q = MG[e1[1]][e1[0]].p, n = V(p.x, 0, p.z - 10).normalize();
-      S.quad({ p, sk }, { p: q, sk }, { p: q.clone().addScaledVector(n, -2.6), sk }, { p: p.clone().addScaledVector(n, -2.6), sk }, { out: V(di, dj, 0), E: [0.6, 0.2, 0.2, 0.2] }); } }
+    for (let i = 0; i < NA; i++) S.tri(c, G[row][i], G[row][i + 1], { out: V(0, fl ? -1 : 1, 0) }); }
+  if (S.hi) S.subdivide(i0, S.sub * 0.7, 0.03);
+
+  // her eyes, behind the mask's eye holes: the white, a brown iris tucked under the lids, the pupil, a glint and a dark lash line flicking out
+  S.part('eyes', { mat: MAT.eye, grp: 'eyeWhite', dens: 5, bone: 'head' }); i0 = S.T.length;
+  for (const sd of [-1, 1]) {
+    const E = almond(sd, 11, 749.2, 33, 753.2, 3.5, 2.7);
+    band(S, E.map(([x, yu, yd]) => [x, yu, 0.35]), E.map(([x, yu, yd]) => [x, yd, 0.35]), facePt, { grp: 'eyeWhite' });
+    const lid = x => { const t = clamp((x - FX - sd * 11) / (sd * 22), 0, 1), s = Math.sin(PI * t) ** 0.72, yc = lerp(749.2, 753.2, t); return [yc + 3.5 * s, yc - 2.7 * s]; };
+    for (const [r, l, g] of [[4.1, 0.6, 'iris'], [1.8, 0.8, 'pupil']]) { const cx = FX + sd * 21.5, cy = 751.3, n = 14;
+      const ring = Array.from({ length: n }, (_, k) => { const th = k / n * 2 * PI, x = cx + r * Math.cos(th), [yu, yd] = lid(x); return [x, clamp(cy + r * Math.sin(th), yd + 0.25, yu - 0.25), l]; });
+      dot(S, ring, [cx, cy, l], facePt, { grp: g }); }
+    { const cx = FX + sd * 21.5 + 1.2, cy = 752.6, r = 0.8, ring = Array.from({ length: 8 }, (_, k) => { const th = k / 8 * 2 * PI; return [cx + r * Math.cos(th), cy + r * Math.sin(th), 0.95]; });
+      dot(S, ring, [cx, cy, 0.95], facePt, { grp: 'eyeHi' }); }
+    // the lash line along the upper lid, thicker toward the outer corner, with its flick
+    const lids = E.slice(1).map(([x, yu]) => [x, yu]); lids.push([FX + sd * 36.4, 755.9]); const m = lids.length;
+    band(S, lids.map(([x, y], k) => [x, y + (k === m - 1 ? 0.15 : 0.5 + 1.3 * (k / (m - 2)) ** 1.4), 1.0]), lids.map(([x, y], k) => [x, y - (k === m - 1 ? 0 : 0.3), 1.0]), facePt, { grp: 'lash' });
+  }
+  // the grin (the turnaround's): the dark of the open mouth, one band of upper teeth, a thin upper lip with its bow and a fuller lower lip, each lip two planes
+  S.part('mouth', { mat: MAT.eye, grp: 'mouth', dens: 5, bone: 'head' });
+  { const q = u => Math.max(0, 1 - u * u), N = 16, hw = 15.5, U = Array.from({ length: N + 1 }, (_, k) => -1 + 2 * k / N), X = u => FX + u * hw;
+    const yT = u => 726 - 1.7 * q(u), yB = u => 726 - 7.2 * q(u) ** 0.8, yTe = u => yT(u) - 3.0 * Math.max(0, 1 - (u / 0.9) ** 2) ** 0.45;
+    const yU = u => yT(u) + (1.4 + 0.6 * Math.exp(-(((Math.abs(u) - 0.22) / 0.16) ** 2))) * q(u) ** 0.55 + 0.15, yL = u => yB(u) - 3.1 * q(u) ** 0.65 - 0.1;
+    band(S, U.map(u => [X(u), yT(u), 0.25]), U.map(u => [X(u), yB(u), 0.25]), facePt, { grp: 'mouth' });
+    const UT = U.filter(u => Math.abs(u) <= 0.875);
+    band(S, UT.map(u => [X(u), yT(u) - 0.05, 0.45 + 0.15 * q(u)]), UT.map(u => [X(u), yTe(u), 0.4]), facePt, { grp: 'teeth' });
+    S.part('lips', { mat: MAT.lip, grp: 'lip', dens: 5, bone: 'head' });
+    const Um = U.map(u => u * 1.04);
+    band(S, Um.map(u => [X(u), yU(u), 0.3]), Um.map(u => [X(u), lerp(yU(u), yT(u), 0.45), 0.3 + 0.7 * q(u)]), facePt, { grp: 'lip' });
+    band(S, Um.map(u => [X(u), lerp(yU(u), yT(u), 0.45), 0.3 + 0.7 * q(u)]), Um.map(u => [X(u), yT(u) + 0.1, 0.45]), facePt, { grp: 'lip' });
+    band(S, Um.map(u => [X(u), yB(u) - 0.05, 0.5]), Um.map(u => [X(u), lerp(yB(u), yL(u), 0.45), 0.4 + 1.2 * q(u)]), facePt, { grp: 'lip' });
+    band(S, Um.map(u => [X(u), lerp(yB(u), yL(u), 0.45), 0.4 + 1.2 * q(u)]), Um.map(u => [X(u), yL(u), 0.3]), facePt, { grp: 'lip' }); }
+
+  // the half mask: a raised shell from the nose to the brow, cut round its own outline and its two eye holes; a brow ridge over the holes,
+  // a short fox snout over her nose, a little lift over each cheek; a wall round every edge back to the face, so it reads as a thing she wears
+  S.part('mask', { mat: MAT.mask, grp: 'mask', dens: 3.5, bone: 'mask' }); i0 = S.T.length;
+  const RM = 43, AC = Math.asin(FX / RM), d2s = dx => RM * Math.asin(clamp(dx / RM, -0.975, 0.975)), s2d = s => RM * Math.sin(s / RM);
+  const lift = (s, y) => { const dx = s2d(s), ad = Math.abs(dx);
+    return 4.0 + 1.4 * sst(28, 42, ad) + 2.2 * Math.exp(-(((y - 760.5) / 3.6) ** 2)) * sst(42, 30, ad)
+      + 8.5 * sst(758, 738, y) * Math.exp(-((dx / (4.6 + 0.36 * pos(y - 735))) ** 2)) + 1.3 * Math.exp(-(((y - 744.5) / 3) ** 2) - (((ad - 27) / 8) ** 2)); };
+  const maskPt = (s, y, extra = 0) => { const p = headSurf(AC + s / RM, Math.min(y, 784), lift(s, y) + extra); p.y = y; return p; };
+  const facePtS = (s, y, extra = 0) => { const p = headSurf(AC + s / RM, Math.min(y, 784), extra); p.y = y; return p; };
+  const half = [[0, 731], [5, 733.5], [10, 737.5], [15, 740.5], [21, 742], [27, 742.6], [33, 744.2], [38, 747.2], [41, 752], [42, 758], [41, 763.5], [18, 778], [9, 774.6]];
+  const OUTD = [...half, [0, 772.6], ...half.slice(1).reverse().map(([d, y]) => [-d, y])], OUT = OUTD.map(([d, y]) => [d2s(d), y]);
+  const HOLES = [-1, 1].map(sd => { const A = almond(sd, 9.5, 748.6, 35, 753.8, 4.8, 3.6, 16); return [...A.map(([x, yu]) => [d2s(x - FX), yu]), ...A.slice(1, -1).reverse().map(([x, , yd]) => [d2s(x - FX), yd])]; });
+  const polys = [OUT, ...HOLES], pts = [];
+  for (const poly of polys) for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.2));
+    for (let k = 0; k < n; k++) pts.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); }
+  const nb = pts.length, edges = polys.flatMap(poly => poly.map((a, i) => [a, poly[(i + 1) % poly.length]]));
+  for (let row = 0, y = 731.6; y < 779; row++, y += 3.0) for (let s = -60 + (row % 2) * 1.6; s < 60; s += 3.2) {
+    if (!inPoly(OUT, s, y) || HOLES.some(h => inPoly(h, s, y))) continue; if (edges.some(([a, b]) => segD(s, y, a, b) < 1.5)) continue; pts.push([s, y]); }
+  pts.forEach((p, i) => { p[0] += (hash(i * 0.71, 3.3, 9) - 0.5) * 0.02; p[1] += (hash(i * 1.37, 7.1, 9) - 0.5) * 0.02; });
+  const kept = delaunay(pts).filter(([a, b, c]) => { const x = (pts[a][0] + pts[b][0] + pts[c][0]) / 3, y = (pts[a][1] + pts[b][1] + pts[c][1]) / 3; return inPoly(OUT, x, y) && !HOLES.some(h => inPoly(h, x, y)); });
+  const sk = [['mask', 1]], MV = pts.map(([s, y]) => ({ p: maskPt(s, y), uv: [s * 2, y * 2], sk }));
+  const cnt = new Map(); for (const t of kept) for (let e = 0; e < 3; e++) { const a = t[e], b = t[(e + 1) % 3], k = Math.min(a, b) + ',' + Math.max(a, b); cnt.set(k, (cnt.get(k) || 0) + 1); }
+  for (const [a, b, c] of kept) { const m = V().add(MV[a].p).add(MV[b].p).add(MV[c].p).multiplyScalar(1 / 3); S.tri(MV[a], MV[b], MV[c], { out: V(m.x, 0, m.z - 8), e: [0.12, 0.12, 0.12] }); }
+  // the walls: every edge used by one triangle only is the outline or an eye hole's edge
+  for (const t of kept) for (let e = 0; e < 3; e++) { const a = t[e], b = t[(e + 1) % 3], k = Math.min(a, b) + ',' + Math.max(a, b); if (cnt.get(k) !== 1) continue;
+    const c = t[(e + 2) % 3], pa = MV[a].p, pb = MV[b].p, fa = facePtS(...pts[a], 0.4), fb = facePtS(...pts[b], 0.4), ctr = MV[c].p;
+    const mid = V().add(pa).add(pb).multiplyScalar(0.5), o = V().subVectors(mid, ctr);
+    S.quad({ p: pa, sk }, { p: pb, sk }, { p: fb, sk }, { p: fa, sk }, { out: o, E: [0.7, 0.1, 0.1, 0.1], grp: 'maskRim', diag: 0.05 }); }
   facetUV(S, i0);
-  // the art's paint on the mask (the portrait and the turnaround): cream, red inside the ears, a red flame on the brow,
-  // red strokes out under the eyes, dark eye holes (her eyes show through) and a dark nose tip
-  const ell = (x, y, cx, cy, rx, ry, rot = 0) => { const dx = x - cx, dy = y - cy, c = Math.cos(rot), s_ = Math.sin(rot), u = dx * c + dy * s_, v = -dx * s_ + dy * c; return (u / rx) ** 2 + (v / ry) ** 2 < 1; };
-  const maskPaint = (x, y) => {
-    for (const sd of [-1, 1]) { const ex = FX + sd * 19;
-      if (ell(x, y, ex, 755, 12, 4.4, sd * 0.2)) return 'maskEye';
-      if (ell(x, y, FX + sd * 31, 749, 8, 1.6, sd * 0.25) || ell(x, y, FX + sd * 30, 745.5, 6, 1.3, sd * 0.3)) return 'maskRed';
-      if (y > 780 && ell(x, y, FX + sd * (sd < 0 ? 29 : 34), 787, 5, 9, -sd * 0.25)) return 'maskRed'; }
-    if (ell(x, y, FX, 768, 2.6, 7) || ell(x, y, FX - 5, 765, 2, 5.5, 0.5) || ell(x, y, FX + 5, 765, 2, 5.5, -0.5) || ell(x, y, FX - 9, 763, 1.6, 4, 0.9) || ell(x, y, FX + 9, 763, 1.6, 4, -0.9)) return 'maskRed';
-    if (y < 740 && Math.abs(x - FX) < 4.5) return 'maskDark';
-    return 'mask'; };
-  for (let i = i0; i < S.T.length; i++) { const t = S.T[i], m = V().add(t.v[0].p).add(t.v[1].p).add(t.v[2].p).multiplyScalar(1 / 3); t.f.grp = maskPaint(m.x, m.y); if (t.f.grp === 'maskEye') t.f.mat = MAT.eye; }
-  if (S.hi) S.subdivide(i0, S.sub * 0.4, 0.02);
+  if (S.hi) S.subdivide(i0, S.sub * 0.45, 0.06);
+  // the paint on the mask, as shapes lying on it (clean edges): the red flame of five petals on the brow, two red strokes under each eye, the dark nose tip
+  S.part('maskPaint', { mat: MAT.mask, grp: 'maskRed', dens: 5, bone: 'mask' }); i0 = S.T.length;
+  const mP = (x, y, l) => maskPt(d2s(x - FX), y, l);
+  for (const [bx, by, len, w, ang] of [[0, 754.3, 17.5, 4.4, 0], [-1.9, 755.4, 13, 3.4, -0.42], [1.9, 755.4, 13, 3.4, 0.42], [-4.4, 755.6, 8.5, 2.6, -0.98], [4.4, 755.6, 8.5, 2.6, 0.98]]) {
+    const [L, R] = leaf([FX + bx, by], len, w, ang, 0, 8, 0.3); band(S, L, R, mP, { grp: 'maskRed' }, sk); }
+  for (const sd of [-1, 1]) {
+    for (const [bx, by, len, w, bend] of [[24, 746.6, 17.5, 2.6, -0.5], [29.5, 744.4, 11, 1.7, -0.45]]) {
+      const [L, R] = leaf([FX + sd * bx, by], len, w, sd * 1.22, sd * bend, 10, 0.3, 0.0); band(S, L, R, mP, { grp: 'maskRed' }, sk); } }
+  { const ring = Array.from({ length: 12 }, (_, k) => { const th = k / 12 * 2 * PI; return [FX + 5.6 * Math.cos(th) * (Math.sin(th) < 0 ? 1 - 0.35 * -Math.sin(th) : 1), 735.2 + (Math.sin(th) > 0 ? 2.6 : 3.4) * Math.sin(th), 0.3]; });
+    dot(S, ring, [FX, 735, 0.45], mP, { grp: 'maskDark' }, sk); }
+  // the two fox ears standing above the brow: a thick cream frame, the red inside folded down its middle, a back and side walls
+  for (const sd of [-1, 1]) {
+    S.part('maskEar', { mat: MAT.mask, grp: 'mask', dens: 6, bone: 'mask' }); const j0 = S.T.length;
+    const Po = maskPt(d2s(sd * 41), 763.5), Pi = maskPt(d2s(sd * 18), 778), M = Po.clone().lerp(Pi, 0.5), Tp = V(FX + sd * 40, 796, M.z - 6);
+    const n = triN(Po, Pi, Tp).normalize(); if (n.z < 0) n.negate();
+    const C = V().add(Po).add(Pi).add(Tp).multiplyScalar(1 / 3), inn = (p, k) => p.clone().lerp(C, k).addScaledVector(n, -1.0);
+    const Io = inn(Po, 0.3), Ii = inn(Pi, 0.3), It = inn(Tp, 0.2), Mf = Io.clone().lerp(Ii, 0.5).addScaledVector(n, -0.9);
+    const v = p => ({ p, sk }), back = p => p.clone().addScaledVector(n, -2.8);
+    S.quad(v(Po), v(Pi), v(Ii), v(Io), { out: n, E: [0.3, 0.6, 0.3, 0.6] }); S.quad(v(Pi), v(Tp), v(It), v(Ii), { out: n, E: [0.3, 0.6, 0.3, 0.6] }); S.quad(v(Tp), v(Po), v(Io), v(It), { out: n, E: [0.3, 0.6, 0.3, 0.6] });
+    S.tri(v(Io), v(Mf), v(It), { out: n, grp: 'maskRed', e: [0.3, 0.3, 0.3] }); S.tri(v(Mf), v(Ii), v(It), { out: n, grp: 'maskRed', e: [0.3, 0.3, 0.3] });
+    S.tri(v(back(Po)), v(back(Pi)), v(back(Tp)), { out: n.clone().negate() });
+    for (const [a, b] of [[Po, Pi], [Pi, Tp], [Tp, Po]]) S.quad(v(a), v(b), v(back(b)), v(back(a)), { out: V().subVectors(a.clone().lerp(b, 0.5), C), E: [0.6, 0.2, 0.6, 0.2], grp: 'maskRim' });
+    facetUV(S, j0); if (S.hi) S.subdivide(j0, S.sub * 0.5, 0.05);
+  }
   // the headband: a teal strap from the mask's sides round the back, a gold buckle at the back
   S.part('headband', { mat: MAT.leather, grp: 'headband', dens: 3, bone: 'head' }); i0 = S.T.length;
-  { const n = 24, sk = [['head', 1]], ring = (dy, out) => Array.from({ length: n + 1 }, (_, k) => { const a = lerp(1.25, 2 * PI - 1.25, k / n), y = 750 + dy - 4 * Math.cos(a); const w = sst(1.5, 2.3, Math.min(a, 2 * PI - a)), p = headSurf(a, y, out), q = V(66 * Math.sin(a), y, -22 + (78 + out) * Math.cos(a)); p.lerp(q, w); if (Math.cos(a) < 0) { p.x = Math.sign(p.x) * Math.max(Math.abs(p.x), Math.abs(q.x) * w); p.z = Math.min(p.z, q.z); } return { p, uv: [k * 10, dy], sk }; });
+  { const n = 24, sk = [['head', 1]], ring = (dy, out) => Array.from({ length: n + 1 }, (_, k) => { const a = lerp(1.25, 2 * PI - 1.25, k / n), y = 750 + dy - 4 * Math.cos(a); const w = sst(1.5, 2.3, Math.min(a, 2 * PI - a)), p = headSurf(a, y, out), q = V((76 + out * 0.5) * Math.sin(a), y, -34 + (84 + out) * Math.cos(a)); p.lerp(q, w); if (Math.cos(a) < 0) { p.x = Math.sign(p.x) * Math.max(Math.abs(p.x), Math.abs(q.x) * w); p.z = Math.min(p.z, q.z); } return { p, uv: [k * 10, dy], sk }; });
     const A = ring(5, 3.5), B = ring(-5, 3.5), Ai = ring(5, 1.5), Bi = ring(-5, 1.5);
     for (let k = 0; k < n; k++) { S.quad(A[k], A[k + 1], B[k + 1], B[k], { axis: [0, 8], E: [1, 0.2, 1, 0.2] }); S.quad(A[k], A[k + 1], Ai[k + 1], Ai[k], { out: V(0, 1, 0), E: [0.3, 0, 0.3, 0] }); S.quad(B[k], B[k + 1], Bi[k + 1], Bi[k], { out: V(0, -1, 0), E: [0.3, 0, 0.3, 0] }); } }
   if (S.hi) S.subdivide(i0, S.sub * 0.6, 0.05);
   S.part('headbandGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'head' }); i0 = S.T.length;
-  { const c = V(0, 754, -22 - 78 - 6), fr = [[-7, -6], [7, -6], [7, 6], [-7, 6]].map(([x, y]) => V(c.x + x, c.y + y, c.z));
+  { const c = V(0, 754, -34 - 84 - 6), fr = [[-7, -6], [7, -6], [7, 6], [-7, 6]].map(([x, y]) => V(c.x + x, c.y + y, c.z));
     for (let k = 0; k < 4; k++) loft(S, { spine: [fr[k].toArray(), fr[(k + 1) % 4].toArray()], radius: [1.6, 1.6], sides: 4, rings: 1, jitter: 0, stagger: false, cap: true, skin: one('head') }); }
   facetUV(S, i0);
 }
@@ -612,45 +724,89 @@ function lock(S, a, b, o = {}) {
     for (let k = 1; k <= 7; k++) { const t = k / 7, ang = PI + t * 1.6 * PI * (o.cw ? -1 : 1), rr = R * (1 - 0.55 * t); sp.push(c.clone().addScaledVector(lat, rr * Math.cos(ang)).addScaledVector(dir, rr * Math.sin(ang)).toArray()); rad.push(Math.max(1, r * 0.35 * (1 - 0.8 * t))); } }
   loft(S, { spine: sp, radius: rad.map(x => [x * 0.72, x * 1.2]), sides: 6, rings: Math.min(S.hi ? 40 : 26, (sp.length - 1) * (S.hi ? 3 : 2)), jitter: 0.12, seed: o.seed || 90, cap: true, up0: out.toArray(), twist: 0.25, skin: o.skin, f: { e: [0.6, 0.6, 0.6] } });
 }
-function witchHair(S, P, side) {
-  // her left side's locks (mirrored for her right): over the crown, round the side and past the ear, down the back; curls springing out
-  const back = y => mixSk([[[['head', 1]], 1 - sst(760, 700, y)], [[['hairBack', 1]], sst(760, 700, y) * (1 - sst(700, 660, y))], [[['hairBack2', 1]], sst(700, 660, y)]]);
-  const sideS = y => mixSk([[[['head', 1]], 1 - sst(780, 720, y)], [[['hair_L', 1]], sst(780, 720, y)]]);
-  const L = [
-    // the sides: locks framing the face, past the mask's ends, the ends curling
-    [[44, 812, 10], [64, 744, 16], 11, 's', 8], [[52, 806, -10], [74, 736, -8], 12, 's', 9], [[46, 796, -30], [78, 724, -34], 12, 's', 9],
-    [[40, 770, 14], [58, 706, 14], 9, 's', 7], [[48, 780, -14], [66, 700, -18], 9, 's', 7],
-    // the back: a big round mass of curls behind the crown, down to the nape
-    [[14, 826, -40], [22, 716, -96], 18, 'b', 10], [[38, 816, -40], [60, 722, -86], 17, 'b', 10], [[50, 800, -30], [76, 730, -70], 14, 'b', 9],
-    [[4, 806, -60], [6, 700, -100], 18, 'b', 9], [[28, 796, -60], [44, 700, -90], 15, 'b', 8],
-  ];
-  S.part('hairSide', { mat: MAT.hair, grp: 'hair', dens: 1.3, bone: 'hair_L' }); const i0 = S.T.length;
-  L.forEach(([a, b, r, k, curl], i) => lock(S, a, b, { r, amp: k === 'b' ? 9 : 7, bow: k === 'b' ? 10 : 6, step: 20, seed: 90 + i, curl, cw: i % 2 === 0, out: k === 'b' ? [0.3, 0, -1] : [1, 0.2, 0.3],
-    skin: t => { const y = lerp(a[1], b[1], t); return k === 'b' ? back(y) : sideS(y); } }));
-  if (S.hi) S.subdivide(i0, S.sub * 1.0, 0.4);
+// one ringlet: a twisted, tapering clump of curls from a base along a direction, its facets spiralling round it, its end hooking outward
+function ringlet(S, base, dir, out, len, r, o = {}) {
+  const D = dir.clone().normalize(), N0 = out.clone().addScaledVector(D, -out.dot(D)).normalize(), Bn = V().crossVectors(D, N0).normalize();
+  const n = o.n || (S.hi ? 10 : 7), turns = o.turns ?? 1.1, hr = (o.helix ?? 0.42) * r, ph = o.ph ?? 0, sp = [], rad = [], hk = o.hook ?? 0.22;
+  for (let k = 0; k <= n; k++) { const t = k / n, f = 2 * PI * turns * t + ph, w = Math.sin(PI * Math.min(1, t * 1.25)) ** 0.5, e = sst(0.62, 1, t);
+    // an S-wave down its length (the curl), the last third hooking out and up (the ringlet's end)
+    const p = base.clone().addScaledVector(D, len * (t - 0.22 * e * e)).addScaledVector(N0, hr * Math.cos(f) * w + hk * len * e * 1.1).addScaledVector(Bn, hr * Math.sin(f) * w * 0.8);
+    sp.push(p.toArray()); const pr = t < 0.25 ? lerp(0.78, 1, t / 0.25) : lerp(1, 0.3, ((t - 0.25) / 0.75) ** 1.6); rad.push(Math.max(0.8, r * pr * (1 + 0.12 * Math.cos(f * 2)))); }
+  loft(S, { spine: sp, radius: rad.map(x => [x, x * (o.flat ?? 0.72)]), sides: o.sides || 5, rings: n, jitter: 0.12, seed: o.seed || 1, cap: true, up0: N0.toArray(), twist: o.twist ?? 2.4, stagger: true, skin: o.skin, f: { e: [0.7, 0.7, 0.7], ...(o.f || {}) } });
+}
+function witchHair(S, P, side) { /* the witch's mane is one mass round the whole head (witchHairCentre), so nothing is mirrored here */ }
+// the mane: the art's big round volume, as one faceted mass that frames the face, then ringlet clumps all over it
+const MANE = [[652, -26, 10, 6, 12], [662, -28, 22, 10, 26], [676, -32, 36, 18, 40], [692, -34, 48, 24, 52], [710, -36, 56, 30, 60], [728, -36, 61, 36, 66], [748, -34, 64, 42, 70],
+  [768, -30, 65, 48, 72], [788, -26, 64, 54, 70], [806, -22, 61, 54, 66], [822, -18, 55, 50, 58], [836, -16, 45, 42, 48], [846, -14, 30, 28, 32], [852, -14, 8, 8, 8]];
+const maneOpenW = y => { const T = [[640, 70], [688, 44], [700, 33], [716, 36], [732, 44], [748, 47], [764, 47], [774, 44], [777, 0]]; if (y >= 777) return 0; let k = 1; while (k < T.length - 1 && T[k][0] < y) k++; return lerp(T[k - 1][1], T[k][1], clamp((y - T[k - 1][0]) / (T[k][0] - T[k - 1][0]), 0, 1)); };
+function manePt(a, y, extra = 0) {
+  const [, cz, rx, rzF, rzB] = prof(MANE, y), c = Math.cos(a), q = V((rx + extra) * Math.sin(a), y, cz + ((c > 0 ? rzF : rzB) + extra) * c);
+  if (y > 699 && y < 826) { const zh = prof(HEADW, y)[1], ah = Math.atan2(q.x, q.z - zh), h = headSurf(ah, Math.min(y, 822), 4 + extra);
+    if (Math.hypot(h.x, h.z - zh) > Math.hypot(q.x, q.z - zh)) { q.x = h.x; q.z = h.z; } }
+  return q;
+}
+const maneOpen = p => Math.cos(Math.atan2(p.x, p.z + 20)) > 0.05 && Math.abs(p.x - FX) < maneOpenW(p.y) && p.z > (p.y > 740 ? 24 : p.y > 712 ? lerp(14, 24, (p.y - 712) / 28) : p.y > 690 ? lerp(-4, 14, (p.y - 690) / 22) : -4);
+function maneSkin(p) {
+  const wh = sst(700, 752, p.y), side = sst(0.35, 0.8, Math.abs(p.x) / (Math.abs(p.x) + Math.abs(p.z + 24) + 1e-3)), b2 = sst(705, 670, p.y), rest = 1 - wh;
+  return mixSk([[[['head', 1]], wh], [[[p.x > 0 ? 'hair_L' : 'hair_R', 1]], rest * side], [[['hairBack', 1]], rest * (1 - side) * (1 - b2)], [[['hairBack2', 1]], rest * (1 - side) * b2]]);
 }
 function witchHairCentre(S, P) {
-  // the cap of hair over the skull, a fringe falling on the mask's brow, and the two ear-shaped tufts
-  S.part('hairCap', { mat: MAT.hair, grp: 'hair', dens: 1.6, bone: 'head' }); let i0 = S.T.length;
-  loft(S, { spine: [[FX, 846, -16], [FX, 840, -16], [FX, 828, -18], [FX, 810, -22], [FX, 788, -26], [FX, 766, -32], [FX, 746, -36], [FX, 730, -36]], radius: [[4, 4], [30, 32], [46, 50], [54, 58], [56, 58], [54, 56], [44, 46], [16, 18]], sides: 16, rings: 10, jitter: 0.12, seed: 81, cap: true, up0: [1, 0, 0], skin: one('head') });
-  { const seen = new Set(); for (let i = i0; i < S.T.length; i++) for (const v of S.T[i].v) { if (seen.has(v.p)) continue; seen.add(v.p); const y = v.p.y; if (y < 772 || y > 824) continue;
-      const zc_ = prof(HEADW, y)[1], a = Math.atan2(v.p.x, v.p.z - zc_), hp = headSurf(a, y, y < 800 ? 2.4 : 5); if (Math.cos(a) < -0.2) continue;
-      if (Math.hypot(v.p.x, v.p.z - zc_) < Math.hypot(hp.x, hp.z - zc_)) { v.p.x = hp.x; v.p.z = hp.z; } } }
-  if (S.hi) S.subdivide(i0, S.sub * 1.1, 0.4);
-  S.part('hairLocks', { mat: MAT.hair, grp: 'hair', dens: 1.3, bone: 'head' }); i0 = S.T.length;
-  // the fringe: short locks over the brow, to her right and left
-  for (const [a, b, r, i] of [[[FX - 2, 836, 10], [FX - 20, 798, 40], 11, 0], [[FX + 6, 836, 8], [FX + 18, 800, 40], 10, 1], [[FX, 838, 4], [FX, 790, 44], 10, 2], [[FX - 12, 834, 0], [FX - 44, 800, 30], 10, 3], [[FX + 14, 834, 0], [FX + 48, 802, 28], 10, 4], [[FX - 6, 838, 2], [FX - 10, 786, 44], 9, 5], [[FX + 8, 838, 2], [FX + 10, 786, 44], 9, 6]])
-    lock(S, a, b, { r, amp: 4, bow: 6, step: 16, seed: 120 + i, out: [0, 0.4, 1], skin: () => [['head', 1]] });
-  for (let k = 0; k < 11; k++) { const th = lerp(-2.7, 2.7, k / 10) + (k % 2 ? 0.12 : -0.12), up = k % 2 ? 2 : 0;
-    if (Math.abs(th) < 0.6) continue;
-    lock(S, [FX + 12 * Math.sin(th), 844 - up, -18 + 12 * Math.cos(th)], [FX + 60 * Math.sin(th), 790 - 8 * (k % 3), -28 + 66 * Math.cos(th)], { r: 13, amp: 6, bow: 10, step: 16, seed: 200 + k, curl: 7, cw: k % 2 === 0,
-      out: [Math.sin(th), 0.8, Math.cos(th)], skin: () => [['head', 1]] }); }
-  // the ear-shaped tufts on top (her art's "ears" are hair): faceted pyramids, hair coloured
-  for (const s of [1, -1]) { const base = V(FX + s * 42, 802, -4), tip = V(FX + s * 46, 842, -6), es = t => mixSk([[[['ear_' + (s > 0 ? 'L' : 'R'), 1]], 1 - sst(0.4, 0.7, t)], [[['earTip_' + (s > 0 ? 'L' : 'R'), 1]], sst(0.4, 0.7, t)]]);
+  S.part('hairMass', { mat: MAT.hair, grp: 'hair', dens: 0.55, bone: 'head' }); let i0 = S.T.length;
+  const NA = 40, ys = []; for (let y = 655; y < 849; y += 7.5) ys.push(y); ys.push(849.5);
+  const as = Array.from({ length: NA }, (_, i) => -PI + (i + 0.5) / NA * 2 * PI);
+  const G = ys.map(y => as.map(a => { const p = manePt(a, y); return { p, uv: [a * 60, y], sk: maneSkin(p) }; }));
+  const open = new Set(); for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < NA; i++) { const i1 = (i + 1) % NA, m = V().add(G[j][i].p).add(G[j + 1][i1].p).multiplyScalar(0.5); if (maneOpen(m)) open.add(i + ',' + j); }
+  for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < NA; i++) { if (open.has(i + ',' + j)) continue; const i1 = (i + 1) % NA;
+    const a = G[j + 1][i], b = G[j + 1][i1], c = G[j][i1], d = G[j][i], m = V().add(a.p).add(c.p).multiplyScalar(0.5);
+    S.quad(a, i1 === 0 ? { ...b, uv: [(as[0] + 2 * PI) * 60, b.uv[1]] } : b, i1 === 0 ? { ...c, uv: [(as[0] + 2 * PI) * 60, c.uv[1]] } : c, d, { out: V(m.x, 0, m.z + 22), E: [0.4, 0.3, 0.4, 0.3], diag: 0.3 }, (i + j) % 2 === 1);
+    // the walls round the face's opening: from the mass's edge in toward the head
+    for (const [nb, e0, e1] of [[[(i + NA - 1) % NA, j], d, a], [[i1, j], b, c], [[i, j - 1], c, d], [[i, j + 1], a, b]]) {
+      if (nb[1] < 0 || nb[1] >= ys.length - 1 || !open.has(nb[0] + ',' + nb[1])) continue;
+      const inw = p => { const zh = prof(HEADW, clamp(p.y, 700, 822))[1], ah = Math.atan2(p.x, p.z - zh); return p.y > 699 ? headSurf(ah, Math.min(p.y, 822), 0.5) : V(p.x * 0.45, p.y, Math.min(p.z, 0)); };
+      S.quad(e0, e1, { ...e1, p: inw(e1.p) }, { ...e0, p: inw(e0.p) }, { out: V().subVectors(e0.p.clone().lerp(e1.p, 0.5), m), E: [0.4, 0.2, 0.2, 0.2], diag: 0.2 }); } }
+  for (const [row, yy, dn] of [[0, 652, true], [ys.length - 1, 851.5, false]]) { const c = { p: V(0, yy, dn ? -26 : -14), uv: [0, yy], sk: maneSkin(V(0, yy, -26)) };
+    for (let i = 0; i < NA; i++) S.tri(c, G[row][i], G[row][(i + 1) % NA], { out: V(0, dn ? -1 : 1, 0) }); }
+  if (S.hi) S.subdivide(i0, S.sub * 1.1, 0.5);
+  // the ringlets: rows of clumps from the crown down, each hanging along the mass and twisting, the light ones mixed in; none over the face
+  S.part('hairCurls', { mat: MAT.hair, grp: 'hair', dens: 0.75, bone: 'head' }); i0 = S.T.length;
+  const crown = V(0, 852, -14); let seed = 300, cnt = 0;
+  for (let y = 845, row = 0; y > 668; y -= (y > 800 ? 14 : 16), row++) {
+    const [, , rx, rzF, rzB] = prof(MANE, y), circ = PI * (rx + (rzF + rzB) / 2), n = Math.max(4, Math.round(circ / (y > 820 ? 22 : 21.5)));
+    for (let k = 0; k < n; k++) { seed++;
+      const a = -PI + (k + 0.5 + (row % 2) * 0.5 + (hash(seed, 1.3, 2) - 0.5) * 0.5) / n * 2 * PI; let yy = y + (hash(seed, 2.1, 3) - 0.5) * 5;
+      if (Math.cos(a) < -0.45 && yy > 738 && yy < 774) yy = 741 - hash(seed, 2.7, 3) * 3;   // across the back the band shows: those clumps hang from just under it
+      const p = manePt(a, yy); if (maneOpen(p)) continue;
+      // over the forehead the clumps lie flat, swept out to the sides from the parting (the art's); below the hairline none, so the mask and its ears stay clear
+      const front = Math.cos(Math.atan2(p.x, p.z + 20)) > 0.3 && Math.abs(p.x - FX) < 46 && yy < 849 && p.z > 0;
+      if (front && yy < 806) continue;
+      const pe = manePt(a, yy, 6); if (maneOpen(V(pe.x, yy - 6, pe.z)) && y < 778) continue;
+      const nrm = V(p.x, 0, p.z + 22).normalize(), down = V().subVectors(manePt(a, yy - 5), manePt(a, yy + 5)).normalize();
+      const top = y > 826, away = V().subVectors(p, crown).setY(0).normalize();
+      let dir = top ? away.clone().multiplyScalar(0.9).add(V(0, -0.55, 0)) : down.clone().addScaledVector(nrm, 0.22 + 0.25 * hash(seed, 4, 1));
+      if (front) { const sx = Math.abs(p.x - FX) < 5 ? (seed % 2 ? 1 : -1) : Math.sign(p.x - FX); dir = V(sx, -0.6, -0.3); dir.addScaledVector(nrm, -dir.dot(nrm) + 0.18); }
+      dir.x += (hash(seed, 5.5, 2) - 0.5) * 0.5; dir.z += (hash(seed, 6.5, 2) - 0.5) * 0.3;
+      // the clumps beside the face lean out from it, so the face stays clear
+      if (Math.cos(a) > 0.2 && y < 790) dir.x += Math.sign(p.x - FX) * 0.35;
+      const r = lerp(7.5, 12, hash(seed, 7, 3)) * (y < 700 ? 0.85 : 1); let len = (top ? lerp(26, 36, hash(seed, 8, 3)) : lerp(38, 58, hash(seed, 8, 3))) * (y < 700 ? 0.9 : 1);
+      // the art's ends: the front and sides stop at the shoulders, the back hangs lower; the headband stays in sight across the back
+      const ca = Math.cos(Math.atan2(p.x, p.z + 20)), dn = Math.max(0.3, -dir.clone().normalize().y), yEnd = ca > -0.4 ? 688 : 646;
+      len = Math.min(len, (yy - yEnd) / dn); if (ca < -0.45 && yy > 750 && yy < 800) len = Math.min(len, (yy - 768) / dn); 
+      if (len < 14) continue;
+      const base = p.clone().addScaledVector(nrm, r * 0.25);
+      ringlet(S, base, dir, nrm, len * (front ? 0.85 : 1), r, { seed, sides: 4, flat: 0.45, helix: 0.5, turns: lerp(1.0, 1.7, hash(seed, 9, 1)), ph: hash(seed, 10, 1) * 6.28, twist: lerp(1.6, 3.2, hash(seed, 11, 1)) * (seed % 2 ? 1 : -1),
+        hook: y < 740 ? 0.22 : 0.12, skin: t => maneSkin(base.clone().addScaledVector(dir.clone().normalize(), len * t)), f: { hl: hash(seed, 12, 1) < 0.3 ? 1 : 0 } }); cnt++; }
+  }
+  // the fringe: shorter ringlets from the hairline falling over the mask's top edge, between its ears
+  for (const [dx, y0, sx, len, r] of [[-3, 820, -0.42, 46, 7.5], [5, 820, 0.42, 46, 7.5], [-14, 818, -0.7, 26, 6.5], [16, 818, 0.7, 26, 6.5]]) {
+    seed++; const p = manePt(Math.asin(clamp((FX + dx) / prof(MANE, y0)[2], -1, 1)), y0), nrm = V(p.x, 0, p.z + 22).normalize().add(V(0, 0.3, 0)).normalize();
+    const dir = V(sx, -1, 0.45).normalize();
+    ringlet(S, p, dir, nrm, len, r, { seed, sides: 4, turns: 0.8, ph: seed, twist: 2.0 * (sx > 0 ? 1 : -1), hook: 0.08, helix: 0.25, flat: 0.45, skin: one('head'), f: { hl: dx > 0 ? 1 : 0 } }); }
+  if (S.hi) S.subdivide(i0, S.sub * 1.0, 0.35);
+  // the two ear-shaped tufts of hair on top (the art's, outside the mask's ears): faceted pyramids
+  for (const s of [1, -1]) { const base = V(FX + s * 47, 814, -14), tip = V(FX + s * 52, 852, -16), es = t => mixSk([[[['ear_' + (s > 0 ? 'L' : 'R'), 1]], 1 - sst(0.4, 0.7, t)], [[['earTip_' + (s > 0 ? 'L' : 'R'), 1]], sst(0.4, 0.7, t)]]);
     S.part('hairEar', { mat: MAT.hair, grp: 'hairEar', dens: 2, bone: 'ear_' + (s > 0 ? 'L' : 'R') }); const j0 = S.T.length;
-    loft(S, { spine: [base.clone().add(V(0, -14, 0)).toArray(), base.toArray(), base.clone().lerp(tip, 0.45).toArray(), base.clone().lerp(tip, 0.8).toArray(), tip.toArray()], radius: [[18, 14], [20, 15], [14, 11], [7, 6], [1, 1]], sides: 5, rings: 4, jitter: 0.08, seed: 140 + s, cap: 'end', up0: [1, 0, 0.3], skin: es });
-    facetUV(S, j0); }
-  if (S.hi) S.subdivide(i0, S.sub * 1.0, 0.4);
+    loft(S, { spine: [base.clone().add(V(0, -16, 0)).toArray(), base.toArray(), base.clone().lerp(tip, 0.45).toArray(), base.clone().lerp(tip, 0.8).toArray(), tip.toArray()], radius: [[20, 15], [22, 16], [15, 12], [7, 6], [1, 1]], sides: 5, rings: 4, jitter: 0.08, seed: 140 + s, cap: 'end', up0: [1, 0, 0.3], skin: es });
+    facetUV(S, j0); if (S.hi) S.subdivide(j0, S.sub * 1.0, 0.3); }
 }
 
 // ------------------------------------------------------------------ the fox's head (Pip's make, her own numbers): skull and long muzzle, almond eyes, brows, nose and smile, the ears; fur painted from the art
@@ -780,12 +936,14 @@ function foxHeadTop(S, P, core) {
   facetUV(S, p0);
 }
 function foxHair(S, P) {
-  // her left side's curls (mirrored): hanging past the cheeks, springing out at the ends
+  // her left side's curls (mirrored): soft loose ringlets from the temple and behind the ear, hanging past the cheek to the jaw, the ends turning out
   const sideS = y => mixSk([[[['head', 1]], 1 - sst(770, 710, y)], [[['hair_L', 1]], sst(770, 710, y)]]);
-  const L = [[[44, 796, 6], [76, 748, 14], 11, 12], [[50, 790, -8], [90, 742, -4], 12, 13], [[46, 774, -22], [80, 714, -22], 11, 12], [[40, 760, 12], [58, 712, 18], 8, 9], [[52, 770, -28], [92, 756, -26], 10, 10], [[54, 800, -14], [94, 778, 0], 10, 10]];
-  S.part('hairSide', { mat: MAT.hair, grp: 'hair', dens: 1.3, bone: 'hair_L' }); const i0 = S.T.length;
-  L.forEach(([a, b, r, curl], i) => lock(S, a, b, { r, amp: 6, bow: 6, step: 18, seed: 150 + i, curl, cw: i % 2 === 1, out: [1, 0.1, 0.2], skin: t => sideS(lerp(a[1], b[1], t)) }));
-  if (S.hi) S.subdivide(i0, S.sub * 1.0, 0.4);
+  const L = [[52, 802, 6, 0.42, 70, 9], [60, 794, -8, 0.5, 74, 9.5], [58, 782, -24, 0.45, 66, 9], [50, 776, 12, 0.3, 62, 7.5], [64, 804, -22, 0.6, 56, 8], [56, 808, 16, 0.55, 50, 7]];
+  S.part('hairSide', { mat: MAT.hair, grp: 'hair', dens: 0.9, bone: 'hair_L' }); const i0 = S.T.length;
+  L.forEach(([x, y, z, out, len, r], i) => { const base = V(x, y, z), dir = V(out * 0.45, -1, 0.05 * (i % 3 - 1)), nrm = V(1, 0, 0.25);
+    ringlet(S, base, dir, nrm, len * 1.25, r, { seed: 150 + i, sides: 4, flat: 0.42, helix: 0.6, turns: 1.3 + 0.15 * (i % 3), ph: i * 1.7, twist: 1.2 * (i % 2 ? 1 : -1), hook: 0.1,
+      skin: t => sideS(y - len * t), f: { hl: i % 3 === 0 ? 1 : 0 } }); });
+  if (S.hi) S.subdivide(i0, S.sub * 1.0, 0.3);
 }
 function foxHairCentre(S, P) {
   S.part('hairCap', { mat: MAT.hair, grp: 'hair', dens: 1.6, bone: 'head' }); let i0 = S.T.length;
@@ -794,14 +952,35 @@ function foxHairCentre(S, P) {
   { const seen = new Set(); for (let i = i0; i < S.T.length; i++) for (const v of S.T[i].v) { if (seen.has(v.p)) continue; seen.add(v.p); if (v.p.z > 10) v.p.y = Math.max(v.p.y, 782 + (v.p.z - 10) * 0.2); } }
   if (S.hi) S.subdivide(i0, S.sub * 1.1, 0.35);
   S.part('hairLocks', { mat: MAT.hair, grp: 'hair', dens: 1.3, bone: 'head' }); i0 = S.T.length;
-  for (const [a, b, r, i] of [[[10, 810, 10], [-34, 776, 46], 12, 0], [[22, 806, 16], [-14, 772, 50], 10, 1], [[-6, 808, 8], [-52, 770, 30], 11, 2], [[28, 804, 6], [46, 782, 34], 9, 3], [[-24, 806, 0], [-58, 784, 12], 9, 4]])
-    lock(S, a, b, { r, amp: 4, bow: 7, step: 14, seed: 170 + i, out: [0, 0.5, 1], skin: () => [['head', 1]] });
-  // the bun at the back: a round mass of coiled locks, like a rose
-  const bs = one('hairBun'), c = V(0, 760, -62);
-  loft(S, { spine: [[0, 760, -30], [0, 760, -54], [0, 760, -78], [0, 760, -92]], radius: [[44, 44], [58, 56], [52, 50], [18, 18]], sides: 14, rings: 5, jitter: 0.12, seed: 181, cap: 'end', up0: [1, 0, 0], skin: bs });
-  for (let k = 0; k < 9; k++) { const a0 = k / 9 * 2 * PI, R = k < 3 ? 22 : 44, sp = [], rad = [];
-    for (let j = 0; j <= 12; j++) { const t = j / 12, a = a0 + t * 1.5 * PI, r = R * (1 - 0.45 * t); sp.push([c.x + r * Math.cos(a), c.y + r * Math.sin(a) * 1.0, c.z - 26 - (k < 3 ? 14 : 6) - 6 * Math.sin(t * PI)]); rad.push(12 * (1 - 0.6 * t) + 2); }
-    loft(S, { spine: sp, radius: rad.map(x => [x, x * 0.8]), sides: 6, rings: 24, jitter: 0.1, seed: 190 + k, cap: true, up0: [0, 0, -1], skin: bs, f: { e: [0.6, 0.6, 0.6] } }); }
+  { const tris = surfTris(S, /^(skull|hairCap)$/), C0 = V(0, 752, -6);
+    // one flat lock: a path in the front view, laid on the head along the outward direction, wide and thin, tapering to its end
+    const sweep = (pts, w, th, seed, hl) => { const sp = [], rad = [], n = pts.length;
+      pts.forEach(([x, y, lift], i) => { const d = V(x / 150, (y - C0.y) / 150, 1).normalize(), q = outerAt(tris, V(x, y, 30), d).addScaledVector(d, lift ?? 2.5); sp.push(q.toArray());
+        const t = i / (n - 1); rad.push([w * (t < 0.2 ? lerp(0.7, 1, t / 0.2) : lerp(1, 0.22, ((t - 0.2) / 0.8) ** 1.3)), th * (1 - 0.4 * t)]); });
+      const up = V(sp[1][0] - C0.x, sp[1][1] - C0.y, sp[1][2] - C0.z).normalize();
+      loft(S, { spine: sp, radius: rad, sides: 4, rings: (n - 1) * (S.hi ? 3 : 2), jitter: 0.06, seed, cap: true, up0: up.toArray(), skin: one('head'), f: { e: [0.7, 0.7, 0.7], hl } }); };
+    sweep([[16, 810, 3], [4, 801], [-12, 790], [-28, 780], [-42, 772], [-52, 760, 3.5], [-56, 746, 4]], 15, 3.2, 171, 1);
+    sweep([[22, 806, 3], [12, 797], [-2, 786], [-16, 777], [-28, 771, 3]], 13, 3, 172, 0);
+    sweep([[26, 804, 3], [22, 794], [12, 784], [2, 778, 3]], 10, 2.8, 176, 1);
+    sweep([[10, 813, 4], [-6, 809, 4], [-22, 803, 4.5], [-38, 795, 5], [-50, 784, 5], [-58, 770, 5.5]], 13, 3, 173, 0);
+    sweep([[24, 810, 3], [34, 802], [44, 792], [52, 780, 3.5], [56, 766, 4]], 13, 3, 174, 1);
+    sweep([[20, 813, 4], [6, 815, 5], [-10, 812, 5], [-24, 806, 5]], 12, 3, 175, 1); }
+  if (S.hi) S.subdivide(i0, S.sub * 0.9, 0.3); i0 = S.T.length;
+  // the bun at the back: a round ball of coiled locks, like a rose (the art's), the coils lying on the ball's back
+  const bs = one('hairBun'), C = V(0, 766, -70), R = [46, 44, 40];
+  loft(S, { spine: [[0, 766, -22], [0, 766, -34], [0, 766, -52], [0, 766, -72], [0, 766, -92], [0, 766, -106], [0, 766, -111]], radius: [[24, 24], [36, 35], [45, 43], [46, 44], [40, 38], [24, 23], [4, 4]], sides: 14, rings: 6, jitter: 0.1, seed: 181, cap: true, up0: [1, 0, 0], skin: bs });
+  // the coils: short curled locks lying on the ball all over its back and sides, each turning round its own centre (a rose)
+  const NC = 15;
+  for (let k = 0; k < NC; k++) { const zz = 1 - (k + 0.5) / NC * 1.25, rr = Math.sqrt(Math.max(0, 1 - zz * zz)), ph = k * 2.39996;
+    const d = V(rr * Math.cos(ph), rr * Math.sin(ph), -zz).normalize(); if (d.z > 0.45) continue;
+    const e1 = V().crossVectors(d, Math.abs(d.y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), e2 = V().crossVectors(d, e1);
+    const sp = [], rad = [], R0 = 0.5 - 0.06 * (k % 3), a0 = hash(k, 3.3, 1) * 6.28;
+    for (let j = 0; j <= 10; j++) { const t = j / 10, a = a0 + t * 1.75 * PI, r = R0 * (1 - 0.62 * t), q = d.clone().addScaledVector(e1, r * Math.cos(a)).addScaledVector(e2, r * Math.sin(a)).normalize();
+      sp.push(V(C.x + q.x * R[0], C.y + q.y * R[1], C.z + q.z * R[2]).addScaledVector(q, 2 + 2.5 * Math.sin(t * PI)).toArray()); rad.push(11 * (1 - 0.6 * t) + 2); }
+    loft(S, { spine: sp, radius: rad.map(x => [x * 0.42, x * 1.0]), sides: 5, rings: S.hi ? 16 : 9, jitter: 0.1, seed: 190 + k, cap: true, up0: d.toArray(), skin: bs, f: { e: [0.6, 0.6, 0.6], hl: k % 3 === 0 ? 1 : 0 } }); }
+  // a few loose ringlets falling from under the bun to the nape
+  for (let k = 0; k < 5; k++) { const x = lerp(-34, 34, k / 4), base = V(x, 730, -62 - 10 * Math.cos(x / 34 * 1.2));
+    ringlet(S, base, V(x * 0.01, -1, -0.15), V(x / 40, 0, -1), 40 - 6 * Math.abs(k - 2), 7, { seed: 230 + k, sides: 5, flat: 0.62, helix: 0.45, turns: 1.3, ph: k, twist: 2 * (k % 2 ? 1 : -1), hook: 0.2, skin: bs }); }
   if (S.hi) S.subdivide(i0, S.sub * 1.0, 0.4);
 }
 // the tail: one big faceted brush, orange with a cream tip, hanging behind her and swept to her right (Pip's)
@@ -818,7 +997,7 @@ function tail(S, P) {
 
 // ------------------------------------------------------------------ the whole figure
 function loSplit(S, size, amp) {
-  const big = t => ![MAT.eye, MAT.gold, MAT.cord, MAT.steel].includes(t.f.mat) && !/^(mask|face|lip|teeth|mouth)$/.test(t.f.grp) && t.f.part !== 'sole', keep = S.T.filter(t => !big(t)), sel = S.T.filter(big);
+  const big = t => ![MAT.eye, MAT.gold, MAT.cord, MAT.steel].includes(t.f.mat) && !/^(mask.*|face|lip|teeth|mouth|eye.*|iris|pupil|lash)$/.test(t.f.grp) && t.f.part !== 'sole', keep = S.T.filter(t => !big(t)), sel = S.T.filter(big);
   S.T = keep.concat(sel); S.subdivide(keep.length, size, amp, 7);
   for (let i = keep.length; i < S.T.length; i++) delete S.T[i].f.micro;
 }
@@ -844,7 +1023,7 @@ export function makeBuild(form) {
     if (want('head')) { if (fox) { foxHeadTop(S, P, core); foxHairCentre(S, P); } else { witchHead(S, P); witchHairCentre(S, P); } }
     if (want('tail') && fox) tail(S, P);
     paintPatches(S, p => /^(tier|bloomer)/.test(p));
-    if (!S.hi) loSplit(S, opt.loSize ?? 19, 0.4);
+    if (!S.hi) loSplit(S, opt.loSize ?? 21, 0.4);
     return S;
   };
 }
@@ -867,7 +1046,7 @@ export function tone(f, N, c, i) {
       if (f.mat === MAT.bodice) t = 0.45 + 0.2 * up + 0.12 * N.z + j * 0.4;
       if (part === 'sleeve' || part === 'sleeveRuffle') t = 0.46 + 0.3 * up + 0.12 * N.z - 0.05 * N.x + j * 0.5;   // the art's puff: big facets, strongly light and dark
       micro(0.1); break;
-    case MAT.hair: t = 0.46 + 0.3 * up + 0.12 * N.z + j * 0.45 - (part === 'hairCap' ? 0.08 + 0.2 * sst(0.2, 0.7, N.z) : 0); w = 0.4 + 0.35 * sst(0, 1, up) + j * 0.3; micro(0.2); break;
+    case MAT.hair: t = (part === 'hairMass' ? 0.26 : 0.38) + 0.3 * up + 0.12 * N.z + j * 0.4 + (f.hl ? 0.22 : 0) - (part === 'hairCap' ? 0.08 + 0.2 * sst(0.2, 0.7, N.z) : 0); w = 0.4 + 0.35 * sst(0, 1, up) + j * 0.3; micro(0.2); break;
     case MAT.fur: t = 0.5 + 0.26 * up + 0.12 * N.z + 0.06 * N.x + j * 0.42; w = 0.4 + 0.3 * up + j * 0.3; if (f.grp === 'brow') t = 0.4 + 0.3 * up + j * 0.2; micro(0.06); break;
     case MAT.gold: t = 0.5 + 0.34 * up + 0.2 * N.z + j * 0.08; micro(0.5); break;
     case MAT.steel: t = 0.5 + 0.3 * up + 0.25 * N.z + j * 0.3; break;

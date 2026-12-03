@@ -15,12 +15,14 @@ FOX = NAME == 'europa-fox'
 m = load_mask()
 hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV).astype(int); H, S, Vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
 
-# ---- the patchwork: hue of the cloth smoothed past its little flowers, then a vote over 15 px so each patch reads as one block
-sm = cv2.medianBlur(cv2.medianBlur(im, 11), 11)
+# ---- the patchwork: the colour of the cloth smoothed past its little flowers, each pixel given to the nearest of the art's four cloths
+#      (plum, red, gold, teal: sampled from big clean patches of the witch's front), then a vote over a square so each patch reads as one block
+sm = cv2.medianBlur(cv2.medianBlur(im, 15), 15)
 lab = cv2.cvtColor(sm, cv2.COLOR_BGR2LAB).astype(np.float32); a = lab[..., 1] - 128; b = lab[..., 2] - 128
+# their hues (Lab): plum 9, red 31, gold 53 degrees, teal round 180 (or grey-green: little red in it); cut halfway between
 hue = np.degrees(np.arctan2(b, a)); hue[hue < -90] += 360
-patch = np.zeros(m.shape, np.uint8)
-patch[hue < 12] = 1; patch[(hue >= 12) & (hue < 38)] = 2; patch[(hue >= 38) & (hue < 80)] = 3; patch[hue >= 80] = 4
+patch = np.full(m.shape, 2, np.uint8)
+patch[hue < 20] = 1; patch[(hue >= 42) & (hue < 100)] = 3; patch[(hue >= 100) | (a < 8)] = 4
 cloth = np.zeros_like(m)
 for v in CX: cloth |= box(v, -240, 240, 140, 560)
 cloth &= cv2.erode(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
@@ -38,6 +40,30 @@ patch[~cloth] = 0
 VK = 9 if FOX else 15   # the fox's patches are smaller (the art)
 votes = np.stack([cv2.blur((patch == k).astype(np.float32), (VK, VK)) for k in range(5)], 0); votes[0] *= 0.6
 patch2 = votes.argmax(0).astype(np.uint8); patch2[~cloth] = 0
+# the art's patches are straight-edged blocks: each block's outline is simplified to a polygon and filled, the big ones first and the small
+# ones over them, so every seam is a straight cut (and the stitches drawn along it in stamps.py follow it)
+EPS = 4.0 if FOX else 6.0
+blocks = []
+for k in range(1, 5):
+    reg = cv2.morphologyEx((patch2 == k).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    cs, _ = cv2.findContours(reg, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    for c in cs:
+        ar = cv2.contourArea(c)
+        if ar < (60 if FOX else 120): continue
+        blocks.append((ar, k, cv2.approxPolyDP(c, EPS, True)))
+blocks.sort(key=lambda t: -t[0])
+poly = np.zeros_like(patch2)
+for ar, k, c in blocks: cv2.fillPoly(poly, [c], int(k))
+hole = (poly == 0) & cloth; poly[hole] = patch2[hole]; poly[~cloth] = 0
+patch2 = poly
+# the same blocks at 4x the sheet, drawn straight from the polygons (clean edges), for the shader to read per pixel (SHEET.patch in body.js):
+# value = label x 40; outside the cloth the nearest block carries on, so a facet's edge never falls off its patch
+P4 = cv2.resize(np.where(cloth, 0, 0).astype(np.uint8), None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST)
+grow = patch2.copy()
+for _ in range(12): d_ = cv2.dilate(grow, np.ones((3, 3), np.uint8)); grow[grow == 0] = d_[grow == 0]
+P4[:] = cv2.resize(grow, None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST)
+for ar, k, c in blocks: cv2.fillPoly(P4, [c * 4 + 2], int(k))
+cv2.imwrite(out('patch4x.png'), P4 * 40)
 
 # ---- fur (the fox): Pip's thresholds
 fur = np.zeros(m.shape, np.uint8)

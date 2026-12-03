@@ -22,7 +22,7 @@ const VS = (bake) => `attribute vec2 aTW, aUV, aHT, aDuv, aAt, aPan; attribute v
 varying vec2 vTW, vUV, vHT, vDuv, vPan; varying vec3 vBary, vEdge, vAlt, vP; varying float vMat, vHemW, vGrp, vAO, vLin;
 void main(){ vPan=aPan; vHemW=aInfo.y; vTW=aTW; vUV=aUV; vHT=aHT; vDuv=aDuv; vBary=aBary; vEdge=aEdge; vAlt=aAlt; vMat=aInfo.x; vGrp=aInfo.z; vAO=aAO; vLin=aInfo.w; vP=position;
   ${bake ? 'gl_Position=vec4(aAt*2.0-1.0,0.0,1.0);' : 'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);'} }`;
-const FS = `precision highp float; uniform sampler2D tRamp, tGold, tLut, tVine, tOn, tCross, tSpray; uniform float uMode, uLine, uMottle, uDecal, uGrade, uBake, uAOk, uRows, uGoldRow;
+const FS = `precision highp float; uniform sampler2D tRamp, tGold, tLut, tVine, tOn, tCross, tSpray, tPatch; uniform float uPatch; uniform vec4 uPatchG; uniform float uMode, uLine, uMottle, uDecal, uGrade, uBake, uAOk, uRows, uGoldRow;
 uniform float uWS[${NG}];
 varying vec2 vTW, vUV, vHT, vDuv, vPan; varying vec3 vBary, vEdge, vAlt, vP; varying float vMat, vHemW, vGrp, vAO, vLin;
 float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -33,6 +33,10 @@ void main(){
   bool lin = vLin > 0.5 || (uBake < 0.5 && !gl_FrontFacing);
   if (uMode > 1.5 && uMode < 2.5) { gl_FragColor = vec4(1.0); return; }                              // silhouette
   if (uMode > 3.5 && uMode < 4.5) { gl_FragColor = vec4((gi * 4.0 + 2.0) / 255.0, lin ? 1.0 : 0.0, 0.0, 1.0); return; }   // part id
+  // opt-in (SHEET.patch, Europa): the patchwork's colour blocks read per pixel from a label picture projected from the sheet, as the gold is,
+  // so the seams are the art's straight cuts instead of following the facets
+  if (uPatch > 0.5 && mat == 17 && !lin && vDuv.x > -1.0) { float pk = floor(texture2D(tPatch, vDuv).r * 255.0 / 40.0 + 0.5);
+    float pg = pk < 0.5 ? -1.0 : pk < 1.5 ? uPatchG.x : pk < 2.5 ? uPatchG.y : pk < 3.5 ? uPatchG.z : uPatchG.w; if (pg > -0.5) gi = pg; }
   bool cloth = mat == 0 || mat == 8 || mat == 9 || mat == 17;   // 17: cloth without the gold hem line (Io's ruffles)
   if (uMode > 4.5) { float e = cloth && !lin ? 1.0 - smoothstep(1.0, 2.5, vHT.x) : 0.0; gl_FragColor = vec4(vec3(e), 1.0); return; }  // hem lines only
   // 1. the small triangles painted inside every facet
@@ -110,7 +114,7 @@ function geometry(S, layout, groups) {
 // ---------------------------------------------------------------- uniforms, ramps, LUT
 const lutData = new Uint8Array(256 * NG * 4); const tLut = new THREE.DataTexture(lutData, 256, NG, THREE.RGBAFormat); tLut.minFilter = tLut.magFilter = THREE.LinearFilter; tLut.needsUpdate = true;
 const onData = new Uint8Array(NG * 4).fill(255); const tOn = new THREE.DataTexture(onData, NG, 1, THREE.RGBAFormat); tOn.needsUpdate = true;
-const U = { tRamp: { value: null }, tGold: { value: null }, tVine: { value: null }, tCross: { value: null }, tSpray: { value: null }, tLut: { value: tLut }, tOn: { value: tOn }, uMode: { value: 0 }, uLine: { value: 1.5 }, uMottle: { value: 0.1 }, uDecal: { value: 1 }, uGrade: { value: 0 }, uBake: { value: 0 }, uAOk: { value: 0.45 }, uRows: { value: 1 }, uGoldRow: { value: 0 }, uWS: { value: new Array(NG).fill(0) } };
+const U = { tPatch: { value: null }, uPatch: { value: 0 }, uPatchG: { value: new THREE.Vector4(-1, -1, -1, -1) }, tRamp: { value: null }, tGold: { value: null }, tVine: { value: null }, tCross: { value: null }, tSpray: { value: null }, tLut: { value: tLut }, tOn: { value: tOn }, uMode: { value: 0 }, uLine: { value: 1.5 }, uMottle: { value: 0.1 }, uDecal: { value: 1 }, uGrade: { value: 0 }, uBake: { value: 0 }, uAOk: { value: 0.45 }, uRows: { value: 1 }, uGoldRow: { value: 0 }, uWS: { value: new Array(NG).fill(0) } };
 for (let g = 0; g < NG; g++) for (let b = 0; b < 256; b++) { lutData[(g * 256 + b) * 4] = b; lutData[(g * 256 + b) * 4 + 1] = b; lutData[(g * 256 + b) * 4 + 3] = 255; }
 function setOn(list) { for (let g = 0; g < NG; g++) onData[g * 4] = !list || list.includes(g) ? 255 : 0; tOn.needsUpdate = true; }
 function rampTexture(groups, R0) {
@@ -132,7 +136,8 @@ function setMesh(which, geo) { const s = scenes[which]; s.clear(); const m = new
 window.init = async (o = {}) => {
   ({ build: buildKore, tone, MAT, params, skeleton, handFrame, SHEET, prepare } = await import(`${CDIR}${CNAME}.js`));
   if (prepare) await prepare(CDIR);   // a character may read its own extra files first (Pip: the art's fur colours)
-  U.tGold.value = await loadTex(CDIR + 'out/gold_stencil4x.png'); U.tVine.value = await loadTex(CDIR + 'out/vine_stamp.png', { repeat: true }); U.tCross.value = await loadTex(CDIR + 'out/cross_stamp.png', { repeat: true }); U.tSpray.value = await loadTex(CDIR + 'out/spray_stamp.png');
+  U.tGold.value = await loadTex(CDIR + 'out/gold_stencil4x.png');
+  if (SHEET.patch) { U.tPatch.value = await loadTex(CDIR + SHEET.patch.tex); U.tPatch.value.minFilter = U.tPatch.value.magFilter = THREE.NearestFilter; U.uPatch.value = 1; } else U.tPatch.value = U.tGold.value; U.tVine.value = await loadTex(CDIR + 'out/vine_stamp.png', { repeat: true }); U.tCross.value = await loadTex(CDIR + 'out/cross_stamp.png', { repeat: true }); U.tSpray.value = await loadTex(CDIR + 'out/spray_stamp.png');
   ST.ramps = await (await fetch(CDIR + 'out/ramps.json', { cache: 'no-store' })).json();
   let meas = null; try { meas = await (await fetch(CDIR + 'measure.json', { cache: 'no-store' })).json(); } catch (e) {}
   ST.P = params(meas && meas.fit); return { fit: !!meas };
@@ -143,6 +148,7 @@ window.build = (o = {}) => {
   ST.LO = buildKore({ P: ST.P, chin: o.chin ?? true, only: o.only });
   const names = []; for (const t of ST.LO.T) if (!names.includes(t.f.grp)) names.push(t.f.grp);
   ST.groups = new Map(names.map((n, i) => [n, i])); rampTexture(ST.groups, ST.ramps);
+  if (SHEET.patch) U.uPatchG.value.set(...SHEET.patch.groups.map(n => ST.groups.get(n) ?? -1));
   ST.layout = o.atlas === false ? null : layoutAtlas(ST.LO, o.size || 4096, 6);
   meshLo = setMesh('lo', geometry(ST.LO, ST.layout, ST.groups));
   let hi = null;

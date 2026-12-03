@@ -81,6 +81,38 @@ for v in CX:
                 a = (np.array([x, y]) + nrm * 3.5 + t * 0.8) * K4; b = (np.array([x, y]) - nrm * 3.5 - t * 0.8) * K4
                 cv2.line(st, tuple(np.round(a).astype(int)), tuple(np.round(b).astype(int)), 255, int(1.6 * K4), cv2.LINE_AA)
 st = st.astype(np.float32) / 255
+# The printed flowers: one small flower cut from the art (a gold flower on a plum patch of the witch's full-length picture, where the print is
+# biggest and cleanest), stamped across every plum, red and teal patch on a loose grid, turned and sized a little at random, kept off the seams;
+# at 0.6 so they read as print
+CA = cv2.imread(ART + 'characters/europa-witch.png'); fx, fy, fw, fh = 447, 961, 29, 33
+cl = cv2.cvtColor(CA[fy:fy + fh, fx:fx + fw], cv2.COLOR_BGR2LAB).astype(np.float32)
+fm = np.clip((cl[..., 2] - 128 - 8) / 12, 0, 1) * np.clip((cl[..., 0] - 95) / 25, 0, 1)
+n_, cc, stt, _ = cv2.connectedComponentsWithStats((fm > 0.5).astype(np.uint8), 8)
+if n_ > 1: fm = fm * (cc == 1 + int(np.argmax(stt[1:, 4])))
+motif = cv2.resize(fm, (int(9.5 * K4 * fw / max(fw, fh)), int(9.5 * K4 * fh / max(fw, fh))), interpolation=cv2.INTER_AREA)
+motif = np.clip((cv2.GaussianBlur(motif, (0, 0), 0.8) - 0.25) / 0.4, 0, 1)
+cv2.imwrite(out('flower_stamp.png'), (motif * 255).astype(np.uint8))
+rng = np.random.default_rng(7); fls = np.zeros_like(st)
+for v in CX:
+    lab_ = cv2.imread(out(f'labels_{v}.png'))[..., 2] // 40
+    full = np.zeros(im.shape[:2], np.uint8); c0 = CX[v] + X0; r0 = G - Y1
+    rs, cs_ = slice(max(0, r0), min(im.shape[0], r0 + 860)), slice(max(0, c0), min(im.shape[1], c0 + 480))
+    full[rs, cs_] = lab_[rs.start - r0:rs.stop - r0, cs_.start - c0:cs_.stop - c0]
+    full[~(keep & seam)] = 0
+    edge = cv2.morphologyEx(full, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)) > 0
+    near = cv2.dilate(edge.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    ys_, xs_ = np.nonzero(full)
+    if not len(ys_): continue
+    for gy in range(ys_.min(), ys_.max(), 15):
+        for gx in range(xs_.min() + (gy // 15 % 2) * 7, xs_.max(), 15):
+            x, y = gx + rng.uniform(-4, 4), gy + rng.uniform(-4, 4); xi, yi = int(x), int(y)
+            if not (0 <= yi < full.shape[0] and 0 <= xi < full.shape[1]) or full[yi, xi] in (0, 3) or near[yi, xi]: continue
+            k = rng.uniform(0.8, 1.15); M = cv2.getRotationMatrix2D((motif.shape[1] / 2, motif.shape[0] / 2), rng.uniform(0, 360), k)
+            mw = cv2.warpAffine(motif, M, (motif.shape[1], motif.shape[0]))
+            X, Y = int(x * K4 - motif.shape[1] / 2), int(y * K4 - motif.shape[0] / 2)
+            if X < 0 or Y < 0 or Y + mw.shape[0] > fls.shape[0] or X + mw.shape[1] > fls.shape[1]: continue
+            fls[Y:Y + mw.shape[0], X:X + mw.shape[1]] = np.maximum(fls[Y:Y + mw.shape[0], X:X + mw.shape[1]], mw * 0.6)
+st = np.maximum(st, fls)
 st = np.maximum(st, clean(stroke * box('front', -240, 240, 512, 640), k=4, thr=0.45, min_area=4))
 cv2.imwrite(out('gold_stencil4x.png'), (np.clip(st, 0, 1) * 255).astype(np.uint8))
 small = cv2.resize(st, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
