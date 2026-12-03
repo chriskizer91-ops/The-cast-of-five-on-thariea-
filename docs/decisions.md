@@ -3,6 +3,14 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 3, 2026 (night)
+- **Kore follows the turnaround** (Chris, sending the turnaround again): "Yes follow this turnaround." So the hood band
+  has the turnaround's stitched crosses, not the portrait's leaf vine.
+- **Kore's face: shadow in the game, chin and lips in cut scenes** (Chris): "if you can get her hands looking good we
+  can leave her face in shadow to make it easier to render, that was the original plan for why her face was hidden,
+  but also the chin and lips would be visible in the cut scenes." Her hands must look good.
+- **Build Kore with the plan in `docs/kore/plan-v3.md`** (Chris: "Yes").
+
 ## December 3, 2026 (evening)
 - **The first Pip and Kore models are not good enough** (Chris): "the pip model is not good looking at all and the kore
   model not either."

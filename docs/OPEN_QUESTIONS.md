@@ -28,7 +28,7 @@ come up.
 | Dec 3 | 1.5 Which room first? | The harbour plaza |
 | Dec 3 | 1.4 Fight camera | Claude's call: a short sweep as the fight opens, then one steady angle |
 | Dec 3 | 2.2 Kore's bells | Claude's call: they swing |
-| Dec 3 | 2.3 Under Kore's veil | Claude's call: shadow, a hint of chin, and the brooch, as the art shows |
+| Dec 3 | 2.3 Under Kore's veil | **Chris:** shadow in the game (if her hands look good); chin and lips visible in cut scenes |
 | Dec 3 | 2.4 Foes | Claude's call: ordinary foes are cut-outs with depth; bosses get turnaround sheets |
 | Dec 3 | 3.1 The game's name | Claude's call: The Cast of Five: The Unwritten Atlas |
 | Dec 3 | 3.2 Europa and Callisto's change | Claude's call: masked until their Hour starts, then the fox and the hare |
