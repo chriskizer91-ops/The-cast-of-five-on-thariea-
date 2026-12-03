@@ -21,9 +21,10 @@ Kept by the hub session. Updated Dec 4, 2026.
 | Pip's 19 moves (borrowed, approved) | `Pip.anims.json` | `docs/pip/anim/` |
 | Move viewers | `play/anim-viewer.html` (Kore, Io), `play/anim-viewer-pip.html` | |
 | The move tool (Moon Faire moves to our rigs) | `tools/anim/` | `docs/spells/plan.md` |
+| Harbour plaza, first walkable room (Phase 3, waiting for Chris's gate) | `play/harbor-plaza.html`, `game/room/`, `game/rooms/harbor-plaza/` | `docs/rooms/harbor-plaza/` |
 
 ## Next for the hub (from `docs/GAME_PLAN.md`)
-1. **Phase 3: one room you can walk in.** *Running now (Chris: "Yes, start it now", Dec 4).* The harbour plaza (`assets/2d/backgrounds/harbor-compass-plaza.png`) as a 3D
+1. **Phase 3: one room you can walk in.** *Built Dec 4; waiting for Chris to walk it on his phone.* The harbour plaza (`assets/2d/backgrounds/harbor-compass-plaza.png`) as a 3D
    set behind its painting:
    - Pip walks it with one thumb stick and one action button.
    - The camera slides slowly to keep him in frame.
@@ -37,6 +38,8 @@ Kept by the hub session. Updated Dec 4, 2026.
 4. Europa's and Callisto's moves, once their models settle.
 
 ## Waiting on Chris
+- The harbour plaza: does it feel like standing in the painting? How smooth is it on the Pixel 7a?
+- The townsfolk's placeholder lines, their names and the exit names (`docs/OPEN_QUESTIONS.md`, A4).
 - Europa and Callisto, second pass: good enough, or more?
 
 ## Known risks
