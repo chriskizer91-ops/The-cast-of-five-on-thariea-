@@ -3,6 +3,15 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 3, 2026 (the great threat)
+- **The big bad is cosmic horror: the End** (Chris, after reading four story ideas from an Opus 4.6 helper,
+  `docs/story/inspiration-opus46.md`): "I think the big bad is cosmic horror the end and everything ends but in its
+  time and that is what they are fighting so using that lore individual sub boss villains have been corrupted by this
+  evil unbalance of the universe lights are going out."
+  - Everything ends, but in its own time. What they fight is the end coming out of balance.
+  - The sub-boss villains have been corrupted by this evil unbalance of the universe.
+  - Lights are going out.
+
 ## December 3, 2026 (lore review, with the story conversation)
 Chris went through Claude's story calls one at a time.
 - **Timeline: keep it** (Chris). This is a thread of Thareia where the towns are alive and the trouble has only
