@@ -3,6 +3,16 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 3, 2026 (evening)
+- **The first Pip and Kore models are not good enough** (Chris): "the pip model is not good looking at all and the kore
+  model not either."
+- **In-game character models: at least 50,000 triangles** (Chris): "I think in game model should be 50,000 triangles at
+  least maybe."
+- **The bar is the Eleven Altars witches** (Chris): "look at how good the eleven altars model is, we are just making
+  them faceted so it should be easier." Those witches are modelled piece by piece (cloth tiers with real folds and
+  hems, horns, bells, boots), about 180,000 to 230,000 triangles each in the game. Pictures:
+  `docs/reference/eleven-altars-*.jpg`.
+
 ## December 3, 2026 (the spells, and Claude's calls)
 
 **Chris:** "I think we use moonfair and coven of the moon fair and eleven altars as the spells kinda want the most
