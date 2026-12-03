@@ -3,6 +3,12 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 4, 2026
+- **Kore v4 is approved, and it is the bar for every character** (Chris): "this version v4 of her is good enough to move
+  on to the next. What you did with v4 is good on close inspection, and in the game you will never see her that close.
+  It just needs all of them to be at least this good." Kore v4: `assets/3d/characters/Kore.glb`, 44,606 triangles,
+  proofs in `docs/kore/v4/`.
+
 ## December 3, 2026 (late night)
 - **Kore v4: yes to the four fixes** (Chris): the hood as a wrapping cowl; the cape's triangle facets, wider panels and
   zigzag hems; the front skirts with their points; warmer hands, boots and legs. "Her boots need a lot of work."
