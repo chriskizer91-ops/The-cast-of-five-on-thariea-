@@ -7,6 +7,14 @@ game plan's rule stands: the lore is yours to decide. Your decisions go in `docs
 gear doc, the old Grimoire in Io & Kore, the Eleven Altars lore, and Pip's own game. The choices only you can make are
 listed at the bottom. Final Fantasy 9 is used as a reference for feel only: no names, lore or look are copied from it.
 
+> **Update, Dec 3.** Chris asked Claude to make the story calls, and they are in `docs/decisions.md`. Most of this
+> draft now stands as the story. Where the two differ, `docs/decisions.md` wins:
+> - The coven travels with the Moon Faire, which has come to Lantern Quay. They don't live on the island.
+> - Kore's fight words are Coven's own: taunts, Fate, Sealed Fate, Curtain Call. Not "Spotlight" and "Applause."
+> - Noi captains the airship and Pip navigates.
+> - The hero's questions, Kore's cost and the two party splits are new there.
+> - The spells are in `docs/spells.md`.
+
 ---
 
 ## The story in eight lines

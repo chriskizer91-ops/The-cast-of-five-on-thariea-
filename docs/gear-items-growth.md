@@ -25,21 +25,27 @@ Keeping these two separate is what made FF9 feel the way it did. You might keep 
 
 ## The heroes
 
-Each hero has one **signature skill** nobody else can learn, and her own **Hour**. The Hour is a power-up state that fills a gauge as she gets hit and then lasts about 20 seconds. Only the hero's signature skill and Hour are fixed. Every other ability comes from gear.
+**The witches' spells come from Chris's own games** (Chris, Dec 3: "we use moonfair and coven of the moon fair and
+eleven altars as the spells"). The full list, with where each spell comes from, is `docs/spells.md`. This section is
+the short version.
 
-| Hero | Signature skill | Her Hour | Starting health |
+Each hero has a small kit that is always hers, and her own **Hour**. The gauge is the Witching Hour: it fills as she
+takes hits, and her Hour then lasts 4 of her own turns. Every other ability comes from gear.
+
+| Hero | Always hers | Her Hour | Starting health |
 | --- | --- | --- | --- |
 | Pip | **Chart**: reads a foe and shows its weakness and what it carries, and marks hidden chests in the room. Then **Pilfer** takes that item. | **True North**: every sword hit lands on the foe's weak spot, and the map shows every secret in the area. | 120 |
-| Io | **Prayer**: calls a spirit. She starts with Lunara the moth. The Elderwood stag, the Letter Wyrm and each great beast you free are added later. | **Moonbloom**: her heals also calm corrupted beasts, and prayers cost half. | 90 |
-| Kore | **Spotlight**: every foe turns on her. While she holds them, each hit she takes fills her **Applause**. Full Applause opens **Curtain Call**, the strongest single blow in the game. | **Encore**: she takes half damage and Applause fills twice as fast. | 220 |
-| Europa | **Unravel**: she snips one thread from a foe. If that foe has a skill she can learn, she learns it for good. | **Loose Ends**: foes she has hit start striking each other. | 100 |
-| Callisto | **Hare's Ear**: you can't be ambushed, and her first shot in a fight always hits hard. | **The Long Second**: everything but the party slows to half speed. | 110 |
+| Io | **Prayer**: calls a spirit. She starts with Lunara the moth. The Elderwood Guardian, Envoi the Letter Wyrm and each great beast you free are added later. | **Twin Moons**: healing costs half and every heal lands on the whole party. Moonlight cashes it in. | 90 |
+| Kore | **Attack Taunt**: she strikes and catches the next 3 blows aimed at the party. Every blow a foe lands on her writes **Fate** on that foe. When its Fate reaches the Life it has left, it is Sealed, and **Sealed Fate** ends it. If that ends the fight it is her **Curtain Call**. | **Doom Dance**: her own blows write Fate too. | 220 |
+| Europa | **Unravel**: she snips one thread from a foe. If that foe has a skill she can learn, she learns it for good. | **When the Bell Falls Silent**: the mask comes off, she is the fox, and her magic and blades hit harder. | 100 |
+| Callisto | **The Gem**: two arrows at once, then two turns while the gem relights. **Hare's Ear**: you can't be ambushed. | **Full Moon Ascendant**: the veil comes off, she is the hare, and the party acts twice as often. | 110 |
 
 **Kore's fate magic and its price**
 
-- **Sealed Fate** puts a count of 3 on a foe. When the count runs out, the foe takes huge damage.
-- The price: casting it uses up all her Applause. So her biggest moves always come after she has taken a beating for the others.
-- That matches your design: high health, draws the hits, and charges the big move by getting hit.
+- She has no guard. Catching blows is how she defends, and it is the only way Fate gets written.
+- So her biggest move always comes after she has taken a beating for the others. That is Chris's design: high health,
+  draws the hits, and charges the big move by getting hit.
+- Great foes take Fate at a third, so a boss can't be ended in two blows.
 
 **Europa's Unravel is how you hunt for skills.** About one foe in five carries a thread she can take, which makes her worth bringing on side trips. The game shows a small spool beside a foe's name once she has learned its skill.
 
@@ -52,16 +58,16 @@ Every hero wears five pieces: **weapon, head, body, arm, charm**. Each piece tea
 1. Put on the gear. Its abilities work right away, with an empty progress bar.
 2. Each fight gives Lore. Early fights give 1–3, and late fights give 8–12.
 3. Every ability on the gear she's wearing fills by that much.
-4. A full bar means she has learned it. The screen says "Kore learned Heckle."
+4. A full bar means she has learned it. The screen says "Kore learned Ill Omen."
 5. Take the gear off and unlearned abilities go with it. Learned ones stay.
 
 **How much Lore each kind of ability takes**
 
 | Kind | Lore to learn | Example |
 | --- | --- | --- |
-| Small | 20–30 | Mend, Heckle, Snip |
-| Medium | 35–50 | Cleanse, Stitch, Quickdraw |
-| Big | 60–80 | Mend All, Volley, Starfall Cut |
+| Small | 20–30 | Lunar Mend, Ill Omen, Stitch |
+| Medium | 35–50 | Bitter Remedy, Pins and Needles, Guiding Star |
+| Big | 60–80 | Moonflower Garden, Crescent Volley, Starfall Cut |
 | Rare passive | 60–100 | Lore Plus, Second Wind |
 
 **Weapons (three per hero to start)**
@@ -71,35 +77,35 @@ Every hero wears five pieces: **weapon, head, body, arm, charm**. Each piece tea
 | Wayfinder's Shortsword | Pip | Flurry (25), Fleetfoot (30) | Start |
 | Compass Blade | Pip | Ember Edge (40), Pathfinder (45) | Shop, first town |
 | Meridian | Pip | Starfall Cut (70), Tide Edge (40) | Hidden, mid-game |
-| Herb Boline | Io | Mend (20), Soothe (25) | Start |
-| Thornwood Staff | Io | Cleanse (35), Regrow (45) | Shop, first town |
-| Moonpetal Staff | Io | Mend All (70), Return (60) | Freeing a great beast |
-| Rusted Sickle | Kore | Heckle (20), Bell Toll (30) | Start |
-| Bellmaker's Sickle | Kore | Pratfall (35), Doom Rattle (45) | Shop, second town |
-| Last Act (scythe) | Kore | Grim Jest (80), Stand Fast (50) | Story, late |
-| Tailor's Shears | Europa | Snip (20), Tangle (30) | When she joins |
-| Silver Needle | Europa | Stitch (40), Mend Seam (35) | Shop |
-| Fate's Spindle | Europa | Cut Loose (75), Rethread (60) | Hidden, late |
-| Hunter's Bow | Callisto | Aimed Shot (25), Pin Down (35) | When she joins |
-| Twin Knives | Callisto | Quickdraw (40), Bleed (30) | Shop |
-| Moonstring Bow | Callisto | Volley (70), Long Shot (50) | Hidden, late |
+| Herb Boline | Io | Lunar Mend (20), Thornwake (30) | Start |
+| Thornwood Staff | Io | Bitter Remedy (35), Moondew (45) | Shop, first town |
+| Moonpetal Staff | Io | Moonflower Garden (70), Rootbound Return (60) | Freeing a great beast |
+| Rusted Sickle | Kore | Ill Omen (20), Heal Taunt (30) | Start |
+| Bellmaker's Sickle | Kore | Hush (35), Gravity (45) | Shop, second town |
+| Last Act (scythe) | Kore | The Last Toll (80), Stand Fast (50) | Story, late |
+| Tailor's Shears | Europa | Stitch (20), Loose Thread (30) | When she joins |
+| Silver Needle | Europa | Pins and Needles (40), Borrowed Face (35) | Shop |
+| Fate's Spindle | Europa | Crazy Quilt (75), Same Cloth (60) | Hidden, late |
+| Hunter's Bow | Callisto | Silver Arrow (25), Pin the Shadow (35) | When she joins |
+| Twin Knives | Callisto | Guiding Star (40), Lantern Flare (30) | Shop |
+| Moonstring Bow | Callisto | Crescent Volley (70), Moonlit Passage (50) | Hidden, late |
 
 **Head, body, arm and charm (first set)**
 
 | Gear | Slot | Who | Teaches (Lore) |
 | --- | --- | --- | --- |
 | Traveler's Hood | Head | Pip, Europa, Callisto | Sharp Eyes (20) |
-| Wide-Brim Hat | Head | Io | Moonwater (35) |
-| Belled Cap | Head | Kore | Thick Skin (30) |
+| Wide-Brim Hat | Head | Io | Moonwater (35), Silverleaf Salve (40) |
+| Belled Cap | Head | Kore | Thick Skin (30), Royal Reversal (45) |
 | Leather Jerkin | Body | Pip, Callisto | Counter (40) |
-| Herbal Robe | Body | Io | Gentle Hands (40) |
-| Motley Robe | Body | Kore | Stand Fast (50) |
-| Patchwork Dress | Body | Europa | Lucky Stitch (35) |
+| Herbal Robe | Body | Io | Gentle Hands (40), Bramble Cradle (30) |
+| Motley Robe | Body | Kore | Stand Fast (50), Against All Odds (60) |
+| Patchwork Dress | Body | Europa | Lucky Stitch (35), Switcheroo (40) |
 | Leather Bracers | Arm | All | Guard Up (25) |
-| Bell Bangle | Arm | Kore, Europa | Clear Head (25) |
+| Bell Bangle | Arm | Kore, Europa | Clear Head (25), Bellbound Bargain (40, Europa) |
 | Brass Compass | Charm | Pip | Waymark (30), Treasure Sense (40) |
-| Moth Brooch | Charm | Io | Second Wind (70) |
-| Hawk Feather | Charm | Callisto | First Strike (50) |
+| Moth Brooch | Charm | Io | Second Wind (70), Waxing Light (35) |
+| Hawk Feather | Charm | Callisto | First Strike (50), Silverglass Ward (35) |
 | Silver Thimble | Charm | All | Lore Plus (60) |
 
 Each area adds about 8 new pieces, hidden at landmarks, sold in towns, or left by freed great beasts. Gear shows on the hero's model.
@@ -122,7 +128,7 @@ Spells and moves you've learned are always ready. Passives are different: you sw
 | Moonwater | 5 | Slowly gets magic back in a fight | Io, Europa |
 | Stand Fast | 5 | Can't be knocked down | Kore |
 | Lucky Stitch | 5 | Twice the chance of a critical hit | Europa, Callisto |
-| Applause Up | 6 | Applause fills 25% faster | Kore |
+| Quick Fate | 6 | Blows on her write 25% more Fate | Kore |
 | Gentle Hands | 6 | Heals are 25% stronger | Io |
 | Counter | 7 | 1 in 4 hits she takes, she strikes back | Pip, Kore, Callisto |
 | First Strike | 9 | Always acts first when a fight starts | Callisto |
@@ -176,12 +182,12 @@ There are six elements, the same ones proposed for Eleven Altars so the world st
 
 | Element | What it is | Who uses it most |
 | --- | --- | --- |
-| Ember | Fire and heat | Pip (Ember Edge) |
-| Tide | Water and cold | Pip, Io |
-| Root | Growing things, earth | Io, Europa |
-| Gale | Wind, lightning | Callisto |
-| Moon | Light, the old gods | Io (prayers) |
-| Hollow | The dark the witches use | Kore |
+| Ember | Fire and heat | Pip (Ember Edge), Io (Flame Bolt) |
+| Tide | Water and cold | Europa (foxfire), Io (Tidewhisper) |
+| Root | Growing things, earth | Io (Thornwake) |
+| Gale | Wind, lightning | Io (Gale Knot), Pip |
+| Moon | Light, the old gods | Io (prayers), Callisto (her arrows) |
+| Hollow | The dark the witches use | Kore (fate) |
 
 | A foe can be | Damage taken |
 | --- | --- |
@@ -203,7 +209,7 @@ Pip's **Chart** reveals which is which. That gives him a reason to open every fi
 | Fog | Swings miss half the time | Eyebright, Cleanse |
 | Slowed | Acts at half speed | Wears off, Cleanse |
 | Pinned | Can't act at all for a short time | Wears off |
-| Sealed | Kore's fate count: at 0, huge damage | Can't be cured |
+| Sealed | Its Fate has reached the Life it has left: Kore's Sealed Fate will end it | Can't be cured |
 
 **Good effects**
 
@@ -259,10 +265,10 @@ Reweaving turns two old pieces of gear plus some coin into one new piece. This i
 
 | Two old pieces | Coin | New piece | Who | Teaches |
 | --- | --- | --- | --- | --- |
-| Traveler's Hood + Belled Cap | 200 | Jester's Hood | Kore, Europa | Applause Up, Clear Head |
+| Traveler's Hood + Belled Cap | 200 | Jester's Hood | Kore, Europa | Quick Fate, Clear Head |
 | Leather Bracers + Bell Bangle | 250 | Chiming Bracers | All | Guard Up, Ring True |
-| Herb Boline + Thornwood Staff | 400 | Sapwood Staff | Io | Regrow, Bloom (whole party Blooming) |
-| Hunter's Bow + Hawk Feather | 400 | Hawkstring | Callisto | First Strike, Long Shot |
+| Herb Boline + Thornwood Staff | 400 | Sapwood Staff | Io | Moondew, Waxing Light |
+| Hunter's Bow + Hawk Feather | 400 | Hawkstring | Callisto | First Strike, Beacon's Mercy |
 | Compass Blade + Rusted Sickle | 500 | Crescent Compass | Pip | Ember Edge, Moon Edge |
 | Patchwork Dress + Motley Robe | 600 | Harlequin Patchwork | Europa, Kore | Lucky Stitch, Stand Fast, Second Wind |
 
@@ -281,8 +287,8 @@ Build the rules on their own first, with no 3D, and check them with automatic te
 3. Attunement refuses a passive that would go over budget.
 4. A sleeping effect stays asleep until its passive is on.
 5. Damage is right for weak, resistant, immune and drinking foes.
-6. Kore's Spotlight pulls every foe to her, and her hits taken fill Applause.
-7. Sealed Fate uses up all her Applause and goes off when its count reaches 0.
+6. Kore's taunt catches the next 3 blows aimed at the party, and each blow on her writes Fate on its foe.
+7. A foe is Sealed when its Fate reaches the Life it has left; Sealed Fate ends it and takes a fifth off the others.
 8. Europa's Unravel teaches a skill only from foes that carry one, and only once.
 9. A level-up adds +1 to the stat that shows up most on her gear.
 10. Reweaving warns about unlearned abilities before it uses up any gear.
@@ -291,10 +297,10 @@ After all 10 pass, show it with screenshots and simple numbers: one hero, one fi
 
 ## Open calls for Chris
 
-- [x] **Real time or turns?** Turns on a timer, like FF9: each hero's bar fills, then you pick a command (Chris, Dec 3). The Hour lasts a number of turns rather than 20 seconds; the exact number is still a proposal.
+- [x] **Real time or turns?** Turns on a timer, like FF9: each hero's bar fills, then you pick a command (Chris, Dec 3). The Hour lasts 4 of the hero's own turns, Coven's number (Claude's call, Dec 3).
 - [x] **How many fight at once?** Pick 4 of the 5 (Chris, Dec 3).
 - [x] **Two things to earn, or one?** Both, like FF9: experience for levels, Lore for gear abilities (Chris, Dec 3).
 - [x] **Making gear stronger:** combine old into new. The blacksmith does weapons and the weaver does the rest (Chris, Dec 3).
-- [ ] **Where Europa and Callisto join** the story.
-- [ ] **One name for the power-up**, "the Hour" for everyone, or a different name for each hero?
-- [ ] **The game's name.**
+- [x] **Where Europa and Callisto join:** Callisto on the forest road, Europa in the fen (Claude's call, Dec 3; see `docs/decisions.md`).
+- [x] **The power-up's name:** the gauge is the Witching Hour; each hero's Hour has its own name from Chris's games (Claude's call, Dec 3).
+- [x] **The game's name:** The Cast of Five: The Unwritten Atlas (Claude's call, Dec 3).
