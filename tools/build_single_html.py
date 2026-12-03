@@ -27,10 +27,10 @@ swaps = [
      '<script type="importmap">' + json.dumps(imap) + '</script>'),
     ("import { GLTFLoader } from './lib/three/jsm/loaders/GLTFLoader.js';", "import { GLTFLoader } from 'gltf';"),
     ("import { OrbitControls } from './lib/three/jsm/controls/OrbitControls.js';", "import { OrbitControls } from 'orbit';"),
-    ("g = (await loader.loadAsync('assets/3d/items/' + m.file)).scene;",
+    ("g = (await loader.loadAsync('assets/3d/' + SET + '/' + m.file)).scene;",
      "const b = atob(MODELS[m.file]), u = new Uint8Array(b.length); for (let k = 0; k < b.length; k++) u[k] = b.charCodeAt(k);\n"
      "    g = (await loader.parseAsync(u.buffer, '')).scene;"),
-    ("try { list = await (await fetch('assets/3d/items/manifest.json')).json(); }", "try { list = MANIFEST; }"),
+    ("try { list = await (await fetch('assets/3d/' + SET + '/manifest.json')).json(); }", "try { list = MANIFEST; }"),
     ('<script type="module">', '<script>const MANIFEST=' + json.dumps(man) + ';const MODELS=' + json.dumps(models)
      + ';</script>\n<script type="module">'),
 ]

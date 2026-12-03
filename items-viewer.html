@@ -42,8 +42,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from './lib/three/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from './lib/three/jsm/controls/OrbitControls.js';
 
-const GROUPS = [['weapons','Weapons'],['reweaving','Rewoven'],['wearable-gear','Wearables'],['consumables','Consumables'],['key-items','Key items']];
 const q = new URLSearchParams(location.search);
+const SET = q.get('set') === 'characters' ? 'characters' : 'items';
+const GROUPS = SET === 'characters' ? [['characters', 'Characters']] : [['weapons','Weapons'],['reweaving','Rewoven'],['wearable-gear','Wearables'],['consumables','Consumables'],['key-items','Key items']];
 const still = q.has('still');
 const cv = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: still });
@@ -60,13 +61,13 @@ scene.add(new THREE.HemisphereLight('#fff3e0', '#3a2a4a', 1.6));
 const key = new THREE.DirectionalLight('#ffe2b0', 2.2); key.position.set(1.5, 2, 2.5); scene.add(key);
 const rim = new THREE.DirectionalLight('#9fb6ff', 1.1); rim.position.set(-2, 1, -2); scene.add(rim);
 
-let list = [], group = q.get('g') || 'weapons', idx = +(q.get('i') || 0), cur = null;
+let list = [], group = q.get('g') || GROUPS[0][0], idx = +(q.get('i') || 0), cur = null;
 const loader = new GLTFLoader(), cache = new Map();
 function size() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
   // back the camera off until a 1.2-wide item fits across the screen, leaving room for the name and buttons
   const half = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-  const d = Math.max(0.62 / (half * cam.aspect), 0.75 / half);
+  const d = SET === 'characters' ? Math.max(0.36 / (half * cam.aspect), 0.62 / half) : Math.max(0.62 / (half * cam.aspect), 0.75 / half);
   cam.position.setLength(d); ctl.maxDistance = d * 2;
 }
 addEventListener('resize', size); size();
@@ -83,7 +84,7 @@ async function show() {
   document.getElementById('count').textContent = `${idx + 1} of ${items.length}`;
   let g = cache.get(m.file);
   if (!g) {
-    g = (await loader.loadAsync('assets/3d/items/' + m.file)).scene;
+    g = (await loader.loadAsync('assets/3d/' + SET + '/' + m.file)).scene;
     g.traverse(o => { if (o.isMesh) { o.material.flatShading = true; o.material.needsUpdate = true; } });
     cache.set(m.file, g);
   }
@@ -99,7 +100,7 @@ document.getElementById('next').onclick = () => { idx++; show(); };
 addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { idx--; show(); } if (e.key === 'ArrowRight') { idx++; show(); } });
 
 (async () => {
-  try { list = await (await fetch('assets/3d/items/manifest.json')).json(); }
+  try { list = await (await fetch('assets/3d/' + SET + '/manifest.json')).json(); }
   catch (e) { document.getElementById('msg').textContent = 'Could not load the item list.'; return; }
   chips(); await show();
   if (!still) renderer.setAnimationLoop(() => { ctl.update(); renderer.render(scene, cam); });
