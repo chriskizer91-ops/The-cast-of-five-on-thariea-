@@ -1,0 +1,28 @@
+<!doctype html><html><body style="margin:0;background:#d6d4d6"><canvas id="cv"></canvas>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/lib/three.r128.min.js"></script>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/witches/io/meshopt_simplifier.js"></script>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/witches/io/palette.js"></script>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/witches/io/io_tex.js"></script>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/witches/kore/jester_tex.js"></script>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/witches/kore/jester_kit.js"></script>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/witches/kore/lod.js"></script>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/witches/europa/fox_tex.js"></script>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/witches/europa/fox_lod.js"></script>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/witches/callisto/ranger_tex.js"></script>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/witches/callisto/ranger_lod.js"></script>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/witches/io/io_lod.js"></script>
+<script src="file:///home/user/chriskizer91-ops/coven-of-the-moon-faire/game/witches/io/witch_levels.js"></script>
+<script>
+const W=600,H=900; const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.outputEncoding=THREE.sRGBEncoding; r.toneMapping=THREE.ACESFilmicToneMapping;
+const sc=new THREE.Scene(); sc.background=new THREE.Color('#d6d4d6');
+const cam=new THREE.PerspectiveCamera(22,W/H,0.1,50);
+sc.add(new THREE.HemisphereLight(0xffffff,0x554466,0.9)); const d=new THREE.DirectionalLight(0xfff0e0,1.6); d.position.set(2,4,3); sc.add(d);
+let cur=null;
+window.show=async(who,level)=>{ if(cur){sc.remove(cur.root); if(cur.fx) sc.remove(cur.fx);} 
+  const M=MF_WITCHES[who].raw(level); cur=M; sc.add(M.root); if(M.fx) sc.add(M.fx);
+  for(let i=0;i<90;i++){ try{M.animate(0,0,i/60,1/60);}catch(e){window.ERR=String(e);break;} }
+  let tri=0; const cnt=o=>{ if(o.isMesh&&o.geometry){const g=o.geometry; tri+=(g.index?g.index.count:g.attributes.position.count)/3;} };
+  M.root.traverse(cnt); if(M.fx) M.fx.traverse(cnt); return tri; };
+window.view=(yaw,dist,y)=>{ cam.position.set(Math.sin(yaw)*dist,y,Math.cos(yaw)*dist); cam.lookAt(0,y,0); r.render(sc,cam); };
+window.READY=1;
+</script></body></html>

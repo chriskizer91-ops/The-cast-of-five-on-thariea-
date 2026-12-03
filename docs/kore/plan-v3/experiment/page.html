@@ -1,0 +1,124 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"../../../../lib/three/three.module.min.js"}}</script>
+</head><body style="margin:0;background:#d6d5d8"><canvas id="cv"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { buildKoreX, buildTier, tone, MAT, TIERS } from './kore_x.js';
+const RAMPS = await (await fetch('./ramps.json')).json();
+const ROWS = ['clothCool', 'horn', 'bell', 'skin', 'band', 'lip', 'dark', 'goldTrim', 'clothWarm'];
+const NM = 16;
+RAMPS.lip = [[120, 50, 50], [176, 82, 78], [205, 110, 100]]; RAMPS.dark = [[20, 9, 14], [48, 22, 30], [70, 32, 44], [100, 44, 58]];
+// one strip of colour per material, read from the art (art/ramps.py)
+const rc = document.createElement('canvas'); rc.width = 64; rc.height = ROWS.length; const rx = rc.getContext('2d');
+ROWS.forEach((k, i) => { const st = RAMPS[k], g = rx.createLinearGradient(0.5, 0, 63.5, 0); st.forEach((c, j) => g.addColorStop(j / (st.length - 1), `rgb(${c[0]},${c[1]},${c[2]})`)); rx.fillStyle = g; rx.fillRect(0, i, 64, 1); });
+const tRamp = new THREE.CanvasTexture(rc); tRamp.minFilter = tRamp.magFilter = THREE.LinearFilter; tRamp.generateMipmaps = false; tRamp.flipY = false; tRamp.colorSpace = THREE.NoColorSpace;
+const tGold = await new THREE.TextureLoader().loadAsync('./gold_stencil4x.png'); tGold.colorSpace = THREE.NoColorSpace; tGold.flipY = false; tGold.minFilter = THREE.LinearFilter; tGold.generateMipmaps = false;
+const tVine = await new THREE.TextureLoader().loadAsync('./vine_stamp.png'); tVine.colorSpace = THREE.NoColorSpace; tVine.flipY = false; tVine.wrapS = THREE.RepeatWrapping; tVine.minFilter = THREE.LinearFilter; tVine.generateMipmaps = false;
+const VS = `attribute vec2 aTW, aUV, aHT, aDuv; attribute vec3 aBary, aEdge, aAlt; attribute float aMat, aHemW;
+varying vec2 vTW, vUV, vHT, vDuv; varying vec3 vBary, vEdge, vAlt, vP; varying float vMat, vHemW;
+void main(){ vHemW=aHemW; vTW=aTW; vUV=aUV; vHT=aHT; vDuv=aDuv; vBary=aBary; vEdge=aEdge; vAlt=aAlt; vMat=aMat; vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
+const FS = `precision highp float; uniform sampler2D tRamp, tGold, tLut, tVine; uniform float uRows, uMode, uHemW, uLine, uMottle, uDecal, uWarm0, uGrade, uBake;
+varying vec2 vTW, vUV, vHT, vDuv; varying vec3 vBary, vEdge, vAlt, vP; varying float vMat, vHemW;
+float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec3 ramp(float row, float t){ return texture2D(tRamp, vec2(clamp(t, 0.0, 1.0) * 0.96 + 0.02, (row + 0.5) / uRows)).rgb; }
+void main(){
+  float t = vTW.x, w = vTW.y; int mat = int(vMat + 0.5); float HW = max(vHemW, 1.0);
+  if (uMode > 1.5 && uMode < 2.5) { gl_FragColor = vec4(1.0); return; }                       // silhouette
+  // 1. the small triangles painted inside every facet
+  vec2 q = vUV / 17.0; q = vec2(q.x - q.y * 0.57735, q.y * 1.1547); vec2 c = floor(q), fr = fract(q); float tri = h21(c + (fr.x + fr.y > 1.0 ? 7.31 : 0.0));
+  float tri2 = h21(floor(q * 0.5) + 3.1);
+  float mk = mat <= 1 ? uMottle : mat == 4 ? uMottle * 0.5 : 0.0;
+  t += (tri - 0.5) * mk + (tri2 - 0.5) * mk * 0.6; w += (h21(c * 1.7 + 2.0) - 0.5) * mk * 0.9;
+  // 2. a light line on every ridge, a faint one on the other facet edges
+  vec3 d = vBary * vAlt; float ln = 0.0;
+  for (int i = 0; i < 3; i++) ln = max(ln, vEdge[i] * (1.0 - smoothstep(uLine * 0.4, uLine, d[i])));
+  // 3. shadow under the tier above; glow and trim at the hem
+  float sh = 1.0 - smoothstep(-6.0, 26.0, vHT.y);
+  bool cloth = mat == 0;
+  if (cloth) {
+    t -= 0.36 * sh; w -= 0.5 * sh;
+    float hb = 1.0 - smoothstep(HW * 0.2, HW * (0.9 + tri2 * 0.7), vHT.x);
+    t += 0.20 * hb; w += 0.75 * hb;
+  }
+  bool ff = uBake > 0.5 || gl_FrontFacing;
+  if (!ff) { t = t * 0.62 - 0.04; w = w * 0.5 + 0.45; ln *= 0.3; }  // the lining
+  t += ln * 0.13 * (mat == 0 ? 1.0 : 0.6); w += ln * 0.2;
+  if (uMode > 2.5) { gl_FragColor = vec4(clamp(t, 0.0, 1.0), clamp(w, 0.0, 1.0), (vMat + 0.5) / 16.0, 1.0); return; }   // raw tone, for the grade
+  // the grade: each material's tones are spread so they fall on the art's own dark-to-light order (rank in, colour out)
+  if (uGrade > 0.5) { t = texture2D(tLut, vec2(clamp(t, 0.0, 1.0) * 0.996 + 0.002, (vMat + 0.5) / 16.0)).r; w = smoothstep(uWarm0 - 0.12, uWarm0 + 0.12, w); }
+  vec3 col = cloth ? mix(ramp(0.0, t), ramp(8.0, t), clamp(w, 0.0, 1.0)) : ramp(vMat, t);
+  if (mat == 1) col = mix(col, ramp(8.0, t), clamp(vTW.y, 0.0, 1.0) * 0.55);
+  // 4. gold: the hem trim, and the motif lifted from the art
+  if (cloth && ff) {
+    float trim = 1.0 - smoothstep(1.6, 2.6, vHT.x);
+    float g = trim;
+    if (vDuv.x > -1.0 && uDecal > 0.5) g = max(g, texture2D(tGold, vDuv).r);
+    // the vine and star, stamped along every hem (lifted from the portrait)
+    float sh_ = HW * 1.15, sl = sh_ * 410.0 / 120.0, sv = 1.0 - (vHT.x - 2.5) / sh_;
+    if (uDecal > 0.5 && sv > 0.0 && sv < 1.0) g = max(g, texture2D(tVine, vec2(fract(vUV.x / sl + 0.37), sv)).r);
+    col = mix(col, ramp(7.0, 0.35 + t * 0.55 + tri * 0.2), g);
+  }
+  if (mat == 4) { // the band's stitched crosses: a stand-in drawn from the rule, the build lifts them from the art
+    vec2 b = vec2(fract(vUV.x / 26.0) - 0.5, vUV.y / 22.0 - 0.5); float x = min(abs(b.x * 26.0 - b.y * 18.0), abs(b.x * 26.0 + b.y * 18.0)); float g = (1.0 - smoothstep(0.9, 1.7, x)) * step(abs(b.y), 0.3);
+    g = max(g, 1.0 - smoothstep(0.8, 1.6, min(vUV.y, 22.0 - vUV.y)));
+    col = mix(col, ramp(7.0, 0.55), g);
+  }
+  if (uMode > 0.5 && uMode < 1.5) col = vec3(0.35 + 0.6 * t);                                   // tone only
+  gl_FragColor = vec4(col, 1.0);
+}`;
+const S = buildKoreX();
+const geo = S.geometry((f, N, c, i) => tone(f, N, c, i));
+// the gold motif, lifted from the sheet: every cloth facet takes it from the one view it faces most squarely (never a blend of two)
+{ const duv = geo.attributes.aDuv, pos = geo.attributes.position; const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), P = [a, b, c];
+  for (let i = 0; i < pos.count; i += 3) { a.fromBufferAttribute(pos, i); b.fromBufferAttribute(pos, i + 1); c.fromBufferAttribute(pos, i + 2); n.crossVectors(b.clone().sub(a), c.clone().sub(a)).normalize(); const f = S.T[i / 3].f;
+    const ok = f.mat === MAT.cloth && f.panel, ax = Math.abs(n.x), az = Math.abs(n.z);
+    for (let k = 0; k < 3; k++) { const p = P[k]; let u = -9, v = (856 - p.y) / 887;
+      if (ok && az >= ax && n.z > 0.5) u = (363 + p.x) / 1774; else if (ok && az >= ax && n.z < -0.5) u = (1391.5 - p.x) / 1774; else if (ok && ax > az && ax > 0.5) u = (860 - p.z) / 1774;
+      duv.setXY(i + k, u, u < 0 ? -9 : v); } } }
+const lutData = new Uint8Array(256 * NM * 4); const tLut = new THREE.DataTexture(lutData, 256, NM, THREE.RGBAFormat); tLut.minFilter = tLut.magFilter = THREE.LinearFilter; tLut.needsUpdate = true;
+const U = { tVine: { value: tVine }, tLut: { value: tLut }, uWarm0: { value: 0.5 }, uGrade: { value: 0 }, tRamp: { value: tRamp }, tGold: { value: tGold }, uRows: { value: ROWS.length }, uMode: { value: 0 }, uHemW: { value: 16 }, uLine: { value: 1.5 }, uMottle: { value: 0.10 }, uDecal: { value: 1 } };
+const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, side: THREE.DoubleSide }));
+const scene = new THREE.Scene(); scene.add(mesh);
+const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true, alpha: true });
+window.shot = (o) => { // o: {view:'front'|'side'|'back'|yaw, x0,x1,y0,y1 (model px box), k: pixels per px, mode, pitch}
+  const k = o.k || 2, W = Math.round((o.x1 - o.x0) * k), H = Math.round((o.y1 - o.y0) * k); r.setPixelRatio(1); r.setSize(W, H, false); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const PY = o.py ?? 500; const cam = new THREE.OrthographicCamera(o.x0, o.x1, o.y1 - PY, o.y0 - PY, -3000, 3000);
+  const yaw = o.view === 'front' ? 0 : o.view === 'side' ? Math.PI / 2 : o.view === 'back' ? Math.PI : o.view, pitch = o.pitch || 0;
+  const piv = new THREE.Vector3(0, PY, 0);
+  cam.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(1000).add(piv); cam.lookAt(piv); cam.updateMatrixWorld();
+  U.uMode.value = o.mode || 0; U.uDecal.value = o.decal ?? 1; U.uMottle.value = o.mottle ?? 0.10; U.uLine.value = o.line ?? 1.5;
+  r.setClearColor(o.mode === 2 ? 0x000000 : o.mode === 3 ? 0x0000ff : 0xd6d5d8, 1); const g0 = U.uGrade.value; if (o.grade === 0) U.uGrade.value = 0; r.render(scene, cam); U.uGrade.value = g0; return [W, H];
+};
+// ---- the grade. Look at the model from the three sheet angles, rank every pixel's tone within its material, and store the ranks.
+window.grade = () => {
+  const hist = Array.from({ length: NM }, () => new Float64Array(256)), wv = [];
+  const gl = r.getContext();
+  for (const view of ['front', 'side', 'back']) {
+    const [W, H] = shot({ view, x0: -230, x1: 230, y0: 96, y1: 856, k: 1, mode: 3 }); const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    for (let i = 0; i < W * H; i++) { const m = Math.floor(px[i * 4 + 2] / 16); if (px[i * 4 + 3] < 250 || px[i * 4 + 2] > 250) continue; hist[m][px[i * 4]]++; if (m === 0) wv.push(px[i * 4 + 1]); }
+  }
+  for (let m = 0; m < NM; m++) { const tot = hist[m].reduce((a, b) => a + b, 0); let acc = 0; for (let b = 0; b < 256; b++) { acc += hist[m][b]; const v = tot ? (acc - hist[m][b] / 2) / tot : b / 255; lutData[(m * 256 + b) * 4] = Math.round(v * 255); lutData[(m * 256 + b) * 4 + 3] = 255; } }
+  wv.sort((a, b) => a - b); U.uWarm0.value = wv[Math.floor(wv.length * (1 - (RAMPS._warmShare || 0.26)))] / 255; tLut.needsUpdate = true; U.uGrade.value = 1; return U.uWarm0.value;
+};
+// ---- the bake, on one tier: paint the detailed model into the game model's texture, then show the game model wearing it
+window.bakeDemo = (ti, sub = 9) => {
+  const hiS = buildTier(ti, sub), loS = buildTier(ti, 0), hiG = hiS.geometry(tone), loG = loS.geometry(tone);
+  const uvA = hiG.attributes.aUV; let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (let i = 0; i < uvA.count; i++) { u0 = Math.min(u0, uvA.getX(i)); u1 = Math.max(u1, uvA.getX(i)); v0 = Math.min(v0, uvA.getY(i)); v1 = Math.max(v1, uvA.getY(i)); }
+  const box = new THREE.Vector4(u0 - 2, v0 - 2, u1 - u0 + 4, v1 - v0 + 4), TW = 4096, TH = 1024;
+  const VSB = VS.replace('gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);', 'gl_Position=vec4((aUV-uBox.xy)/uBox.zw*2.0-1.0,0.0,1.0);').replace('varying float vMat, vHemW;', 'varying float vMat, vHemW; uniform vec4 uBox;');
+  const UB = { ...U, uBox: { value: box }, uBake: { value: 1 }, uMottle: { value: 0.03 }, uMode: { value: 0 }, uDecal: { value: 1 }, uGrade: { value: 1 }, uLine: { value: 1.5 } };
+  const rt = new THREE.WebGLRenderTarget(TW, TH, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
+  const bm = new THREE.Mesh(hiG, new THREE.ShaderMaterial({ vertexShader: VSB, fragmentShader: FS, uniforms: UB, side: THREE.DoubleSide, depthTest: false })); bm.frustumCulled = false; const bs = new THREE.Scene(); bs.add(bm);
+  r.setRenderTarget(rt); r.setClearColor(0x2a1018, 1); r.clear(); r.render(bs, new THREE.Camera()); r.setRenderTarget(null);
+  const hiM = new THREE.Mesh(hiG, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: { ...UB, uBake: { value: 0 } }, side: THREE.DoubleSide }));
+  const loM = new THREE.Mesh(loG, new THREE.ShaderMaterial({ uniforms: { map: { value: rt.texture }, uBox: { value: box } }, side: THREE.DoubleSide,
+    vertexShader: 'attribute vec2 aUV; uniform vec4 uBox; varying vec2 vU; void main(){ vU=(aUV-uBox.xy)/uBox.zw; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: 'uniform sampler2D map; varying vec2 vU; void main(){ vec3 c=texture2D(map,vU).rgb; if(!gl_FrontFacing) c*=0.5; gl_FragColor=vec4(c,1.0); }' }));
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(60, 95, 300, 8), new THREE.MeshBasicMaterial({ color: 0x24101a })); core.position.y = TIERS[ti].top[0] - 150;
+  window.BK = { hi: hiM, lo: loM, core, rt, n: { hi: hiS.T.length, lo: loS.T.length } }; return window.BK.n;
+};
+window.shotBake = (which, o) => { mesh.visible = false; for (const m of [BK.hi, BK.lo, BK.core]) scene.remove(m); scene.add(BK.core); scene.add(which === 'hi' ? BK.hi : BK.lo); const g = U.uGrade.value; const out = shot({ ...o }); scene.remove(BK.core); scene.remove(BK.hi); scene.remove(BK.lo); mesh.visible = true; return out; };
+window.atlasPNG = () => { const W = BK.rt.width, H = BK.rt.height, px = new Uint8Array(W * H * 4); r.readRenderTargetPixels(BK.rt, 0, 0, W, H, px); const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H); for (let y = 0; y < H; y++) im.data.set(px.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4); x.putImageData(im, 0, 0); return c.toDataURL('image/png'); };
+window.STATS = { tris: S.T.length, parts: S.T.reduce((m, t) => (m[t.f.part] = (m[t.f.part] || 0) + 1, m), {}) };
+window.W0 = grade(); window.LUTS = [0,1,2,3].map(m => [0,32,64,96,128,160,192,224,255].map(b => lutData[(m*256+b)*4])); window.READY = 1;
+</script></body></html>
