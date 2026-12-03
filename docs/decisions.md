@@ -3,6 +3,12 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 3, 2026 (late night)
+- **Kore v4: yes to the four fixes** (Chris): the hood as a wrapping cowl; the cape's triangle facets, wider panels and
+  zigzag hems; the front skirts with their points; warmer hands, boots and legs. "Her boots need a lot of work."
+- **Under Kore's hood in the game: the shadow of a chin, not an empty space** (Chris): "I feel like the shadow of a chin
+  instead of an empty space." The cut scenes still show chin and lips.
+
 ## December 3, 2026 (night)
 - **Kore follows the turnaround** (Chris, sending the turnaround again): "Yes follow this turnaround." So the hood band
   has the turnaround's stitched crosses, not the portrait's leaf vine.
