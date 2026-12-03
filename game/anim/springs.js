@@ -15,6 +15,16 @@ for (const t of ['A', 'B', 'C', 'D', 'E']) for (const s of ['back', 'side_L', 's
   KORE_SPRINGS.push(['cape' + t + '_' + s, 0.38 - 0.05 * k, 0.84 + 0.015 * k, 16 + 5 * k, [0.08, 0.1, 0.12, 0.18, 0.25][k]]);
 }
 
+// Io: her hat sits firm but its bent tip and the tip's end swing; her hair; the capelet, the cape and the long cloak (the cloak
+// reaches the ground, so its springs are slow and heavy). Lengths from Io.glb (how far each bone's cloth hangs below it).
+export const IO_SPRINGS = [
+  ['hat', 0.55, 0.78, 5], ['hatTip', 0.22, 0.86, 24], ['hatTip2', 0.14, 0.88, 34, 0.12, 1.2],
+  ['hairBack', 0.26, 0.85, 22], ['hairBack2', 0.18, 0.87, 30, 0.13], ['hair_L', 0.26, 0.85, 20, 0.19], ['hair_R', 0.26, 0.85, 20, 0.19],
+  ['capeletBack', 0.42, 0.82, 14, 0.11], ['capeletSide_L', 0.42, 0.82, 14, 0.10], ['capeletSide_R', 0.42, 0.82, 14, 0.10], ['capeletFront_L', 0.45, 0.8, 12, 0.09], ['capeletFront_R', 0.45, 0.8, 12, 0.09],
+  ['capeBack', 0.30, 0.85, 22, 0.32], ['capeSide_L', 0.33, 0.84, 20, 0.18], ['capeSide_R', 0.33, 0.84, 20, 0.18], ['capeFront_L', 0.36, 0.83, 16, 0.12], ['capeFront_R', 0.36, 0.83, 16, 0.12],
+  ['cloakBack', 0.22, 0.87, 22, 0.42], ['cloakSide_L', 0.24, 0.87, 20, 0.42], ['cloakSide_R', 0.24, 0.87, 20, 0.42], ['cloakFront_L', 0.26, 0.86, 20, 0.36], ['cloakFront_R', 0.26, 0.86, 20, 0.36]
+];
+
 export function makeSprings(THREE, root, list) {
   const V = () => new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _a = V(), _b = V(), _o = V(), _t = V();
   const B = {}; root.traverse((o) => { if (o.isBone) B[o.name] = o; });

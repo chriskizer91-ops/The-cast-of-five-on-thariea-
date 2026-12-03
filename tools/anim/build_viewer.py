@@ -1,7 +1,7 @@
-"""Pack the moves viewer into one HTML file: three.js, the hero's model, her clips and her spell lights, all inside.
+"""Pack the moves viewer into one HTML file: three.js, both heroes' models (Kore and Io), their clips and spell lights, all inside.
 
 Run:  python3 tools/anim/build_viewer.py [output.html]     (default play/anim-viewer.html)
-Open it on a phone straight from Downloads, no internet needed:  anim-viewer.html?hero=kore&move=g_rebuke
+Open it on a phone straight from Downloads, no internet needed:  anim-viewer.html?hero=io&move=crescent  (or the Kore / Io switch at the top)
 """
 import base64, json, os, re, sys
 
@@ -26,6 +26,8 @@ mods = {
     'five/springs': rd('game/anim/springs.js'),
     'five/fx-kit': rd('game/fx/kit.js'),
     'five/fx-kore': rd('game/fx/kore.js').replace("from './kit.js'", "from 'five/fx-kit'"),
+    'five/fx-battle': rd('game/fx/battle.js'),
+    'five/fx-io': rd('game/fx/io.js').replace("from './kit.js'", "from 'five/fx-kit'").replace("from './battle.js'", "from 'five/fx-battle'"),
     'five/sound': rd('game/sound/sound.js'),
 }
 for k, v in mods.items():
@@ -36,8 +38,8 @@ imap = {'imports': {k: du(v) for k, v in mods.items()}}
 h = rd('tools/anim/anim-viewer.src.html')
 h, n = re.subn(r'<script type="importmap">.*?</script>', lambda m: '<script type="importmap">' + json.dumps(imap) + '</script>', h, flags=re.S)
 assert n == 1
-data = {'glb': base64.b64encode(open(R + 'assets/3d/characters/Kore.glb', 'rb').read()).decode(),
-        'anims': json.load(open(R + 'assets/3d/anims/Kore.anims.json'))}
+data = {'heroes': {k: {'glb': base64.b64encode(open(R + 'assets/3d/characters/' + n + '.glb', 'rb').read()).decode(),
+                       'anims': json.load(open(R + 'assets/3d/anims/' + n + '.anims.json'))} for k, n in (('kore', 'Kore'), ('io', 'Io'))}}
 h = h.replace('<script type="module">', '<script>window.__FIVE=' + json.dumps(data, separators=(',', ':')) + ';</script>\n<script type="module">', 1)
 open(OUT, 'w').write(h)
 print(OUT, round(os.path.getsize(OUT) / 1e6, 2), 'MB')

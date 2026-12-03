@@ -55,7 +55,7 @@ export function makeRetarget(THREE, root, opts) {
   const HEAD = { c: V(0, 0.06, 0.01), r: 0.088 };       // the hood, round the head bone
   const MARGIN = 0.022;                                  // half a hand's thickness
   // the middle of each hand, from its wrist, in the hand's own frame (from the hand's vertices at rest)
-  const handMid = { R: V(-0.012, -0.03, 0.006), L: V(0.012, -0.03, 0.006) };
+  const handMid = opts.handMid ? { R: V(...opts.handMid), L: V(-opts.handMid[0], opts.handMid[1], opts.handMid[2]) } : { R: V(-0.012, -0.03, 0.006), L: V(0.012, -0.03, 0.006) };
   const _q1 = Q(), _q2 = Q(), _q3 = Q(), _v1 = V(), _v2 = V(), _v3 = V(), _v4 = V(), _m = new THREE.Matrix4();
   const wq = (b) => b.getWorldQuaternion(Q());
   function setWorldQ(b, q) { b.parent.getWorldQuaternion(_q1); b.quaternion.copy(_q1.invert().multiply(q)); b.updateMatrixWorld(true); }
@@ -163,6 +163,31 @@ export function makeRetarget(THREE, root, opts) {
       }
     }
     root.updateMatrixWorld(true);
+    placeBook(f.book, mq, mp);
+  }
+  // her book (Io): it hangs from her belt; when Moon Faire's Io has hers in her hands (it appears there from nothing), ours
+  // leaves the belt for the same place, carried by whichever is nearest of her hands and her chest. k: how much it shows.
+  // Moon Faire's book bone is the book's middle; ours is at its top edge (bookMid: the middle in the bone's frame).
+  const bookMid = V(...(opts.bookMid || [0.0008, -0.0546, 0.0117]));
+  let bookOut = null;
+  const smooth = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+  function placeBook(fb, mq, mp) {
+    bookOut = null; if (!fb || !B.book || !opts.book) return;
+    const bk = B.book; bk.quaternion.identity(); bk.position.copy(home.book); bk.updateMatrixWorld(true);
+    const k = smooth(0, 1, fb.k); if (k < 1e-4) { bookOut = { q: [0, 0, 0, 1], p: home.book.toArray() }; return; }
+    const Pm = V(...fb.p), Qm = new THREE.Quaternion(...fb.q);
+    // the book in each carrier's frame on her rig, then on ours (places scaled by S)
+    const carry = (mfB, ours) => { const rel = Pm.clone().sub(mp[mfB]).applyQuaternion(inv(mq[mfB])).multiplyScalar(S), rq = inv(mq[mfB]).multiply(Qm);
+      const o = B[ours]; return { p: rel.applyQuaternion(wq(o)).add(wp(o)), q: wq(o).multiply(rq) }; };
+    const wL = 1 - smooth(0.10, 0.22, Pm.distanceTo(mp.handL)), wR = 1 - smooth(0.10, 0.22, Pm.distanceTo(mp.handR));
+    let t = carry('spine3', 'chest');
+    const mix = (c, w) => { if (w <= 1e-4) return; t.p.lerp(c.p, w); t.q.slerp(c.q, w); };
+    if (wL >= wR) { mix(carry('handR', 'hand_R'), wR * (1 - wL)); mix(carry('handL', 'hand_L'), wL); } else { mix(carry('handL', 'hand_L'), wL * (1 - wR)); mix(carry('handR', 'hand_R'), wR); }
+    t.p.sub(bookMid.clone().applyQuaternion(t.q));                       // from the book's middle to our bone at its top
+    const restP = wp(bk), restQ = wq(bk), P = restP.lerp(t.p, k), Qw = restQ.slerp(t.q, k);
+    bk.parent.updateMatrixWorld(true); const pm = bk.parent.matrixWorld.clone().invert();
+    bk.position.copy(P.applyMatrix4(pm)); bk.quaternion.copy(inv(wq(bk.parent)).multiply(Qw)); bk.updateMatrixWorld(true);
+    bookOut = { q: bk.quaternion.toArray(), p: bk.position.toArray() };
   }
   // a wrist bends at most 70 degrees from its forearm, so a hand never folds back through the arm
   const MAXW = opts.maxWrist || 70 * Math.PI / 180;
@@ -174,6 +199,7 @@ export function makeRetarget(THREE, root, opts) {
   function read() {
     const out = { q: {}, p: B.hips.position.toArray(), footErr: Math.max(footErr.R, footErr.L), feet: [footAt.R, footAt.L] };
     for (const n of ORDER) out.q[n] = B[n].quaternion.toArray();
+    if (bookOut) out.book = bookOut;
     return out;
   }
   return { apply, read, bones: B, S, home, profile: PROF, LEG, ARM, bindW };

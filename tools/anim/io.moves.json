@@ -1,0 +1,370 @@
+[
+ {
+  "name": "idle",
+  "label": "idle: breathing, 4 s loop",
+  "src": "idle",
+  "dur": 4,
+  "loop": "crossfade",
+  "sample": {
+   "kind": "loop",
+   "src": "idle"
+  },
+  "strip": {
+   "times": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "walk",
+  "label": "walk, 1.12 s stride loop",
+  "src": "walk",
+  "dur": 1.12,
+  "loop": "close",
+  "sample": {
+   "kind": "loop",
+   "src": "walk",
+   "warm": 240
+  },
+  "strip": {
+   "times": [
+    0,
+    0.28,
+    0.56,
+    0.84
+   ],
+   "cam": {
+    "pos": [
+     2.9,
+     1.15,
+     0.7
+    ],
+    "look": [
+     0,
+     0.88,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "jog",
+  "label": "jog, 0.72 s stride loop",
+  "src": "jog",
+  "dur": 0.72,
+  "loop": "close",
+  "sample": {
+   "kind": "loop",
+   "src": "jog",
+   "warm": 300
+  },
+  "strip": {
+   "times": [
+    0,
+    0.18,
+    0.36,
+    0.54
+   ],
+   "cam": {
+    "pos": [
+     2.9,
+     1.15,
+     0.7
+    ],
+    "look": [
+     0,
+     0.88,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "battle",
+  "label": "battle stance: her guard, loosened (no shield), 4 s loop",
+  "src": "e_guard + idle",
+  "dur": 4,
+  "loop": "crossfade",
+  "sample": {
+   "kind": "loop",
+   "src": "e_guard",
+   "warm": 120,
+   "book": false,
+   "mix": {
+    "src": "idle",
+    "w": 0.4,
+    "book": false
+   }
+  },
+  "strip": {
+   "times": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "defend",
+  "label": "defend: her guard, the book held to her, the shield",
+  "src": "e_guard",
+  "dur": 1.2,
+  "hold": true,
+  "sample": {
+   "kind": "move",
+   "src": "e_guard",
+   "dur": 1.2
+  },
+  "strip": {
+   "times": [
+    0.1,
+    0.3,
+    0.6,
+    1.2
+   ],
+   "cam": {
+    "pos": [
+     1.9,
+     1.3,
+     3.4
+    ],
+    "look": [
+     0,
+     0.95,
+     0.3
+    ],
+    "fov": 40
+   },
+   "w": 460,
+   "h": 540,
+   "scale": 0.62,
+   "fx": true
+  }
+ },
+ {
+  "name": "hurt",
+  "label": "hurt: staggers back, a hand to her hat",
+  "src": "hit",
+  "sample": {
+   "kind": "move",
+   "src": "hit",
+   "book": false
+  },
+  "strip": {
+   "times": [
+    0.1,
+    0.3,
+    0.7,
+    1.2
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "fx": true
+  }
+ },
+ {
+  "name": "faint",
+  "label": "faint: down on her hip, her hat falls beside her",
+  "src": "down (held at 4.2 s)",
+  "dur": 4.2,
+  "hold": true,
+  "sample": {
+   "kind": "move",
+   "src": "down",
+   "dur": 4.2,
+   "book": false
+  },
+  "strip": {
+   "times": [
+    0.5,
+    1.0,
+    1.6,
+    4.2
+   ],
+   "cam": {
+    "pos": [
+     1.6,
+     1.3,
+     3.2
+    ],
+    "look": [
+     -0.1,
+     0.55,
+     0.1
+    ],
+    "fov": 40
+   },
+   "w": 460,
+   "h": 540,
+   "scale": 0.62,
+   "fx": true
+  }
+ },
+ {
+  "name": "win",
+  "label": "win: the book snapped shut with a puff of dust, then a tip of the hat",
+  "src": "win",
+  "hitsS": [
+   1.05
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "win"
+  },
+  "strip": {
+   "times": [
+    0.6,
+    1.1,
+    2.1,
+    3.2
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "fx": true
+  }
+ },
+ {
+  "name": "dodge",
+  "label": "dodge: Callisto's dodge, at Io's size",
+  "src": "Callisto: dodge",
+  "sample": {
+   "kind": "ranger",
+   "src": "dodge"
+  },
+  "strip": {
+   "times": [
+    0.1,
+    0.25,
+    0.5,
+    0.9
+   ],
+   "cam": {
+    "pos": [
+     0.6,
+     1.2,
+     3.4
+    ],
+    "look": [
+     -0.2,
+     0.85,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "item",
+  "label": "item: she kneels, picks a sprig and smells it (herb, played 2.4 times as fast)",
+  "src": "herb (x2.4)",
+  "hitsS": [
+   1.25
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "herb",
+   "speed": 2.4,
+   "book": false
+  },
+  "strip": {
+   "times": [
+    0.3,
+    0.7,
+    1.25,
+    1.8
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "fx": true
+  }
+ }
+]

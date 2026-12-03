@@ -12,18 +12,34 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const COVEN = path.resolve(arg('--coven', '/home/user/chriskizer91-ops/coven-of-the-moon-faire'));
-const MOVES = JSON.parse(fs.readFileSync(arg('--moves', path.join(__dirname, 'kore.moves.json')), 'utf8'));
+// which hero: --hero kore (default) or --hero io
+const HEROES = {
+  kore: { name: 'Kore', moves: 'kore.moves.json', glb: '/assets/3d/characters/Kore.glb', fx: 'game/fx/kore.js', mf: '/tools/anim/mf.html', proof: 'docs/kore/anim',
+    source: 'Moon Faire Kore (Coven of the Moon Faire, jester_kit.js), sampled and retargeted by tools/anim/bake.cjs', opts: null },
+  io: { name: 'Io', moves: 'io.moves.json', glb: '/assets/3d/characters/Io.glb', fx: 'game/fx/io.js', mf: '/tools/anim/mf_io.html', proof: 'docs/io/anim',
+    source: 'Moon Faire Io (Coven of the Moon Faire, io_lod.js with io-new-moves.frag.js; the dodge from Callisto, ranger_lod.js), sampled and retargeted by tools/anim/bake.cjs',
+    opts: { name: 'Io', scale: 'auto', springs: 'IO_SPRINGS', fx: 'makeIoFx', foe: [0, 0.7, 2.4], book: true, handMid: [-0.004, -0.036, 0.005], maxWrist: 1.65,
+      // her body at rest (Io.glb, cloak and capes, no arms, book, hat or hair): [height, half width, front, back]
+      profile: [[0.36, 0.188, 0.179, -0.158], [0.40, 0.175, 0.163, -0.151], [0.44, 0.167, 0.154, -0.145], [0.48, 0.153, 0.137, -0.13], [0.52, 0.186, 0.126, -0.112], [0.56, 0.181, 0.098, -0.102],
+        [0.60, 0.154, 0.078, -0.089], [0.64, 0.155, 0.081, -0.095], [0.68, 0.145, 0.081, -0.135], [0.72, 0.144, 0.057, -0.119], [0.76, 0.127, 0.073, -0.091]] } }
+};
+const HERO = HEROES[arg('--hero', 'kore')];
+const MOVES = JSON.parse(fs.readFileSync(arg('--moves', path.join(__dirname, HERO.moves)), 'utf8'));
 const ONLY = arg('--only', '') ? arg('--only').split(',') : null;
-const OUT = path.join(ROOT, 'assets/3d/anims/Kore.anims.json');
-const PROOF = path.resolve(arg('--proof', path.join(ROOT, 'docs/kore/anim')));
+const OUT = path.join(ROOT, 'assets/3d/anims/' + HERO.name + '.anims.json');
+const PROOF = path.resolve(arg('--proof', path.join(ROOT, HERO.proof)));
+// Io's moves live in io_plus.js, which Coven's own make-io.mjs puts together (io_lod.js + io-new-moves.frag.js). It is made
+// here into a scratch folder outside both repos and served at /mfx/; Coven's folder is never written to.
+const MFX = fs.mkdtempSync(path.join(require('os').tmpdir(), 'five-mfx-'));
+if (HERO.name === 'Io') require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'docs/spells/moonfaire/render/make-io.mjs'), path.join(MFX, 'io_plus.js')], { env: Object.assign({}, process.env, { MF: COVEN }), stdio: 'inherit' });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png' };
 
 function serve() {
   return new Promise((res) => {
     const srv = http.createServer((q, r) => {
       let u = decodeURIComponent(q.url.split('?')[0]), f;
-      if (u.startsWith('/mf/')) f = path.join(COVEN, 'game', u.slice(4)); else f = path.join(ROOT, u);
-      if (!f.startsWith(ROOT) && !f.startsWith(COVEN)) { r.writeHead(403); return r.end(); }
+      if (u.startsWith('/mf/')) f = path.join(COVEN, 'game', u.slice(4)); else if (u.startsWith('/mfx/')) f = path.join(MFX, u.slice(5)); else f = path.join(ROOT, u);
+      if (!f.startsWith(ROOT) && !f.startsWith(COVEN) && !f.startsWith(MFX)) { r.writeHead(403); return r.end(); }
       fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
     });
     srv.listen(0, '127.0.0.1', () => res(srv));
@@ -95,19 +111,19 @@ function shrink(f) {
     p.on('pageerror', (e) => console.log('page error:', String(e))); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('console:', m.text().slice(0, 300)); });
     await p.goto(base + url); await p.waitForFunction('window.__ready', null, { timeout: 300000 }); return p;
   };
-  const A = await page('/tools/anim/mf.html');
+  const A = await page(HERO.mf);
   const rest = await A.evaluate('restInfo()');
   const B = await page('/tools/anim/ours.html');
-  const info = await B.evaluate(([r, g, fx]) => window.init(r, g, fx), [rest, '/assets/3d/characters/Kore.glb', fs.existsSync(path.join(ROOT, 'game/fx/kore.js')) ? '/game/fx/kore.js' : null]);
+  const info = await B.evaluate(([r, g, fx, o]) => window.init(r, g, fx, o), [rest, HERO.glb, fs.existsSync(path.join(ROOT, HERO.fx)) ? '/' + HERO.fx : null, HERO.opts]);
   console.log('rigs ready', info, ((Date.now() - t0) / 1000).toFixed(0) + 's');
 
   let file = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null;
-  if (!file || ONLY === null) file = { format: 'five-anims', version: 1, hero: 'Kore', fps: 20, scale: 0.61, source: 'Moon Faire Kore (Coven of the Moon Faire, jester_kit.js), sampled and retargeted by tools/anim/bake.cjs', bones: [], moves: {} };
+  if (!file || ONLY === null) file = { format: 'five-anims', version: 1, hero: HERO.name, fps: 20, scale: +info.scale.toFixed(4), source: HERO.source, bones: [], moves: {} };
   if (!process.argv.includes('--strips-only')) for (const mv of MOVES) {
     if (ONLY && !ONLY.includes(mv.name)) continue;
     const t1 = Date.now();
     const job = Object.assign({ fps: 20 }, mv.sample);
-    if (mv.loop === 'crossfade') job.dur = mv.dur * 2;
+    if (mv.loop === 'crossfade') job.dur = mv.dur * 2; else if (mv.loop && job.dur == null) job.dur = mv.dur;
     const raw = await A.evaluate((j) => sampleMove(j), job);
     let frames = await B.evaluate((r) => retargetMove(r), raw);
     const n = Math.round(mv.dur * 20);
@@ -115,7 +131,8 @@ function shrink(f) {
     else if (mv.loop === 'close') frames = closeLoop(frames.slice(0, n + 1));
     if (mv.splice) frames = spliceFrames(frames, 20, mv.splice, mv.blend);
     const dur = mv.loop ? mv.dur : mv.splice ? (frames.length - 1) / 20 : raw.dur;
-    file.moves[mv.name] = encodeMove(frames, { label: mv.label, src: mv.src, dur: +dur.toFixed(4), loop: !!mv.loop, hold: !!mv.hold, hits: mv.hits || raw.hits, cues: mv.cues || raw.cues });
+    const share = (a) => a && a.map((x) => +(x / dur).toFixed(5));       // hitsS / cuesS: seconds, kept as shares of the move
+    file.moves[mv.name] = encodeMove(frames, { label: mv.label, src: mv.src, dur: +dur.toFixed(4), loop: !!mv.loop, hold: !!mv.hold, hits: mv.hits || share(mv.hitsS) || raw.hits, cues: mv.cues || share(mv.cuesS) || raw.cues });
     const fc = await B.evaluate('footCheck()');
     console.log(mv.name, 'from', mv.src, 'ankle miss', (fc.err * 1000).toFixed(1) + 'mm', 'planted-foot slide', (fc.slide * 1000).toFixed(2) + 'mm/frame', 'frames', frames.length, 'bones moved', Object.keys(file.moves[mv.name].q).length, ((Date.now() - t1) / 1000).toFixed(0) + 's');
   }
@@ -133,15 +150,15 @@ function shrink(f) {
       if (ONLY && !ONLY.includes(mv.name)) continue;
       for (const st of [].concat(mv.strip || [])) {
       const t1 = Date.now();
-      const job = Object.assign({ w: 520, h: 520, foe: false }, st, { kind: mv.sample.kind, src: mv.sample.src, period: mv.sample.period, move: mv.name });
+      const job = Object.assign({ w: 520, h: 520, foe: false }, st, { kind: mv.sample.kind, src: mv.sample.src, period: mv.sample.period, speed: mv.sample.speed, warm: mv.sample.warm, move: mv.name });
       const mf = await A.evaluate((j) => renderRow(j), job);
       const ours = await B.evaluate(([j, f]) => renderRow(j, f), [job, file]);
-      const png = await B.evaluate((o) => compose(o), { mf, ours, times: st.times, title: st.title || ('Kore: ' + mv.label), scale: st.scale || 0.5 });
-      const f = path.join(PROOF, st.file || ('kore-' + mv.name + '.png')); fs.writeFileSync(f, Buffer.from(png.split(',')[1], 'base64'));
+      const png = await B.evaluate((o) => compose(o), { mf, ours, times: st.times, title: st.title || (HERO.name + ': ' + mv.label), scale: st.scale || 0.5 });
+      const f = path.join(PROOF, st.file || (HERO.name.toLowerCase() + '-' + mv.name + '.png')); fs.writeFileSync(f, Buffer.from(png.split(',')[1], 'base64'));
       if (fs.statSync(f).size > 390 * 1024) shrink(f);
       console.log('strip', f, (fs.statSync(f).size / 1024).toFixed(0) + ' KB', ((Date.now() - t1) / 1000).toFixed(0) + 's');
     } }
   }
-  await browser.close(); srv.close();
+  await browser.close(); srv.close(); fs.rmSync(MFX, { recursive: true, force: true });
   console.log('done in', ((Date.now() - t0) / 1000).toFixed(0) + 's');
 })().catch((e) => { console.error(e); process.exit(1); });

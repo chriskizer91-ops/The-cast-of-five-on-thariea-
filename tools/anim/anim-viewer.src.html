@@ -30,14 +30,17 @@ nav{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(12px + var(--s
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--soft);font:14px system-ui,sans-serif;cursor:pointer}
 .chip.on{border-color:var(--gold);color:var(--gold)}
-#err{position:fixed;left:8px;right:8px;top:calc(76px + env(safe-area-inset-top,0px));margin:0;color:#ff9a8a;font:12px system-ui,sans-serif;text-align:center;pointer-events:none}
+#err{position:fixed;left:8px;right:8px;top:calc(112px + env(safe-area-inset-top,0px));margin:0;color:#ff9a8a;font:12px system-ui,sans-serif;text-align:center;pointer-events:none}
+#who{display:inline-flex;gap:4px;margin-top:6px;pointer-events:auto}
+#who button{min-height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--soft);font:14px system-ui,sans-serif}
+#who button.on{border-color:var(--gold);color:var(--gold)}
 #msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);font:15px system-ui,sans-serif;pointer-events:none}
 </style>
-<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js","gltf":"../../lib/three/jsm/loaders/GLTFLoader.js","orbit":"../../lib/three/jsm/controls/OrbitControls.js","five/clips":"../../game/anim/clips.js","five/springs":"../../game/anim/springs.js","five/fx-kit":"../../game/fx/kit.js","five/fx-kore":"../../game/fx/kore.js","five/sound":"../../game/sound/sound.js"}}</script>
+<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js","gltf":"../../lib/three/jsm/loaders/GLTFLoader.js","orbit":"../../lib/three/jsm/controls/OrbitControls.js","five/clips":"../../game/anim/clips.js","five/springs":"../../game/anim/springs.js","five/fx-kit":"../../game/fx/kit.js","five/fx-kore":"../../game/fx/kore.js","five/fx-io":"../../game/fx/io.js","five/fx-battle":"../../game/fx/battle.js","five/sound":"../../game/sound/sound.js"}}</script>
 </head>
 <body>
 <canvas id="c"></canvas>
-<header><h1 id="name">Kore</h1><p id="nums"></p></header>
+<header><h1 id="name">Kore</h1><p id="nums"></p><div id="who"></div></header>
 <div id="msg">Loading…</div>
 <p id="err" hidden></p>
 <nav>
@@ -52,9 +55,10 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'gltf';
 import { OrbitControls } from 'orbit';
 import { clipsFromFile } from 'five/clips';
-import { makeSprings, KORE_SPRINGS } from 'five/springs';
+import { makeSprings, KORE_SPRINGS, IO_SPRINGS } from 'five/springs';
 import { setFxQuality } from 'five/fx-kit';
 import { makeKoreFx, KORE_SOUNDS } from 'five/fx-kore';
+import { makeIoFx, IO_SOUNDS } from 'five/fx-io';
 import { makeSound } from 'five/sound';
 
 // a small line on screen for anything that goes wrong, so a failure shows instead of a blank picture
@@ -64,12 +68,21 @@ addEventListener('error', (e) => oops('page', e.error || e.message));
 addEventListener('unhandledrejection', (e) => oops('page', e.reason));
 
 let q; try { q = new URLSearchParams(location.search); } catch (e) { q = new URLSearchParams(''); }      // a file opened from a phone's Downloads (content://) may not show its address
-const HEROES = { kore: { name: 'Kore', glb: '../../assets/3d/characters/Kore.glb', anims: '../../assets/3d/anims/Kore.anims.json', springs: KORE_SPRINGS, fx: makeKoreFx, sounds: KORE_SOUNDS } };
-const HERO = HEROES[(q.get('hero') || 'kore').toLowerCase()] || HEROES.kore;
-const MF_SCALE = 0.61;                                    // the fight draws heroes at Moon Faire's size, so her spell lights keep their numbers
+// the heroes: Kore's foe stands 2.6 m to her left (+x), as in Moon Faire; Io's stands in front of her (+z)
+const HEROES = {
+  kore: { name: 'Kore', glb: '../../assets/3d/characters/Kore.glb', anims: '../../assets/3d/anims/Kore.anims.json', springs: KORE_SPRINGS, fx: makeKoreFx, sounds: KORE_SOUNDS, first: 'g_rebuke',
+    foe: [2.6, 0.7, 0], others: [[3.6, -1.4], [1.8, -2.0]],
+    cams: { wide: [[-1.4, 2.2, 8.6, 1.3, 1.2, -0.3], [-3.6, 2.8, 12.0, 1.2, 1.2, -0.3]], foe: [[-0.9, 1.6, 6.2, 1.25, 0.95, 0], [-2.6, 2.0, 8.4, 1.05, 0.95, 0]] } },
+  io: { name: 'Io', glb: '../../assets/3d/characters/Io.glb', anims: '../../assets/3d/anims/Io.anims.json', springs: IO_SPRINGS, fx: makeIoFx, sounds: IO_SOUNDS, first: 'crescent',
+    foe: [0, 0.7, 2.4], others: [[-1.3, 3.3], [1.4, 3.1]], self: ['win', 'item', 'faint', 'hurt'],
+    cams: { wide: [[5.2, 2.4, 2.4, 0, 1.1, 1.3], [4.6, 2.9, 8.6, 0, 1.1, 1.2]], foe: [[4.0, 1.7, 2.6, 0, 0.95, 1.1], [3.0, 1.9, 5.9, 0, 0.95, 1.0]] } }
+};
+let heroKey = (q.get('hero') || 'kore').toLowerCase(); if (!HEROES[heroKey]) heroKey = 'kore';
+let HERO = HEROES[heroKey];
 const NAMES = { idle: 'Idle', walk: 'Walk', run: 'Run', battle: 'Battle stance', hurt_laugh: 'Hurt (laugh)', hurt_dust: 'Hurt (dust off)', faint: 'Faint', win: 'Win', g_rebuke: 'Gilded Rebuke',
   taunt_attack: 'Attack Taunt', taunt_heal: 'Heal Taunt', charge_fate: 'Charge & Fate', g_seal: 'Sealed Fate', g_curtain: 'Curtain Call', doom_dance: 'Doom Dance',
-  ill_omen: 'Ill Omen', jest_sparks: 'Jest Sparks', hush: 'Hush', stop: 'Stop', gravity: 'Gravity', royal_reversal: 'Royal Reversal', against_all_odds: 'Against All Odds', last_toll: 'The Last Toll', mirage: 'Mirage' };
+  ill_omen: 'Ill Omen', jest_sparks: 'Jest Sparks', hush: 'Hush', stop: 'Stop', gravity: 'Gravity', royal_reversal: 'Royal Reversal', against_all_odds: 'Against All Odds', last_toll: 'The Last Toll', mirage: 'Mirage',
+  jog: 'Jog', defend: 'Defend', hurt: 'Hurt', dodge: 'Dodge', item: 'Item' };
 // phones draw the night sky in her void spells with one layer of stars instead of three (?quality=full or lite to choose)
 const PHONE = (matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600);
 const LITE = q.get('quality') ? q.get('quality') === 'lite' : PHONE;
@@ -84,27 +97,42 @@ scene.add(new THREE.HemisphereLight('#cfc4ff', '#2a2030', 2.2));
 const key = new THREE.DirectionalLight('#fff0dd', 2.4); key.position.set(2, 4, 3); scene.add(key);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 64), new THREE.MeshStandardMaterial({ color: FLOOR, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
 const foeMat = new THREE.MeshStandardMaterial({ color: FOE, roughness: 0.9 }), foeGeo = new THREE.CylinderGeometry(0.25, 0.3, 1.4, 32);
-const foe = new THREE.Mesh(foeGeo, foeMat); foe.position.set(2.6, 0.7, 0); scene.add(foe);
-const OTHERS = [[3.6, -1.4], [1.8, -2.0]], others = OTHERS.map(([x, z]) => { const m = new THREE.Mesh(foeGeo, foeMat); m.position.set(x, 0.7, z); m.visible = false; scene.add(m); return m; });
+const foe = new THREE.Mesh(foeGeo, foeMat); scene.add(foe);
+const others = [0, 1].map(() => { const m = new THREE.Mesh(foeGeo, foeMat); m.visible = false; scene.add(m); return m; });
 const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 60);
 const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 1.5; controls.maxDistance = 14; controls.maxPolarAngle = Math.PI * 0.49;
 
 const msg = document.getElementById('msg');
 async function bytesOf(url, inline) { if (inline) { const b = atob(inline), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; } return (await fetch(url)).arrayBuffer(); }
 const D = window.__FIVE || {};
-const gltf = await new GLTFLoader().parseAsync(await bytesOf(HERO.glb, D.glb), '');
-const hero = gltf.scene; hero.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
-const stage = new THREE.Group(); stage.scale.setScalar(1 / MF_SCALE); stage.add(hero); scene.add(stage);
-const file = D.anims || await (await fetch(HERO.anims)).json();
-const clips = clipsFromFile(THREE, file), mixer = new THREE.AnimationMixer(hero), springs = makeSprings(THREE, hero, HERO.springs);
-const fx = HERO.fx({ hero, scene, camera, clips });
 const snd = makeSound();
+// one hero at a time on the stage: switching unloads one and loads the other (no page reload: a file opened from a phone's
+// Downloads may not be able to change its own address)
+let hero = null, stage = null, file = null, clips = null, mixer = null, springs = null, fx = null;
+async function loadHero(k) {
+  const H = HEROES[k], inl = (D.heroes && D.heroes[k]) || {};
+  const gltf = await new GLTFLoader().parseAsync(await bytesOf(H.glb, inl.glb), '');
+  const f = inl.anims || await (await fetch(H.anims)).json();
+  if (fx) { try { fx.dispose(); } catch (e) { oops('unload', e); } }
+  if (mixer) mixer.stopAllAction(); if (stage) scene.remove(stage);
+  heroKey = k; HERO = H; file = f;
+  hero = gltf.scene; hero.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+  stage = new THREE.Group(); stage.scale.setScalar(1 / (file.scale || 0.61)); stage.add(hero); scene.add(stage);      // the fight draws heroes at Moon Faire's size, so their spell lights keep their numbers
+  clips = clipsFromFile(THREE, file); mixer = new THREE.AnimationMixer(hero); springs = makeSprings(THREE, hero, H.springs);
+  fx = H.fx({ hero, scene, camera, clips });
+  foe.position.set(...H.foe); H.others.forEach(([x, z], i) => others[i].position.set(x, 0.7, z));
+  for (const b of whoEl.children) b.classList.toggle('on', b.dataset.k === k);
+}
+const whoEl = document.getElementById('who');
+for (const k of Object.keys(HEROES)) { const b = document.createElement('button'); b.textContent = HEROES[k].name; b.dataset.k = k; b.onclick = () => switchHero(k); whoEl.appendChild(b); }
+await loadHero(heroKey);
 msg.remove();
 
 // what the fight tells her, for the moves that need it. charge_fate is not a move: her battle stance while the blows she
 // catches build her charge, Fate builds on her foe and is sealed
 const DEMOS = { charge_fate: { clip: 'battle', dur: 6, keys: [[0, { charge: 0.2, fateK: 0.15, catches: 0 }], [1.2, { charge: 0.55, fateK: 0.5, catches: 1 }], [2.4, { charge: 1, fateK: 1, catches: 3 }], [3.8, { sealed: true }]] } };
 const WIDE = new Set(['taunt_attack', 'taunt_heal', 'g_seal', 'g_curtain', 'charge_fate']), SELF = new Set(['doom_dance', 'against_all_odds']), CROWD = new Set(['g_seal', 'g_curtain']);
+const isSelf = (m) => SELF.has(m) || (HERO.self || []).includes(m);
 function setState(S) {
   const st = fx.state;
   if (S.charge != null) st.charge = S.charge; if (S.catches != null) st.catches = S.catches;
@@ -113,15 +141,20 @@ function setState(S) {
 }
 function startState() {
   const st = fx.state; st.charge = 0; st.catches = 0; st.fates = []; st.others = []; st.friends = [];
-  if (CROWD.has(move)) { setState({ charge: 1, fateK: 1, sealed: true }); st.others = OTHERS.map(([x, z]) => ({ x, z, h: 1.4 })); }
+  if (CROWD.has(move)) { setState({ charge: 1, fateK: 1, sealed: true }); st.others = HERO.others.map(([x, z]) => ({ x, z, h: 1.4 })); }
 }
 function stateAt(t0, t1) { const d = DEMOS[move]; if (!d) return; for (const [at, S] of d.keys) if (at > t0 - 1e-6 && at <= t1 + 1e-6) setState(S); }
 
 // the moves, as chips
-const order = Object.keys(file.moves).concat(file.moves.battle ? Object.keys(DEMOS) : []);
-let move = order.includes(q.get('move')) ? q.get('move') : (order.includes('g_rebuke') ? 'g_rebuke' : order[0]);
 const chips = document.getElementById('chips');
-for (const m of order) { const b = document.createElement('button'); b.className = 'chip'; b.textContent = NAMES[m] || m; b.dataset.m = m; b.onclick = () => choose(m); chips.appendChild(b); }
+let order = [], move = null;
+function makeChips() {
+  order = Object.keys(file.moves).concat(heroKey === 'kore' && file.moves.battle ? Object.keys(DEMOS) : []);
+  chips.textContent = '';
+  for (const m of order) { const b = document.createElement('button'); b.className = 'chip'; b.textContent = NAMES[m] || m; b.dataset.m = m; b.onclick = () => choose(m); chips.appendChild(b); }
+}
+makeChips();
+move = order.includes(q.get('move')) ? q.get('move') : (order.includes(HERO.first) ? HERO.first : order[0]);
 
 let action = null, t = 0, playing = !q.get('paused'), speed = 1, hold = 0;
 const slider = document.getElementById('t'), timeEl = document.getElementById('time'), playBtn = document.getElementById('play'), slowBtn = document.getElementById('slow'), sndBtn = document.getElementById('snd');
@@ -129,12 +162,13 @@ function clip() { return clips[DEMOS[move] ? DEMOS[move].clip : move]; }
 function dur() { return DEMOS[move] ? DEMOS[move].dur : clip().userData.dur; }
 const looping = () => !!(DEMOS[move] || clip().userData.loop);
 function frameCamera() {
-  const withFoe = (fx.has(move) || !!DEMOS[move]) && !SELF.has(move), p = innerWidth < innerHeight;
+  const withFoe = (fx.has(move) || !!DEMOS[move]) && !isSelf(move), p = innerWidth < innerHeight;
   foe.visible = withFoe; others.forEach((o) => { o.visible = CROWD.has(move); });
-  if (WIDE.has(move)) { camera.position.set(p ? -3.6 : -1.4, p ? 2.8 : 2.2, p ? 12.0 : 8.6); controls.target.set(p ? 1.2 : 1.3, 1.2, -0.3); }
-  else if (withFoe) { camera.position.set(p ? -2.6 : -0.9, p ? 2.0 : 1.6, p ? 8.4 : 6.2); controls.target.set(p ? 1.05 : 1.25, 0.95, 0); }      // her and her foe, from in front and a little to her right
+  const C = HERO.cams, put = (c) => { camera.position.set(c[0], c[1], c[2]); controls.target.set(c[3], c[4], c[5]); };
+  if (WIDE.has(move)) put(C.wide[p ? 1 : 0]);
+  else if (withFoe) put(C.foe[p ? 1 : 0]);      // her and her foe
   else if (move === 'walk' || move === 'run') { camera.position.set(3.4, 1.3, 2.2); controls.target.set(0, 0.85, 0); }
-  else if (SELF.has(move)) { camera.position.set(1.4, 1.5, p ? 5.6 : 4.4); controls.target.set(0, 1.0, 0); }
+  else if (isSelf(move)) { camera.position.set(1.4, 1.5, p ? 5.6 : 4.4); controls.target.set(0, 1.0, 0); }
   else { camera.position.set(1.3, 1.25, 3.6); controls.target.set(0, 0.85, 0); }
   controls.update();
 }
@@ -160,10 +194,16 @@ function choose(m) {
     document.getElementById('nums').textContent = dur().toFixed(1) + ' s' + (looping() ? ' · loops' : '') + (hits.length ? ' · blow lands at ' + (hits[0] * u.dur).toFixed(2) + ' s' : '');
     document.querySelectorAll('.tick').forEach((e) => e.remove());
     for (const h of hits) { const e = document.createElement('i'); e.className = 'tick'; e.style.left = 'calc(' + (h * 100).toFixed(2) + '% - 1px)'; slider.parentNode.appendChild(e); }
-    try { const url = new URL(location.href); url.searchParams.set('move', m); history.replaceState(null, '', url); } catch (e) {}      // a file opened from a phone's Downloads (content://) may not change its own address
+    try { const url = new URL(location.href); url.searchParams.set('move', m); url.searchParams.set('hero', heroKey); history.replaceState(null, '', url); } catch (e) {}      // a file opened from a phone's Downloads (content://) may not change its own address
     frameCamera(); resetTo(0); hold = 0; show();
     chips.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   } catch (e) { oops(NAMES[m] || m, e); }
+}
+let switching = false;
+async function switchHero(k) {
+  if (switching || k === heroKey) return; switching = true;
+  try { playing = false; await loadHero(k); makeChips(); playing = !q.get('paused'); playBtn.textContent = playing ? '❚❚' : '▶'; choose(order.includes(HERO.first) ? HERO.first : order[0]); }
+  catch (e) { oops('switching hero', e); } finally { switching = false; }
 }
 function show() { const d = dur(); slider.value = Math.round(Math.min(1, (t % d) / d) * 1000); timeEl.textContent = (t % (d + 1e-9)).toFixed(2) + ' s'; }
 playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? '❚❚' : '▶'; };
@@ -185,7 +225,7 @@ const _shk = new THREE.Vector3();
 renderer.setAnimationLoop((now) => {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   try {
-    if (playing) {
+    if (playing && !switching) {
       const d = dur(), stp = dt * speed;
       if (!looping() && t >= d) { hold += stp; if (hold > 0.8) { resetTo(0); hold = 0; } }
       else { const t0 = t; step(stp); sounds(t0, t); if (DEMOS[move] && t >= d) resetTo(0); }
@@ -202,7 +242,7 @@ renderer.setAnimationLoop((now) => {
 });
 window.__viewerReady = true;
 window.__seek = (time) => { playing = false; playBtn.textContent = '▶'; try { resetTo(time); } catch (e) { oops('seek', e); } show(); };
-window.__choose = (m) => choose(m); window.__snd = snd;
+window.__choose = (m) => choose(m); window.__snd = snd; window.__hero = (k) => switchHero(k);
 </script>
 </body>
 </html>

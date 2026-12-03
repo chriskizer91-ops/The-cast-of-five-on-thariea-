@@ -49,7 +49,7 @@ export function makeSound(opts) {
   const now = () => ctx.currentTime;
   // the balance between the sounds: how much louder than written each of the quiet ones plays (measured with
   // sound/measure.mjs, so a swish or a menu tap is still heard over the music on a phone). 1 when a sound isn't listed
-  const LEVEL = { chainLash: 1.8, fateRipple: 1.6 };
+  const LEVEL = { swing: 1.8, swish: 1.4, chainLash: 1.8, fateRipple: 1.6, moonBladeFly: 2.2, moonBladeHit: 1.3, seedSow: 1.5, prayer: 1.5 };
   let lvl = 1;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -174,7 +174,8 @@ export function makeSound(opts) {
 
   // ================================================= THE SOUNDS =================================================
   const RAW = {}, catalog = [];
-  const def = (name, what, beats, fn) => { RAW[name] = fn; catalog.push({ name, what }); };
+  const def = (name, what, beats, fn) => { if (RAW[name]) return; RAW[name] = fn; catalog.push({ name, what }); };      // the first of a name stands
+  const family = () => {}, lift = () => {};      // Coven's catalogue headings and its music lift: not ported
   const KORE = H('e6 g6 b6 d7');     // Kore's four gold bells (E, G, B, D)
   const GOLD = 0xffd890;
   function bellBlow(t, p) {
@@ -282,6 +283,161 @@ export function makeSound(opts) {
   }, [1]);
 
   // sfx.name(...) plays a sound now. Before the first tap, or while muted, it does nothing.
+  // ------------------------------------- Io, the Herbal Witch: wood, leaf and glass (Coven sound.js 304-458) -------------------------------------
+  function herbNotes(t, notes, gap, peak, wet) { notes.forEach((f, i) => { const d = chan({ pan: -0.3 + 0.6 * i / notes.length, wet: wet || 0.35 }); partials(d, f, t + i * gap, RING.wood, peak, 0.5); partials(d, f * 2, t + i * gap, RING.glass, peak * 0.3, 0.6); }); }
+  def('swish', 'A plain swing through the air.', '', (t) => { whoosh(chan({ wet: 0.1 }), t, 0.2, 0.44, 1000, 3400, { q: 1.4 }); });
+  def('swing', 'A hero’s blow on its way, just before it lands. Io’s sickle: a quick keen swish with a thread of gold ringing in it. Anyone else: a plain swish.', 'screen.js melee (before each blow). Argument: who is striking', (t, who) => {
+    if (who !== 'io') { RAW.swish(t); return; }
+    const d = chan({ wet: 0.1, pan: -0.2, panTo: 0.3, panT: 0.15 }); whoosh(d, t, 0.14, 0.34, 2600, 6500, { q: 1.2 }); fm(d, 2400, 2.76, 0.6, t, 0.16, 0.05, { idx1: 0.1 });
+  }, ['io'], { 'Io': ['io'], 'Anyone else': ['jester'] });
+  def('witchfire', 'Flame Bolt: purple witch-fire kindles in her hand with a whump, flutters, and whistles like wet glass as she throws it.', 'screen.js IO_MOVES.flame (as she throws)', (t) => {
+    const d = chan({ wet: 0.2 }); noise(d, t, 0.3, 0.5, { type: 'lowpass', f: 300, to: 1800, swell: true, att: 0.2, rel: 0.1 });
+    fire(d, t + 0.1, 0.8, 0.5, { f0: 700, f1: 1600, flutter: 26, crack: 5 }); fm(d, 880, 2, 2.5, t + 0.15, 0.7, 0.1, { to: 1760, idx1: 0.3, swell: true });
+  });
+  def('witchfireBurst', 'The witch-fire bursts on its foe: a burst of flame, crackles, and a splinter of purple glass.', 'screen.js IO_MOVES.flame (it lands)', (t, p) => {
+    p = p || 1; const d = chan({ wet: 0.3 }); noise(d, t, 0.5, 0.75 * p, { type: 'lowpass', f: 3200, to: 300, att: 0.002 }); thump(d, t, 160, 50, 0.3, 0.7 * p);
+    fire(d, t + 0.03, 0.5, 0.36 * p, { f0: 1400, f1: 500, att: 0.03, crack: 7 }); partials(d, 1760, t, RING.glass, 0.16 * p, 0.5); partials(d, 2489, t + 0.03, RING.glass, 0.1 * p, 0.4);
+  }, [0.8]);
+  def('moonBlades', 'Five blades of moonlight rise round her: five glass notes climbing, each a little further across, over a soft held hum.', 'screen.js IO_MOVES.crescent (as she raises them)', (t) => {
+    H('e6 g6 a6 b6 d7').forEach((f, i) => { const d = chan({ pan: -0.6 + i * 0.3, wet: 0.4 }); partials(d, f, t + 0.1 + i * 0.11, RING.glass, 0.2, 0.8); noise(d, t + 0.1 + i * 0.11, 0.02, 0.08, { type: 'highpass', f: 6000, att: 0.001 }); });
+    const d = chan({ wet: 0.3 }); tone(d, 'sine', 659.3, t, 1.0, 0.08, { swell: true }); tone(d, 'sine', 987.8, t, 1.0, 0.05, { swell: true }); noise(d, t, 0.9, 0.06, { type: 'highpass', f: 6000, swell: true });
+  });
+  def('moonBladeFly', 'One blade of moonlight flies: a thin glass zip, a little different each time.', 'screen.js IO_MOVES.crescent (each of the five as it leaves)', (t) => {
+    const k = rnd(0.85, 1.2), d = chan({ pan: rnd(-0.4, 0.4), wet: 0.15 }); whoosh(d, t, 0.16, 0.26, 5200 * k, 2600 * k, { q: 3 }); tone(d, 'sine', 3200 * k, t, 0.14, 0.07, { to: 1800 * k });
+  });
+  def('moonBladeHit', 'A blade of moonlight lands: a glass tink and a small clean cut.', 'screen.js IO_MOVES.crescent (each blade landing)', (t, p) => {
+    p = p || 1; const d = chan({ pan: rnd(-0.3, 0.3), wet: 0.25 }); partials(d, rnd(2000, 2900), t, RING.glass, 0.26 * p, 0.3); noise(d, t, 0.03, 0.4 * p, { type: 'highpass', f: 4000, att: 0.001 }); thump(d, t, 220, 110, 0.08, 0.4 * p);
+  }, [0.7]);
+  def('rootCast', 'Briar Grasp: she calls the roots. Earth stirs, three hollow knocks climb, leaves shiver.', 'screen.js IO_MOVES.briars (as she casts)', (t) => {
+    const d = chan({ wet: 0.2 }); noise(d, t, 0.6, 0.6, { buf: 'brown', type: 'lowpass', f: 320, swell: true }); noise(d, t, 0.6, 0.12, { buf: 'pink', f: 700, q: 1, swell: true });
+    [196, 247, 294].forEach((f, i) => knock(d, t + 0.08 + i * 0.13, f, 0.4, 0.2)); rustle(chan({ pan: 0.3, wet: 0.2 }), t + 0.1, 0.5, 0.14);
+  });
+  def('briarsRise', 'Roots and briars burst up out of the ground: a creak that climbs, soil breaking, and a run of woody snaps going up.', 'screen.js IO_MOVES.briars and IO_MOVES.thorn (the briars come up)', (t) => {
+    const d = chan({ wet: 0.2 }); creak(d, t, 0.5, 0.2, { f: 700, f1: 1500, r0: 20, r1: 60 }); noise(d, t, 0.3, 0.5, { type: 'lowpass', f: 1100, to: 300, att: 0.01 });
+    for (let i = 0; i < 7; i++) knock(chan({ pan: rnd(-0.4, 0.4), wet: 0.15 }), t + 0.05 + i * 0.055, 320 * Math.pow(1.16, i), 0.3, 0.08);
+    rustle(d, t + 0.1, 0.4, 0.14);
+  });
+  def('thornHit', 'A thorn drives home: a sharp woody snap, the prick of the point, and the weight behind it.', 'screen.js IO_MOVES.briars and IO_MOVES.thorn (the blow)', (t, p) => {
+    p = p || 1; const d = chan({ wet: 0.15 }); knock(d, t, 520, 0.6 * p, 0.12); noise(d, t, 0.04, 0.6 * p, { f: 2600, q: 1, att: 0.001 }); thump(d, t, 180, 70, 0.14, 0.6 * p); fm(d, 3200, 1.5, 1, t, 0.05, 0.1 * p);
+  }, [1.1]);
+  // her healing: soft struck notes of wood and glass together, climbing
+  def('mend', 'Her healing touch: leaves stir, and four soft notes of wood and glass climb in a warm chord.', 'screen.js IO_MOVES.mend (as she casts)', (t) => {
+    rustle(chan({ wet: 0.2 }), t, 0.5, 0.12); herbNotes(t + 0.08, H('e5 g#5 b5 e6'), 0.1, 0.24); const d = chan({ wet: 0.4 }); tone(d, 'sine', 329.6, t, 1.1, 0.09, { swell: true }); tone(d, 'sine', 415.3, t, 1.1, 0.06, { swell: true });
+  });
+  def('waxingLight', 'Waxing Light: moonlight gathers over the party in a slow silver swell, then falls on them in glints.', 'screen.js IO_MOVES.waxing (as she casts)', (t) => {
+    const d = chan({ wet: 0.45 }); H('e4 b4 e5 b5').forEach((f, i) => tone(d, 'sine', f, t, 2.0, 0.08 - i * 0.012, { swell: true, att: 0.9, rel: 0.8, vib: 0.4 + i * 0.2, vibD: 1.5 }));
+    noise(d, t, 1.8, 0.05, { type: 'highpass', f: 6500, swell: true });
+    H('b6 g#6 e6 b5 g#5 e5').forEach((f, i) => partials(chan({ pan: rnd(-0.6, 0.6), wet: 0.4 }), f, t + 0.8 + i * 0.12, RING.glass, 0.16, 0.7));
+  });
+  def('blessCast', 'She blesses a friend’s weapon: a short hummed note rising, a leaf’s shiver, one glass ping.', 'screen.js IO_MOVES.moonsteel and IO_MOVES.harvest (as she casts)', (t) => {
+    const d = chan({ wet: 0.3 }); voice(d, 330, t, 0.6, 0.2, { to: 392, form: OO, swell: true, vib: 5 }); rustle(d, t, 0.3, 0.08); partials(d, 1568, t + 0.45, RING.glass, 0.14, 0.6);
+  });
+  def('moonsteel', 'Moonsteel sinks into the weapon: a long cold shimmer, like a wet finger round a glass rim, and a silver "shing".', 'screen.js IO_MOVES.moonsteel (it lands)', (t) => {
+    const d = chan({ wet: 0.4 }); fm(d, 2637, 1.5, 0.8, t, 1.3, 0.12, { idx1: 0.05 }); tone(d, 'sine', 1318.5, t, 1.3, 0.1, { swell: true, att: 0.15, rel: 0.9, vib: 7, vibD: 5 });
+    noise(d, t, 0.5, 0.2, { type: 'highpass', f: 6000, att: 0.03 }); partials(d, 1976, t + 0.05, RING.glass, 0.12, 1);
+  });
+  def('harvestMoon', 'Harvest Moon sinks into a friend: a warm amber swell, low and round, with a hearth’s flutter in it.', 'screen.js IO_MOVES.harvest (it lands)', (t) => {
+    const d = chan({ wet: 0.35 }); H('a3 c#4 e4').forEach((f) => { tone(d, 'triangle', f, t, 1.5, 0.12, { swell: true, att: 0.4, rel: 0.8 }); tone(d, 'sine', f * 2, t, 1.5, 0.04, { swell: true, att: 0.5, rel: 0.8 }); });
+    fire(d, t, 1.0, 0.16, { f0: 500, f1: 900, crack: 3 }); partials(d, 440, t + 0.1, RING.glass, 0.18, 1.6);
+  });
+  def('ioGuard', 'Io’s Defend: her moon shield closes round her: a rising glass "whum" and one clear ping.', 'screen.js IO_MOVES.defend', (t) => {
+    const d = chan({ wet: 0.3 }); fm(d, 440, 2, 1.6, t, 0.5, 0.2, { swell: true, att: 0.25, rel: 0.2, idx1: 0.2 }); tone(d, 'triangle', 220, t, 0.45, 0.16, { to: 330, swell: true }); partials(d, 1318.5, t + 0.25, RING.glass, 0.2, 0.9);
+  });
+  def('moonlight', 'Moonlight, her great spell: voices gather and rise, glints climb, and the air draws up toward the moon. The beam’s blows follow as `moonlightHit`.', 'screen.js IO_MOVES.moonlight (as she casts)', (t) => {
+    const d = chan({ wet: 0.5 }); H('d4 a4 d5').forEach((f, i) => voice(chan({ pan: (i - 1) * 0.5, wet: 0.5 }), f, t, 2.6, 0.14, { swell: true, att: 1.2, rel: 0.8, vib: 4.5, to: f * 1.122, glide: 2.4 }));
+    whoosh(d, t + 0.4, 2.0, 0.1, 800, 5000, { buf: 'pink', q: 1 }); H('a5 d6 e6 a6 d7 e7').forEach((f, i) => partials(chan({ pan: rnd(-0.6, 0.6), wet: 0.5 }), f, t + 0.9 + i * 0.22, RING.glass, 0.1, 0.9));
+  });
+  def('moonlightHit', 'The moonbeam strikes: a bright zip straight down, a burst of glass and a hard white thud.', 'screen.js IO_MOVES.moonlight (each blow of the beam)', (t, p) => {
+    p = p || 1; const d = chan({ wet: 0.4 }); tone(d, 'sine', 4200, t, 0.12, 0.2 * p, { to: 600 }); noise(d, t, 0.25, 0.6 * p, { type: 'highpass', f: 2500, att: 0.001 });
+    thump(d, t + 0.02, 190, 55, 0.35, 0.8 * p); [1568, 2093, 3136].forEach((f) => partials(d, f, t + 0.02, RING.glass, 0.14 * p, 0.8));
+  }, [1.1]);
+  def('thornwakeCast', 'Thornwake: her sickle rings as she cuts the air, and the thorns begin to wake under it.', 'screen.js IO_MOVES.thorn (as she casts)', (t) => {
+    const d = chan({ wet: 0.2 }); whoosh(d, t, 0.18, 0.3, 2400, 6000); fm(d, 2100, 2.76, 1.2, t + 0.05, 0.5, 0.1, { idx1: 0.1 }); creak(d, t + 0.15, 0.45, 0.12, { f: 600, f1: 1100 }); rustle(d, t + 0.15, 0.4, 0.1);
+  });
+  def('salveOpen', 'Silverleaf Salve: a cork pops, the potion glugs, leaves are crushed.', 'screen.js IO_MOVES.salve (as she starts)', (t) => {
+    const d = chan({ wet: 0.15 }); tone(d, 'sine', 950, t, 0.05, 0.36, { to: 320 }); noise(d, t, 0.03, 0.3, { f: 1500, q: 1.2, att: 0.001 });
+    [0.2, 0.31, 0.4].forEach((x, i) => bloop(d, t + x, 300 + i * 70, 0.26)); rustle(d, t + 0.15, 0.4, 0.14, { f0: 2000, f1: 5000 });
+  });
+  def('salve', 'The salve soothes: round drops climbing, and a warm chord of glass under them.', 'screen.js IO_MOVES.salve (it heals)', (t) => {
+    const d = chan({ wet: 0.35 }); [392, 494, 587, 784, 988].forEach((f, i) => bloop(d, t + i * 0.07, f, 0.2, 1.25)); herbNotes(t + 0.15, H('e5 b5 g#5 e6'), 0.09, 0.18, 0.4);
+    noise(d, t, 0.8, 0.05, { type: 'highpass', f: 5500, swell: true });
+  });
+  def('seedSow', 'Seeds are sown: a handful of tiny ticks pattering down, and a pat of earth. Moonflower Garden, and the Elderwood Guardian’s seed.', 'screen.js IO_MOVES.garden (as she starts)', (t) => {
+    for (let i = 0; i < 8; i++) knock(chan({ pan: rnd(-0.5, 0.5), wet: 0.12 }), t + 0.05 + i * 0.05 + rnd(0, 0.03), rnd(1300, 2500), 0.2, 0.04);
+    const d = chan({ wet: 0.15 }); noise(d, t + 0.5, 0.12, 0.4, { type: 'lowpass', f: 700, att: 0.01 }); thump(d, t + 0.5, 150, 90, 0.1, 0.3);
+  });
+  def('gardenBloom', 'The moonflowers open: four soft puffs, each with a glass note, and a shimmer over them.', 'screen.js IO_MOVES.garden (the flowers heal)', (t) => {
+    H('e5 b5 g#5 e6').forEach((f, i) => { const d = chan({ pan: -0.5 + i * 0.33, wet: 0.4 }), tt = t + i * 0.13; tone(d, 'sine', 500, tt, 0.1, 0.14, { to: 900, att: 0.02 }); noise(d, tt, 0.12, 0.14, { buf: 'pink', f: 1800, q: 0.8, att: 0.03 }); partials(d, f, tt + 0.04, RING.glass, 0.2, 0.9); });
+    noise(chan({ wet: 0.3 }), t, 1.0, 0.05, { type: 'highpass', f: 6500, swell: true });
+  });
+  def('rootCall', 'Rootbound Return begins: roots stir under a fallen friend: a low creak, earth shifting, a hummed note.', 'screen.js IO_MOVES.revive (as she starts)', (t) => {
+    const d = chan({ wet: 0.25 }); creak(d, t, 0.7, 0.16, { f: 450, f1: 700, r0: 14, r1: 30 }); noise(d, t, 0.8, 0.5, { buf: 'brown', type: 'lowpass', f: 300, swell: true }); voice(d, 196, t + 0.1, 0.7, 0.14, { form: OO, swell: true, vib: 4 });
+  });
+  def('rootboundReturn', 'The roots lift her friend back up: a creak that climbs, and warm notes of wood climbing after it to a held glass chord.', 'screen.js IO_MOVES.revive (the friend rises)', (t) => {
+    const d = chan({ wet: 0.3 }); creak(d, t, 0.6, 0.16, { f: 500, f1: 1600, r0: 18, r1: 70 }); rustle(d, t + 0.1, 0.6, 0.12);
+    herbNotes(t + 0.1, H('e4 b4 e5 g#5 b5'), 0.1, 0.26, 0.4); H('e5 g#5 b5').forEach((f) => partials(chan({ wet: 0.5 }), f * 2, t + 0.65, RING.glass, 0.1, 1.6));
+  });
+  def('brambleCradle', 'Bramble Cradle: brambles weave round her from both sides, creaking, and lock shut with a woody clack.', 'screen.js IO_MOVES.cradle', (t) => {
+    [0, 1, 2].forEach((i) => creak(chan({ pan: i % 2 ? 0.6 : -0.6, wet: 0.2 }), t + i * 0.2, 0.3, 0.16, { f: 600 + i * 150, f1: 900 + i * 200 }));
+    const d = chan({ wet: 0.2 }); for (let i = 0; i < 4; i++) knock(d, t + 0.1 + i * 0.16, rnd(500, 900), 0.2, 0.06); rustle(d, t, 0.7, 0.14); knock(d, t + 0.72, 260, 0.6, 0.2); knock(d, t + 0.735, 390, 0.4, 0.15);
+  });
+  def('herb', 'A herb from the bag: a leaf crushed between the fingers, and two soft notes.', 'screen.js useHerb (either hero)', (t) => {
+    const d = chan({ wet: 0.25 }); rustle(d, t, 0.2, 0.3, { f0: 2000, f1: 5200, n: 60, g1: 0.04 }); herbNotes(t + 0.18, H('b5 e6'), 0.1, 0.22);
+  });
+  def('lunarTrance', 'Her trance, moonlight in silver and green: a high shimmering chord that beats slowly, glass notes climbing through it, leaves stirring under it.', 'screen.js transform (Io’s trance begins)', (t) => {
+    const d = chan({ wet: 0.5 }); [880, 1318.5, 1760].forEach((f, i) => { tone(d, 'sine', f, t, 2.4, 0.06, { swell: true, att: 0.8, rel: 1.0 }); tone(d, 'sine', f * 1.003, t, 2.4, 0.05, { swell: true, att: 1.0, rel: 1.0 }); });
+    noise(d, t, 2.2, 0.06, { type: 'highpass', f: 5000, swell: true }); rustle(chan({ pan: -0.4, wet: 0.3 }), t + 0.2, 1.6, 0.08);
+    H('e5 b5 e6 f#6 b6 e7').forEach((f, i) => partials(chan({ pan: -0.6 + i * 0.24, wet: 0.5 }), f, t + 0.4 + i * 0.2, RING.glass, 0.12, 1));
+  });
+
+  // ---------------------------------------------- the trance (either witch) ----------------------------------------------
+  family('Trance', 'A witch’s gauge fills, and she changes. Io’s is silver-green moonlight; the Jester’s is purple.');
+  def('tranceReady', 'A Trance gauge is full. Io: two glass notes rising a fourth, with a leaf’s shiver. The Jester: two of her bells, and a tick of chain.', 'screen.js apply(): the engine’s `tranceReady` event. Argument: whose', (t, who) => {
+    if (who === 'jester') { bell(chan({ pan: -0.2, wet: 0.35 }), KORE[0], t, 0.26, { len: 0.8 }); bell(chan({ pan: 0.2, wet: 0.35 }), KORE[2], t + 0.11, 0.26, { len: 1.1 }); chain(chan(), t, 0.1, 0.1); return; }
+    const d = chan({ wet: 0.4 }); partials(d, 987.8, t, RING.glass, 0.24, 0.7); partials(d, 1318.5, t + 0.11, RING.glass, 0.24, 1.1); rustle(d, t, 0.25, 0.08);
+  }, ['io'], { 'Io': ['io'], 'The Jester': ['jester'] });
+  // the swell every trance starts with: air and a note climbing, over two heartbeats
+  function tranceSwell(t) {
+    const d = chan({ wet: 0.35 }); whoosh(d, t, 1.0, 0.26, 400, 3200, { buf: 'pink', att: 0.85, rel: 0.12 }); tone(d, 'sine', 220, t, 1.0, 0.16, { to: 880, swell: true, att: 0.85, rel: 0.1 });
+    thump(d, t, 110, 70, 0.16, 0.4); thump(d, t + 0.42, 120, 75, 0.16, 0.45);
+  }
+  def('tranceBegin', 'A witch steps into her trance: two heartbeats, and air and a note climbing. The music lifts with it, and comes back down when her trance ends.',
+    'screen.js transform (as she begins). Arguments: who, and a function that says whether her trance is still on (the music asks it at each bar)', (t, who, still) => { tranceSwell(t); lift(still || 14, PLAN.trance); }, ['io']);
+  def('tranceBurst', 'The change itself: a bright flash of sound, a thud, and light falling away.', 'screen.js transform (the flash as she changes)', (t, p) => {
+    p = p || 1; const d = chan({ wet: 0.45 }); noise(d, t, 0.4, 0.7 * p, { type: 'highpass', f: 2000, att: 0.001 }); thump(d, t, 200, 60, 0.35, 0.8 * p); tone(d, 'sine', 3000, t, 0.7, 0.1 * p, { to: 500 });
+  }, [0.7]);
+  def('tranceShine', 'After the flash, her chord rings on. Io: glass, bright and open. The Jester: her bells, sweet and dark.', 'screen.js transform (with the flash). Argument: who', (t, who) => {
+    if (who === 'jester') H('e5 g5 b5 f#6').forEach((f, i) => bell(chan({ pan: -0.6 + i * 0.4, wet: 0.5 }), f, t + i * 0.03, 0.2, { len: 2.4, strike: 0.5 }));
+    else H('e5 b5 f#6 g#6').forEach((f, i) => partials(chan({ pan: -0.6 + i * 0.4, wet: 0.5 }), f, t + i * 0.03, RING.glass, 0.2, 2.2));
+  }, ['io'], { 'Io': ['io'], 'The Jester': ['jester'] });
+
+  // ------------------------------------------------ Io's summons ------------------------------------------------
+  family('Summons', 'Her summons are prayers that take a moment to come: the Elderwood Guardian (a stag of living wood), Lunara (the moth goddess) and Envoi (a wyrm of folded letters with a lantern heart).');
+  def('prayer', 'Io prays for a summon: three hummed notes and a breath, ending on one glass note. The tune differs for each: Lunara’s rises, the Guardian’s is low, Envoi’s falls and lifts.',
+    'screen.js IO_MOVES.guardian, summonLunara, summonEnvoi, envoiMade and finaleEnding (as she begins). Argument: who she calls', (t, who) => {
+      const tune = who === 'guardian' ? H('e4 g4 a4') : who === 'envoi' ? H('b4 a4 e5') : H('b4 d5 e5'), d = chan({ wet: 0.45 });
+      tune.forEach((f, i) => voice(d, f, t + i * 0.27, i === 2 ? 0.6 : 0.3, 0.2, { form: OO, swell: true, att: 0.07, rel: i === 2 ? 0.35 : 0.1, vib: 5 }));
+      noise(d, t, 1.0, 0.04, { buf: 'pink', f: 2200, q: 0.8, swell: true }); partials(d, tune[2] * 2, t + 0.8, RING.glass, 0.14, 1.2);
+    }, ['lunara'], { 'For Lunara': ['lunara'], 'For the Guardian': ['guardian'], 'For Envoi': ['envoi'] });
+  // the Elderwood Guardian
+  def('guardianGrow', 'The seed splits and the stag grows: a crack, wood creaking upward three times through rustling leaves, then the stag’s call: a low, two-note bell of a voice.', 'screen.js IO_MOVES.guardian (the stag takes shape)', (t) => {
+    const d = chan({ wet: 0.3 }); knock(d, t, 420, 0.5, 0.1); noise(d, t, 0.04, 0.4, { f: 2400, q: 1, att: 0.001 });
+    [0, 1, 2].forEach((i) => creak(chan({ pan: (i - 1) * 0.4, wet: 0.25 }), t + 0.1 + i * 0.3, 0.34, 0.16, { f: 420 + i * 200, f1: 700 + i * 320, r0: 16 + i * 6, r1: 40 + i * 14 }));
+    rustle(chan({ wet: 0.25 }), t + 0.1, 1.1, 0.16, { rise: true });
+    const v = chan({ wet: 0.5 }), form = [[520, 4, 1], [1100, 6, 0.5], [2300, 6, 0.12]];
+    voice(v, 196, t + 1.15, 0.4, 0.3, { form, to: 262, glide: 0.15, swell: true, att: 0.06, rel: 0.1 }); voice(v, 262, t + 1.5, 0.75, 0.32, { form, to: 233, swell: true, att: 0.05, rel: 0.5, vib: 5 });
+  });
+  def('guardianCharge', 'The stag charges: hooves of wood at a gallop, leaves streaming behind, the air rushing up.', 'screen.js IO_MOVES.guardian (it charges)', (t) => {
+    [0, 0.09, 0.2, 0.36, 0.45, 0.56, 0.7, 0.78].forEach((x, i) => { const d = chan({ pan: -0.5 + i * 0.13, wet: 0.15 }); knock(d, t + x, 150 + (i % 3) * 22, 0.5, 0.1); noise(d, t + x, 0.03, 0.3, { type: 'lowpass', f: 900, att: 0.002 }); });
+    const d = chan({ wet: 0.2, pan: -0.4, panTo: 0.5, panT: 0.9 }); whoosh(d, t, 0.95, 0.24, 500, 2400, { att: 0.8, rel: 0.12 }); rustle(d, t, 0.9, 0.14, { rise: true });
+  });
+  def('guardianBurst', 'The stag strikes and bursts into vines: a great crack of wood, a deep thud, leaves flying, vines creaking as they take hold.', 'screen.js IO_MOVES.guardian (the blow)', (t, p) => {
+    p = p || 1; const d = chan({ wet: 0.35 }); knock(d, t, 190, 0.8 * p, 0.3); knock(d, t + 0.012, 310, 0.5 * p, 0.2); noise(d, t, 0.1, 0.7 * p, { f: 1800, q: 0.7, att: 0.001 }); thump(d, t, 140, 40, 0.5, 0.8 * p);
+    rustle(chan({ wet: 0.3 }), t + 0.02, 0.7, 0.3 * p, { n: 50 }); for (let i = 0; i < 5; i++) knock(chan({ pan: rnd(-0.6, 0.6), wet: 0.2 }), t + rnd(0.08, 0.5), rnd(400, 900), 0.2 * p, 0.06);
+    creak(chan({ pan: 0.3, wet: 0.25 }), t + 0.3, 0.5, 0.1 * p, { f: 700, f1: 500, r0: 40, r1: 16 });
+  }, [1.3]);
+  // Lunara, the moth goddess
+
   const sfx = new Proxy(RAW, { get: (o, k) => (...a) => {
     if (!ctx || muted) return;
     if (typeof o[k] !== 'function') { missing.add(String(k)); return; }

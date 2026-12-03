@@ -4,28 +4,33 @@ import * as THREE from 'three';
 import { GLTFLoader } from '/lib/three/jsm/loaders/GLTFLoader.js';
 import { makeRetarget, ORDER } from '/tools/anim/retarget.js';
 import { clipsFromFile } from '/game/anim/clips.js';
-import { makeSprings, KORE_SPRINGS } from '/game/anim/springs.js';
+import * as SPRINGS from '/game/anim/springs.js';
+const { makeSprings } = SPRINGS;
 
-const MF_SCALE = 0.61;
+// which hero: Kore by default; bake.cjs passes Io's options (her size against Moon Faire's, her springs, her body's outline)
+let HERO = { name: 'Kore', scale: 0.61, springs: 'KORE_SPRINGS', fx: 'makeKoreFx', foe: [2.6, 0.7, 0] };
+let MF_SCALE = 0.61;
 let RT = null, heroA = null, heroB = null, R = null, scene = null, cam = null, foe = null, floor = null, fxMod = null; const extra = [];
 const loader = new GLTFLoader();
 async function loadHero(url) { const g = await loader.loadAsync(url); g.scene.traverse((o) => { if (o.isMesh) o.frustumCulled = false; }); return g.scene; }
 
-window.init = async function (rest, glb, fxUrl) {
+window.init = async function (rest, glb, fxUrl, hero) {
+  if (hero) { HERO = Object.assign({}, HERO, hero); MF_SCALE = HERO.scale; }
   heroA = await loadHero(glb);                       // for the retarget, at its own size
   heroB = await loadHero(glb);                       // for the pictures, at Moon Faire's size
-  RT = makeRetarget(THREE, heroA, { rest, scale: MF_SCALE });
+  if (HERO.scale === 'auto') { heroA.updateMatrixWorld(true); let hy = 0; heroA.traverse((o) => { if (o.isBone && o.name === 'hips') hy = o.getWorldPosition(new THREE.Vector3()).y; }); MF_SCALE = hy / rest.hips; }      // our hips against hers
+  RT = makeRetarget(THREE, heroA, { rest, scale: MF_SCALE, profile: HERO.profile, handMid: HERO.handMid, book: !!HERO.book, maxWrist: HERO.maxWrist });
   R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   R.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(R.domElement);
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x15111c);
   scene.add(new THREE.HemisphereLight(0xcfc4ff, 0x2a2030, 2.2));
   const key = new THREE.DirectionalLight(0xfff0dd, 2.4); key.position.set(2, 4, 3); scene.add(key);
   floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.MeshStandardMaterial({ color: 0x2a2236, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
-  foe = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 1.4, 32), new THREE.MeshStandardMaterial({ color: 0x8a8494, roughness: 0.9 })); foe.position.set(2.6, 0.7, 0); scene.add(foe);
+  foe = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 1.4, 32), new THREE.MeshStandardMaterial({ color: 0x8a8494, roughness: 0.9 })); foe.position.set(...HERO.foe); scene.add(foe);
   const wrap = new THREE.Group(); wrap.name = 'hero'; wrap.scale.setScalar(1 / MF_SCALE); wrap.add(heroB); scene.add(wrap);
   cam = new THREE.PerspectiveCamera(42, 1, 0.05, 100);
   if (fxUrl) fxMod = await import(fxUrl);
-  return { bones: Object.keys(RT.bones).length, arm: RT.ARM, leg: RT.LEG };
+  return { bones: Object.keys(RT.bones).length, arm: RT.ARM, leg: RT.LEG, scale: MF_SCALE };
 };
 
 // sampled Moon Faire frames -> our local turns and hip places
@@ -33,8 +38,9 @@ window.retargetMove = function (raw, opts) {
   const frames = [];
   // foot check: how far an ankle misses its target, and how far a foot slides while hers stands still
   let err = 0, slide = 0, prev = null, prevMF = null;
+  const anyBook = raw.frames.some((f) => f.book && f.book.k > 0);
   for (const f of raw.frames) {
-    RT.apply(f); const r = RT.read(); frames.push({ q: r.q, p: { hips: r.p } }); err = Math.max(err, r.footErr);
+    RT.apply(f); const r = RT.read(); const fr = { q: r.q, p: { hips: r.p } }; if (r.book && anyBook) { fr.q.book = r.book.q; fr.p.book = r.book.p; } frames.push(fr); err = Math.max(err, r.footErr);
     const mf = [f.p.footR, f.p.footL];
     if (prev) for (let k = 0; k < 2; k++) { const dm = Math.hypot(...mf[k].map((x, i) => x - prevMF[k][i])), d = Math.hypot(...r.feet[k].map((x, i) => x - prev[k][i])); if (dm < 1e-4) slide = Math.max(slide, d); }
     prev = r.feet; prevMF = mf;
@@ -48,11 +54,11 @@ window.renderRow = async function (job, file) {
   const W = job.w || 620, H = job.h || 540; R.setSize(W, H); cam.aspect = W / H;
   const c = job.cam || {}; cam.position.set(...(c.pos || [1.3, 1.3, 4.8])); cam.lookAt(...(c.look || [1.3, 0.95, 0])); cam.fov = c.fov || 42; cam.updateProjectionMatrix();
   foe.visible = !!job.foe;
-  const clips = clipsFromFile(THREE, file), mixer = new THREE.AnimationMixer(heroB), springs = makeSprings(THREE, heroB, KORE_SPRINGS);
+  const clips = clipsFromFile(THREE, file), mixer = new THREE.AnimationMixer(heroB), springs = makeSprings(THREE, heroB, SPRINGS[HERO.springs]);
   heroB.traverse((o) => { if (o.isBone) o.quaternion.identity(); });
   const clip = clips[job.move]; if (!clip) throw new Error('no clip ' + job.move);
   const act = mixer.clipAction(clip); act.setLoop(clip.userData.loop ? THREE.LoopRepeat : THREE.LoopOnce); act.clampWhenFinished = true; act.play();
-  const fx = fxMod && job.fx ? fxMod.makeKoreFx({ hero: heroB, scene, camera: cam, clips }) : null;
+  const fx = fxMod && job.fx ? fxMod[HERO.fx]({ hero: heroB, scene, camera: cam, clips }) : null;
   for (const o of extra) scene.remove(o); extra.length = 0;
   for (const [x, z] of job.others || []) { const o = foe.clone(); o.material = foe.material; o.position.set(x, 0.7, z); o.visible = true; scene.add(o); extra.push(o); }
   // what the fight tells her (Moon Faire's J.charge and J.game), set at given moments
@@ -87,7 +93,7 @@ window.compose = async function (o) {
     for (let i = 0; i < n; i++) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(i * w + 6, y + lab + h - 30, 78, 24); g.fillStyle = '#fff'; g.font = '16px sans-serif'; g.fillText(o.times[i].toFixed(2) + ' s', i * w + 12, y + lab + h - 12); }
     g.strokeStyle = '#2c2338'; g.lineWidth = 2; for (let i = 1; i < n; i++) { g.beginPath(); g.moveTo(i * w, y + lab); g.lineTo(i * w, y + lab + h); g.stroke(); }
   };
-  row(top, head, 'Moon Faire (Coven)'); row(bot, head + h + lab, 'Ours (Kore.glb)');
+  row(top, head, 'Moon Faire (Coven)'); row(bot, head + h + lab, 'Ours (' + HERO.name + '.glb)');
   return cv.toDataURL('image/png');
 };
 
@@ -120,3 +126,11 @@ window.restBones = function () {
 };
 window.footCheck = () => window.__footCheck;
 window.__ready = true;
+// for checking a retarget by numbers: our joints and hers (times S) after one frame
+window.__probe = function (f) {
+  RT.apply(f); const o = {}, v = new THREE.Vector3();
+  for (const n of ['upperArm_R', 'lowerArm_R', 'hand_R', 'upperArm_L', 'lowerArm_L', 'hand_L', 'chest', 'head', 'book']) { RT.bones[n].getWorldPosition(v); o[n] = v.toArray().map((x) => +(x / MF_SCALE).toFixed(3)); }
+  for (const n of ['uarmR', 'farmR', 'handR', 'uarmL', 'farmL', 'handL', 'spine3', 'head']) o['mf_' + n] = f.p[n].map((x) => +x.toFixed(3));
+  if (f.book) o.mf_book = f.book;
+  return o;
+};
