@@ -54,13 +54,14 @@ base = {
     'bell': plain(BELLS, True),
     'band': plain(box('back', -80, 80, 700, 728) & (S < 170) & (Vv < 160)),
     'tunic': plain(box('front', -28, 28, 500, 560)),
-    'skirt': plain(box('front', -45, 45, 188, 236) & ~GOLD & cool),   # the dark purple under-skirt between the cape's front corners
+    'skirt': plain(box('front', -90, 45, 175, 300) & cool & ~GOLD & (S > 40) & (Vv > 60)),   # the under-skirt and the tunic's skirt: the art's dusty plum panels between the cape's front corners (Chris: patterned plum, not dark)
     'sleeve': plain(box('front', -200, -150, 405, 440) | box('front', 150, 200, 405, 440)),
-    'leg': plain(box('front', -80, -45, 135, 190) | box('front', 45, 80, 135, 190)),
-    'boot': plain(box('front', -110, -40, 5, 90) | box('front', 40, 110, 5, 90)),
-    'bootCuff': plain(box('front', -100, -35, 98, 126) | box('front', 35, 100, 98, 126)),
+    'leg': plain((box('front', -80, -45, 145, 180) | box('front', 45, 80, 145, 180)) & (H >= 3) & (H <= 25) & (Vv > 70)),   # the bare legs under the skirt: pale, warm skin
+    'boot': plain((box('front', -110, -40, 5, 90) | box('front', 40, 110, 5, 90)) & (S > 60), True),   # (S > 60: not the background's grey at the edges; the bright orange highlights kept: Chris asked for them)
+    'sole': plain((box('front', -112, -40, 0, 12) | box('front', 40, 112, 0, 12) | box('side', -110, 60, 0, 12)) & (S > 70)),   # the sole: drop the grey of the background at its edges
+    'bootCuff': plain((box('front', -100, -35, 98, 126) | box('front', 35, 100, 98, 126)) & (S > 60)),
     'belt': plain(box('front', -70, -20, 470, 488) | box('front', 20, 36, 470, 488)),
-    'hand': plain((box('front', -205, -160, 335, 405) | box('front', 160, 205, 335, 405)) & (H >= 3) & (H <= 25) & (Vv > 130) & (S < 160)),   # the lit skin only: the art's hands are pale with soft shading
+    'hand': plain((box('front', -205, -160, 335, 405) | box('front', 160, 205, 335, 405)) & (H >= 3) & (H <= 25) & (Vv > 60) & (S < 200)),   # the skin, its shading included (Chris: warmer, with contrast)
     'gem': plain(box('front', -9, 9, 566, 590)),
     'dark': plain(box('front', -52, -38, 610, 650) | box('front', 38, 52, 610, 650)),
     'gold': plain(GOLD & CLOTH, True),
@@ -74,10 +75,12 @@ skin = pbox(650, 860, 600, 760) & ~pbox(735, 845, 640, 700) & (phsv[..., 0] >= 4
 base['face'] = {'cool': ramp(skin, src=prgb), 'warm': None, 'ws': 0}
 base['lip'] = {'cool': ramp(lips, src=prgb), 'warm': None, 'ws': 0}
 base['neck'] = base['face']
+# the game's chin under the hood: the face's own colours, deep in the hood's plum shadow
+pl = np.array([38, 20, 36]); base['faceShadow'] = {'cool': [[int(v) for v in np.array(c) * 0.3 + pl * 0.55] for c in base['face']['cool']], 'warm': None, 'ws': 0}
 # the lining: the undersides of the hems, warm and dark
 lin = base['cloth']['warm']; base['lining'] = {'cool': [[int(c * 0.55) for c in x] for x in base['cloth']['cool']], 'warm': [[int(c * 0.8) for c in x] for x in lin], 'ws': 0.5}
 
-FALLBACK = {'tskirt': 'cloth', 'drape': 'cloth', 'tierA': 'cloth', 'tierB': 'cloth', 'tierC': 'cloth', 'tierD': 'cloth', 'tierE': 'cloth', 'collar': 'cloth', 'cuff': 'sleeve', 'gold': 'gold'}
+FALLBACK = {'tskirt': 'skirt', 'bootTop': 'boot', 'cowl': 'cloth', 'drape': 'cloth', 'tierA': 'cloth', 'tierB': 'cloth', 'tierC': 'cloth', 'tierD': 'cloth', 'tierE': 'cloth', 'collar': 'cloth', 'cuff': 'sleeve', 'gold': 'gold'}
 groups = {k: v for k, v in base.items() if v and k != 'cloth'}
 for g, src in FALLBACK.items():
     if g not in groups: groups[g] = base[src]
@@ -88,7 +91,7 @@ pm = {v: cv2.imread(f'out/partmap_{v}.png', cv2.IMREAD_UNCHANGED) for v in CX}
 ids = json.load(open('out/group_ids.json')) if os.path.exists('out/group_ids.json') else None
 if ids and all(p is not None for p in pm.values()):
     for name, gi in ids.items():
-        if name in ('face', 'lip', 'neck', 'gem', 'lining', 'gold', 'hand', 'belt', 'skirt'): continue   # small parts: the hand-picked boxes are surer
+        if name in ('face', 'faceShadow', 'lip', 'neck', 'gem', 'lining', 'gold', 'hand', 'belt', 'skirt', 'leg', 'boot', 'bootTop', 'bootCuff', 'sole', 'tskirt'): continue   # small parts, and the boots (lit from the front in the art): the hand-picked boxes are surer
         sel = np.zeros_like(m)
         for v, img in pm.items():
             # the part map is drawn at 1 px per sheet px over x -240..240, y 0..860 (row 0 = y 860)

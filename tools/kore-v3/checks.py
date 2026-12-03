@@ -1,5 +1,5 @@
 """The checks against the art (plan step 7), on the exported game model.   python3 checks.py
-Needs: out/g_<view>.png and out/gm_<view>.png (from `node run.cjs build`), out/hem_<view>.png and out/ver_v1|v2|v3_<view>.png
+Needs: out/g_<view>.png and out/gm_<view>.png (from `node run.cjs build`), out/hem_<view>.png and out/ver_v1|v2|v3|v4_<view>.png
 (from `node run.cjs checks`), out/partmap_<view>.png, measure.json. Writes out/checks.json and prints a short table.
 """
 import os, json
@@ -48,10 +48,10 @@ for name, (aa_, mm_) in per.items():
     sa, sm = stats(np.concatenate(aa_).astype(float)), stats(np.concatenate(mm_).astype(float))
     if name in ('face', 'lip', 'neck'): continue   # in the game file the face is the hood's shadow, by Chris's choice
     if sa and sm and len(np.concatenate(aa_)) > 1500: R['per_part'][name] = {'art': sa, 'model': sm}
-# 5. squint test: shrink to 48 px wide, colour distance (Lab) inside the art's outline; v1, v2, v3
+# 5. squint test: shrink to 48 px wide, colour distance (Lab) inside the art's outline; v1, v2, v3, v4
 def small(img): return cv2.cvtColor(cv2.resize(img, (48, 86), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2LAB).astype(float)
 R['squint'] = {}
-for ver in ['v1', 'v2', 'v3']:
+for ver in ['v1', 'v2', 'v3', 'v4']:
     ds = []
     for v in V:
         p = f'out/ver_{ver}_{v}.png'

@@ -43,7 +43,7 @@ void main(){
   for (int i = 0; i < 3; i++) ln = max(ln, vEdge[i] * (1.0 - smoothstep(uLine * 0.4, uLine, d[i])));
   // 3. the real shadow (occlusion test), then glow and trim at the hem
   float occ = 1.0 - vAO;
-  t -= uAOk * occ * (mat == 3 ? 0.25 : 1.0); w -= 0.5 * occ;
+  t -= uAOk * occ * (mat == 3 ? 0.12 : 1.0); w -= 0.5 * occ;
   if (cloth) { float hb = 1.0 - smoothstep(HW * 0.2, HW * (0.9 + tri2 * 0.7), vHT.x); t += 0.20 * hb; w += 0.75 * hb; }
   if (lin) { t = t * 0.62 - 0.04; w = w * 0.5 + 0.45; ln *= 0.3; }
   t += ln * 0.13 * (cloth ? 1.0 : 0.6); w += ln * 0.2;
@@ -59,7 +59,7 @@ void main(){
     float g = 1.0 - smoothstep(1.6, 2.6, vHT.x);
     if (vDuv.x > -1.0 && uDecal > 0.5) g = max(g, texture2D(tGold, vDuv).r);
     if (uDecal > 0.5 && vPan.y > 11.0) { // the leaf spray lifted from the art, one on every broad pleat face, standing on the hem
-      float sw = min(vPan.y * 2.0 * 0.86, 112.0), sx = vPan.x / sw + 0.5, sy = (vHT.x - HW * 0.45) / (sw * 1.208);
+      float sw = min(vPan.y * 2.0 * 0.95, 120.0), sx = vPan.x / sw + 0.5, sy = (vHT.x - HW * 0.45) / (sw * 1.208);
       if (sx > 0.0 && sx < 1.0 && sy > 0.0 && sy < 1.0) g = max(g, texture2D(tSpray, vec2(sx, 1.0 - sy)).r); }
     float sh_ = HW * 1.15, sl = sh_ * 410.0 / 120.0, sv = 1.0 - (vHT.x - 2.5) / sh_;
     if (uDecal > 0.5 && sv > 0.0 && sv < 1.0 && mat == 0) g = max(g, texture2D(tVine, vec2(fract(vUV.x / sl + 0.37), sv)).r);
@@ -87,7 +87,7 @@ function geometry(S, layout, groups) {
     const g = groups.get(t.f.grp) ?? 0;
     // the gold motif lifted from the sheet: a cloth facet takes it from the one view it faces most squarely
     const qn = t.f.qn || N, isMotif = /^drape|^underskirt|^tunicSkirt/.test(t.f.part) && !t.f.lin;
-    const isSpray = /^tier|^tunicSkirt/.test(t.f.part) && !t.f.lin && t.f.pc != null && (t.f.pleat > 0 || t.f.panel);
+    const isSpray = /^tier|^tunicSkirt|^drape|^underskirt/.test(t.f.part) && !t.f.lin && t.f.pc != null && (t.f.rpan || t.f.pleat > 0 || t.f.panel);
     t.v.forEach((v, k) => {
       const o = i * 3 + k; pos.set([v.p.x, v.p.y, v.p.z], o * 3); tw.set([tt, ww], o * 2); bary[o * 3 + k] = 1;
       edge.set(t.f.e || [1, 1, 1], o * 3); alt.set(L.map(l => A2 / Math.max(l, 1e-6)), o * 3);
@@ -146,8 +146,8 @@ window.build = (o = {}) => {
     const a = ST.LO.charts.map(c => c.name).join(), b = ST.HI.charts.map(c => c.name).join(); if (a !== b) throw new Error('the detailed and game models do not share one chart list');
     meshHi = setMesh('hi', geometry(ST.HI, ST.layout, ST.groups)); hi = ST.HI.T.length; }
   const parts = {}; for (const t of ST.LO.T) parts[t.f.part] = (parts[t.f.part] || 0) + 1;
-  const cut = ST.LO.T.filter(t => t.f.cut).length;
-  return { lo: ST.LO.T.length, loGame: ST.LO.T.length - cut, hi, hiGame: ST.HI ? ST.HI.T.length - ST.HI.T.filter(t => t.f.cut).length : null, groups: names, parts, ms: Math.round(performance.now() - t0), atlasK: ST.layout && ST.layout.k, atlasH: ST.layout && ST.layout.usedH };
+  const cut = ST.LO.T.filter(t => t.f.cut === 1).length, cut2 = ST.LO.T.filter(t => t.f.cut === 2).length;
+  return { lo: ST.LO.T.length - cut2, loGame: ST.LO.T.length - cut, hi: ST.HI ? hi - ST.HI.T.filter(t => t.f.cut === 2).length : null, hiGame: ST.HI ? ST.HI.T.length - ST.HI.T.filter(t => t.f.cut === 1).length : null, groups: names, parts, ms: Math.round(performance.now() - t0), atlasK: ST.layout && ST.layout.k, atlasH: ST.layout && ST.layout.usedH };
 };
 window.groupIds = () => Object.fromEntries(ST.groups);
 
@@ -169,7 +169,8 @@ window.shot = (o) => {
   else { const k = o.k || 1; W = Math.round((o.x1 - o.x0) * k); H = Math.round((o.y1 - o.y0) * k); cam = orthoCam(o); }
   R.setSize(W, H, false);
   U.uMode.value = o.mode || 0; U.uDecal.value = o.decal ?? 1; U.uMottle.value = o.mottle ?? 0.1; U.uLine.value = o.line ?? 1.5;
-  setOn(o.only ? o.only.map(n => ST.groups.get(n)).filter(x => x != null) : null);
+  const hide = o.hide ?? (o.chin === false ? ['face', 'lip'] : ['faceShadow']);
+  setOn(o.only ? o.only.map(n => ST.groups.get(n)).filter(x => x != null) : [...ST.groups].filter(([n]) => !hide.includes(n)).map(([, g]) => g));
   const bg = o.mode === 2 || o.mode === 5 ? 0x000000 : o.mode === 3 || o.mode === 4 ? 0x0000ff : (o.bg ?? 0xd6d5d8);
   R.setClearColor(bg, 1); const g0 = U.uGrade.value; if (o.grade === 0) U.uGrade.value = 0;
   const sc = scenes[o.scene || 'lo']; sc.background = null; sc.overrideMaterial = (o.mode === 2 && o.scene === 'glb') ? WHITE : null;
@@ -287,7 +288,7 @@ window.exportGLB = async (o = {}) => {
   const key = new Map(), pos = [], uv = [], jo = [], we = [], index = [];
   let tris = 0;
   for (const t of S.T) {
-    if (t.f.cut && !o.chin) continue;
+    if (t.f.cut === 1 && !o.chin) continue; if (t.f.cut === 2 && o.chin) continue;
     for (const v of t.v) {
       const sk = (v.sk && v.sk.length ? v.sk : [[t.f.bone || 'chest', 1]]).map(([b, w]) => { if (!bi.has(b)) throw new Error('no bone ' + b); return [bi.get(b), w]; });
       const a = ST.layout.at(t.f.chart, v.uv || [0, 0]);
@@ -300,7 +301,7 @@ window.exportGLB = async (o = {}) => {
   }
   const img = Uint8Array.from(atob(o.jpeg), ch => ch.charCodeAt(0));
   const out = writeGLB({ mesh: { pos: new Float32Array(pos), uv: new Float32Array(uv), joints: new Uint8Array(jo), weights: new Float32Array(we), index: new Uint32Array(index) }, bones, image: img, mime: 'image/jpeg',
-    extras: { chin: !!o.chin, units: '1 = 842 turnaround pixels; feet at y = 0; facing +z', detailedTriangles: ST.HI ? ST.HI.T.filter(t => o.chin || !t.f.cut).length : null } });
+    extras: { chin: !!o.chin, units: '1 = 842 turnaround pixels; feet at y = 0; facing +z', detailedTriangles: ST.HI ? ST.HI.T.filter(t => o.chin ? t.f.cut !== 2 : t.f.cut !== 1).length : null } });
   let s = ''; for (let i = 0; i < out.length; i += 32768) s += String.fromCharCode.apply(null, out.subarray(i, i + 32768));
   return { b64: btoa(s), tris, verts: pos.length / 3, bones: bones.length };
 };

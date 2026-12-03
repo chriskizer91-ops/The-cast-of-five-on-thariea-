@@ -71,7 +71,7 @@ async function fitCmd(which) {
 if (require.main === module && process.argv[2] === 'fit') fitCmd(process.argv.slice(3)).catch(e => { console.error(e); process.exit(1); });
 
 // close-ups beside the art: node run.cjs close [hi] [ao]
-const CLOSE = [['hood', 'front', -115, 115, 585, 800], ['hoodS', 'side', -110, 120, 585, 800], ['handF', 'front', 135, 215, 320, 440], ['handS', 'side', -30, 70, 320, 440], ['handB', 'back', 135, 215, 320, 440], ['boot', 'front', 15, 135, 0, 150], ['bootS', 'side', -50, 120, 0, 150], ['chest', 'front', -100, 100, 420, 610], ['face', 'front', -42, 42, 606, 690]];
+const CLOSE = [['hood', 'front', -115, 115, 585, 800], ['hoodS', 'side', -110, 120, 585, 800], ['handF', 'front', 135, 215, 320, 440], ['handS', 'side', -30, 70, 320, 440], ['handB', 'back', 135, 215, 320, 440], ['boot', 'front', 15, 135, 0, 150], ['bootS', 'side', -50, 120, 0, 150], ['bootsF', 'front', -135, 135, -6, 164], ['bootsS', 'side', -130, 130, -6, 164], ['bootsB', 'back', -135, 135, -6, 164], ['chest', 'front', -100, 100, 420, 610], ['face', 'front', -42, 42, 606, 690]];
 async function closeCmd(args) {
   const { b, p, errs } = await open(); const hi = args.includes('hi');
   console.log(JSON.stringify(await p.evaluate(o => { const s = build(o); return { lo: s.lo, hi: s.hi }; }, { hi, chin: !args.includes('nochin'), atlas: false })));
@@ -98,7 +98,7 @@ async function buildCmd(args) {
   await views3(p, 'v', { scene: 'hi', k: 2 }); await views3(p, 'vm', { scene: 'lo', mode: 2 });
   lap('bake ' + JSON.stringify(await p.evaluate(() => bake({ size: 4096 }))));
   save('atlas.png', await p.evaluate(() => atlasPNG(2048)));
-  if (!fs.existsSync(path.join(CH, 'old/Kore-v2.glb'))) fs.copyFileSync(path.join(CH, 'Kore.glb'), path.join(CH, 'old/Kore-v2.glb'));
+  if (!fs.existsSync(path.join(CH, 'old/Kore-v3.glb'))) fs.copyFileSync(path.join(CH, 'Kore.glb'), path.join(CH, 'old/Kore-v3.glb'));   // keep the last version before writing the new one
   const files = {};
   for (const [name, chin, size] of [['Kore.glb', false, 2048], ['Kore-cutscene.glb', true, 4096]]) {
     const r = await p.evaluate(o => exportGLB(o), { chin, size, q: 0.9 });
@@ -123,6 +123,7 @@ async function buildCmd(args) {
   save('g_faceF.png', await (async () => { await p.evaluate(u => loadGLB(u), 'http://kore.local/assets/3d/characters/Kore.glb'); return p.evaluate(() => shotPNG({ scene: 'glb', view: 'front', x0: -110, x1: 110, y0: 580, y1: 800, k: 4 })); })());
   { const h = await p.evaluate(() => handInfo()); const t = h.wr.map((v, i) => v + h.d[i] * 22);
     for (const [nm, yaw, pitch] of [['handP1', 0.25, 0.05], ['handP2', 1.2, 0.1], ['handP3', -0.5, 0.2]]) save(`g_${nm}.png`, await p.evaluate(([t, yaw, pitch]) => shotPNG({ scene: 'glb', persp: { yaw, pitch, target: t, dist: 520, fov: 15 }, w: 600, h: 600 }), [t, yaw, pitch])); }
+  for (const [nm, yaw, pitch] of [['bootP1', 0.7, 0.25], ['bootP2', -0.6, 0.35], ['bootP3', 2.5, 0.25]]) save(`g_${nm}.png`, await p.evaluate(([yaw, pitch]) => shotPNG({ scene: 'glb', persp: { yaw, pitch, target: [60, 70, 30], dist: 900, fov: 15 }, w: 600, h: 600 }), [yaw, pitch]));
   for (const [nm, yaw, pitch] of [['hoodP1', 0.45, 0.12], ['hoodP2', -0.9, 0.25], ['hoodP3', 2.7, 0.2]]) save(`g_${nm}.png`, await p.evaluate(([yaw, pitch]) => shotPNG({ scene: 'glb', persp: { yaw, pitch, target: [0, 735, -5], dist: 1300, fov: 15 }, w: 700, h: 600 }), [yaw, pitch]));
   for (const [nm, view, x0, x1, y0, y1] of CLOSE) save(`gclose_${nm}.png`, await p.evaluate(o => shotPNG(o), { scene: 'glb', view, x0, x1, y0, y1, k: 4 }));
   fs.writeFileSync(path.join(OUT, 'files.json'), JSON.stringify(files, null, 1));
@@ -134,12 +135,12 @@ async function buildCmd(args) {
 }
 if (require.main === module && process.argv[2] === 'build') buildCmd(process.argv.slice(3)).catch(e => { console.error(e); process.exit(1); });
 
-// the checks: node run.cjs checks -> renders of v1, v2, v3 (from their files) and the model's hem lines, then checks.py
+// the checks: node run.cjs checks -> renders of v1, v2, v3, v4 (from their files) and the model's hem lines, then checks.py
 async function checksCmd() {
   const { b, p, errs } = await open();
   await p.evaluate(() => build({ hi: false, chin: false, atlas: false }));
   await views3(p, 'hem', { scene: 'lo', mode: 5 });
-  for (const [nm, f] of [['v1', 'old/Kore-v1.glb'], ['v2', 'old/Kore-v2.glb'], ['v3', 'Kore.glb']]) {
+  for (const [nm, f] of [['v1', 'old/Kore-v1.glb'], ['v2', 'old/Kore-v2.glb'], ['v3', 'old/Kore-v3.glb'], ['v4', 'Kore.glb']]) {
     console.log(nm, JSON.stringify(await p.evaluate(u => loadGLB(u), `http://kore.local/assets/3d/characters/${f}`)));
     await views3(p, `ver_${nm}`, { scene: 'glb', k: 2 }); await views3(p, `ver_${nm}m`, { scene: 'glb', mode: 2 });
   }

@@ -34,8 +34,9 @@ export class Soup {
   }
   quad(a, b, c, d, f = {}, flip = false) { // a-b top, d-c bottom; the diagonal is a faint line
     const k = f.diag ?? 0.35, E = f.E || [1, 1, 1, 1];
-    if (!flip) { this.tri(a, b, c, { ...f, e: [E[1], k, E[0]] }); this.tri(a, c, d, { ...f, e: [E[2], E[3], k] }); }
-    else { this.tri(a, b, d, { ...f, e: [k, E[3], E[0]] }); this.tri(b, c, d, { ...f, e: [E[2], k, E[1]] }); }
+    const L2 = f.lt2 || null; // lt2: which half of the game's quad each of the two triangles falls in (the detailed model's tiny facets)
+    if (!flip) { this.tri(a, b, c, { lt: 0, ...f, ...(L2 ? { lt: L2[0] } : {}), e: [E[1], k, E[0]] }); this.tri(a, c, d, { lt: 1, ...f, ...(L2 ? { lt: L2[1] } : {}), e: [E[2], E[3], k] }); }
+    else { this.tri(a, b, d, { lt: 0, ...f, ...(L2 ? { lt: L2[0] } : {}), e: [k, E[3], E[0]] }); this.tri(b, c, d, { lt: 1, ...f, ...(L2 ? { lt: L2[1] } : {}), e: [E[2], k, E[1]] }); }
   }
   // her right side: a mirror copy of everything from index i0 on, with its own charts and the _L bones swapped for _R
   mirrorX(i0 = 0) {
@@ -107,7 +108,8 @@ export function freshChart(S) {
 export function loft(S, o) {
   freshChart(S);   // every tube gets its own paint island (tubes all start at u = 0, so two in one island would paint over each other)
   let { radius } = o; if (radius.length === 1) radius = [radius[0], radius[0]];
-  const { spine, sides = 8, rings = 8, jitter = 0.05, seed = 1, cap = true, sx = 1, sz = 1, f = {}, up0 = null, skin = null, twist = 0, stagger = true } = o;
+  const { spine, sides = 8, rings = 8, jitter = 0.05, seed = 1, cap = true, sx = 1, sz = 1, f = {}, up0 = null, skin = null, twist = 0, stagger = true, sq = 1 } = o;
+  const sp = c => sq === 1 ? c : Math.sign(c) * Math.abs(c) ** sq;   // sq < 1: a squarer section (a boxy toe)
   const P = [], R = [];
   for (let i = 0; i <= rings; i++) { const t = i / rings; P.push(V(...crom(spine, t))); const r = crom(radius.map(r => Array.isArray(r) ? r : [r, r]), t); R.push(r); }
   let nrm = up0 ? V(...up0) : V(1, 0, 0); const ringPts = [], ringBin = [];
@@ -120,7 +122,7 @@ export function loft(S, o) {
     const pts = [], sk = skin ? skin(i / rings) : undefined;
     for (let k = 0; k <= sides; k++) {
       const kk = k % sides, a = (kk + (stagger ? (i % 2) * 0.5 : 0)) / sides * Math.PI * 2 + twist * i / rings, jr = 1 + (hash(seed, i, kk) - 0.5) * 2 * jitter;
-      const q = P[i].clone().add(nrm.clone().multiplyScalar(Math.cos(a) * R[i][0] * jr * sx)).add(bin.clone().multiplyScalar(Math.sin(a) * R[i][1] * jr)); q.z = P[i].z + (q.z - P[i].z) * sz;
+      const q = P[i].clone().add(nrm.clone().multiplyScalar(sp(Math.cos(a)) * R[i][0] * jr * sx)).add(bin.clone().multiplyScalar(sp(Math.sin(a)) * R[i][1] * jr)); q.z = P[i].z + (q.z - P[i].z) * sz;
       if (k < sides) pts.push({ p: q, uv: [(k + (stagger ? (i % 2) * 0.5 : 0)) / sides * 2 * Math.PI * Rm, Ls[i]], sk });
       else pts.push({ ...pts[0], uv: [(sides + (stagger ? (i % 2) * 0.5 : 0)) / sides * 2 * Math.PI * Rm, Ls[i]] }); // the seam: same corner, the far end of the chart
     }
@@ -153,7 +155,7 @@ export function loft(S, o) {
 export function fan(S, o) {
   const { top, hem, out, creases, depth = 6, rows = [0, 0.5, 1], flare = () => 0, f = {}, shadowTop, uvScale = 1, tall = 0.35, decal, skin } = o;
   const cols = creases.map((c, ci) => {
-    const T = top(c.s), H = hem(c.s), n = out(c.s), len = T.distanceTo(H);
+    const T = top(c.s), H = hem(c.s), n = out(c.s); if (c.drop) H.y -= c.drop; const len = T.distanceTo(H);
     return rows.map(v => {
       const p = T.clone().lerp(H, v).add(n.clone().multiplyScalar(flare(v, c.s) + c.off * (c.depth ?? depth) * 0.5 * lerp(tall, 1, v)));
       return { p, uv: [0, 0], hem: (1 - v) * len, top: shadowTop ? shadowTop(c.s, p) : v * len, len, v, s: c.s, sk: skin ? skin(c.s, v) : undefined };
@@ -163,6 +165,17 @@ export function fan(S, o) {
   const outRef = s => { const T = top(s), H = hem(s); return out(s).clone(); };
   // each face's span along the hem (a face can be split into several columns): its centre and half width carry the leaf-spray stamp
   const R = rows.length - 1, span = []; { let fc = -1; for (let ci = 0; ci < cols.length - 1; ci++) { if (!creases[ci].mid) { fc++; span[fc] = { u0: cols[ci][R].uv[0], panel: creases[ci].panel && ci === 0 }; } span[fc].u1 = cols[ci + 1][R].uv[0]; } }
+  // with o.ridgePanels, a stamp stands on every ridge and spans the two faces either side of it (valley to valley), as in the art
+  const rp = []; if (o.ridgePanels) {
+    const U = ci => cols[ci][R].uv[0], main = creases.map((c, i) => c.mid ? -1 : i).filter(i => i >= 0);
+    for (let ci = 0; ci < cols.length - 1; ci++) {
+      let l = ci; while (l > 0 && creases[l].mid) l--; let r = ci + 1; while (r < creases.length - 1 && creases[r].mid) r++;
+      const ridge = creases[l].off > 0 ? l : creases[r].off > 0 ? r : -1; if (ridge < 0) { rp[ci] = null; continue; }
+      const k = main.indexOf(ridge), pv = k > 0 ? main[k - 1] : -1, nv = k < main.length - 1 ? main[k + 1] : -1;
+      const w0 = pv >= 0 ? U(ridge) - U(pv) : (ridge === 0 ? (nv >= 0 ? U(nv) - U(ridge) : 0) : 0), w1 = nv >= 0 ? U(nv) - U(ridge) : w0;
+      rp[ci] = { pc: U(ridge), ph: Math.max(w0, w1) };
+    }
+  }
   let face = -1;
   for (let ci = 0; ci < cols.length - 1; ci++) {
     const A = cols[ci], B = cols[ci + 1], c0 = creases[ci], c1 = creases[ci + 1];
@@ -171,7 +184,8 @@ export function fan(S, o) {
     const ob = outRef((c0.s + c1.s) / 2);
     for (let r = 0; r < rows.length - 1; r++) {
       const E = [r === 0 ? 0.6 : 0.25, c1.line ?? (c1.off > 0 ? 1 : 0.15), r === rows.length - 2 ? 0 : 0.25, c0.line ?? (c0.off > 0 ? 1 : 0.15)];
-      const sp = span[face], g = { ...f, E, out: ob, pleat: c0.flat ? 0 : Math.sign(kind), panel: c0.panel || 0, row: r, col: face, pc: sp.panel ? 0 : (sp.u0 + sp.u1) / 2, ph: sp.panel ? sp.u1 : (sp.u1 - sp.u0) / 2 };
+      const sp = span[face], g = { ...f, E, out: ob, pleat: c0.flat ? 0 : Math.sign(kind), panel: c0.panel || 0, row: r, col: face, ci, pc: sp.panel ? 0 : (sp.u0 + sp.u1) / 2, ph: sp.panel ? sp.u1 : (sp.u1 - sp.u0) / 2 };
+      if (o.ridgePanels) { if (rp[ci]) { g.pc = rp[ci].pc; g.ph = rp[ci].ph; g.rpan = 1; } else { g.pc = null; g.ph = 0; } }
       if (!o.sub) { S.quad(A[r], B[r], B[r + 1], A[r + 1], g, (ci + r) % 2 === 1); continue; }
       const a = A[r], b = B[r], c = B[r + 1], d = A[r + 1], wid = Math.max(a.p.distanceTo(b.p), d.p.distanceTo(c.p)), hgt = Math.max(a.p.distanceTo(d.p), b.p.distanceTo(c.p));
       const bev = Math.min(0.3, 1.6 / Math.max(wid, 1e-3)), us = [0], r0 = (c0.line ?? (c0.off > 0 ? 1 : 0)) > 0.5, r1 = (c1.line ?? (c1.off > 0 ? 1 : 0)) > 0.5;
@@ -188,16 +202,21 @@ export function fan(S, o) {
       for (let i = 0; i < us.length - 1; i++) for (let jv = 0; jv < nv; jv++) {
         const ridge = (r0 && i === 0) || (r1 && i === us.length - 2);
         const EE = [jv === 0 ? E[0] : 0, i === us.length - 2 ? E[1] : 0, jv === nv - 1 ? E[2] : 0, i === 0 ? E[3] : 0];
-        S.quad(P[i][jv], P[i + 1][jv], P[i + 1][jv + 1], P[i][jv + 1], { ...g, E: EE, diag: 0, micro: 1, ridge, qn, mi: i * 131 + jv }, (i + jv) % 2 === 1);
+        // each tiny triangle takes the tone of the game triangle its centre falls in, and the tiny diagonals run the same way as the game's,
+        // so the game triangles' even facets come through cleanly (a whole tiny square per half drew a mosaic of squares)
+        const fl = (ci + r) % 2 === 1, x0 = us[i], x1 = us[i + 1], y0 = jv / nv, y1 = (jv + 1) / nv;
+        const side = (fx, fy) => fl ? (fx + fy < 1 ? 0 : 1) : (fx > fy ? 0 : 1);
+        const lt2 = fl ? [side((x0 + x1 + x0) / 3, (y0 + y0 + y1) / 3), side((x1 + x1 + x0) / 3, (y0 + y1 + y1) / 3)] : [side((x0 + x1 + x1) / 3, (y0 + y0 + y1) / 3), side((x0 + x1 + x0) / 3, (y0 + y1 + y1) / 3)];
+        S.quad(P[i][jv], P[i + 1][jv], P[i + 1][jv + 1], P[i][jv + 1], { ...g, E: EE, diag: 0, micro: 1, ridge, qn, mi: i * 131 + jv, lt: lt2[0], lt2 }, fl);
       }
     }
   }
   return cols;
 }
-export function splitFaces(cr, k = 2, minGap = 0) {
+export function splitFaces(cr, k = 2, minGap = 0, both = false) {
   if (k < 2) return cr; const out = [];
   for (let i = 0; i < cr.length; i++) { out.push(cr[i]); const a = cr[i], b = cr[i + 1]; if (!b) break;
-    if (b.off - a.off > 0 && b.s - a.s > minGap) for (let j = 1; j < k; j++) { const t = j / k; out.push({ s: lerp(a.s, b.s, t), off: lerp(a.off, b.off, t), depth: lerp(a.depth ?? b.depth ?? 0, b.depth ?? a.depth ?? 0, t) || undefined, line: 0, mid: 1, panel: a.panel, flat: a.flat }); } }
+    if ((both ? b.off !== a.off || a.flat : b.off - a.off > 0) && b.s - a.s > minGap) for (let j = 1; j < k; j++) { const t = j / k; out.push({ s: lerp(a.s, b.s, t), off: lerp(a.off, b.off, t), drop: lerp(a.drop || 0, b.drop || 0, t), depth: lerp(a.depth ?? b.depth ?? 0, b.depth ?? a.depth ?? 0, t) || undefined, line: 0, mid: 1, panel: a.panel, flat: a.flat }); } }
   return out;
 }
 const mix2 = (a, b, c, d, x, y, k) => lerp(lerp(a[k], b[k], x), lerp(d[k], c[k], x), y);

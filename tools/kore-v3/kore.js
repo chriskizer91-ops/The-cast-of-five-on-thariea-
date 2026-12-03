@@ -10,6 +10,7 @@ const pos = x => Math.max(0, x);
 // ------------------------------------------------------------------ the numbers (defaults; fit.js writes better ones to measure.json)
 export const P0 = {
   horn: { dx: 0, dy: 0, dz: 0, s: 1, r: 1 },
+  cowl: { folds: 11, topTh: 0.75, hemTh: 0.18, topR: [48, 50], topY: 690, topZ: 14, hemR: [98, 80], hemY: [582, 600], hemZ: 10 },
   hood: { bandY: 706, peak: 72, rx: 82, rzF: 58, rzB: 58, zc: -15, hemR: 94, hemF: 674, hemS: 628, hemB: 606, hemZF: 95, hemZB: 85 },
   tiers: [
     { n: 'A', zc: 0, Rx: 108, Rzb: 74, Rzf: 70, xc: 30, yV: 536, yC: 560, yS: 554, yF: 574, yFC: 556, op: 3.06, top: [632, 40, 38], pw: 30, hemW: 13 },
@@ -113,8 +114,22 @@ function drape(S, P) {
   const skin = (s, v) => { const th = s * PI, wf = pos(Math.cos(th)), wb = pos(-Math.cos(th)), ws = Math.sin(th); const t = wf + wb + ws; const sway = [['hood_F', wf / t], ['hood_B', wb / t], ['hood_L', ws / t]]; const k = sst(0.1, 1, v); return mixSk([[[['head', 1]], 1 - k], [sway, k]]); };
   S.part('drape', { mat: MAT.cloth, grp: 'drape', dens: 3, bone: 'head' }); const i0 = S.T.length;
   fan(S, { top: s => drapeTop(s * PI), hem: s => drapeHem(s * PI), out: s => { const p = drapeHem(s * PI); return V(p.x, 0, p.z - 5).normalize(); }, creases: splitFaces(cr, 4), depth: 10, tall: 0.4, sub: S.sub,
-    rows: [0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.7, 0.8, 0.88, 0.95, 1], flare: v => -5 * Math.sin(v * PI) + 6 * sst(0.72, 1, v), skin, f: { hemW: 16, trimW: 1.6 } });
+    rows: [0, 0.09, 0.18, 0.27, 0.36, 0.45, 0.54, 0.62, 0.7, 0.77, 0.84, 0.9, 0.95, 1], flare: v => -5 * Math.sin(v * PI) + 6 * sst(0.72, 1, v), skin, f: { hemW: 16, trimW: 1.6, triK: 0.3 } });
   S.lining(i0, 0.5, { grp: 'lining' });
+}
+// the cowl: the hood proper, under the pleated veil. It wraps the face, falls to the shoulders and meets at the brooch (the art's front and side).
+// s: 0 = its front edge beside the face .. 1 = the centre back; built for her left, mirrored. Its inside (the lining) is the dark round the face.
+function cowl(S, P) {
+  const c = P.cowl;
+  S.part('cowl', { mat: MAT.cloth, grp: 'cowl', dens: 2, bone: 'head' }); const i0 = S.T.length;
+  const cr = []; const N = c.folds; for (let k = 0; k <= N; k++) cr.push({ s: k / N, off: k === 0 || k === N ? 0 : k % 2 ? 1 : -1, line: k === 0 ? 1 : undefined });
+  const thT = s => lerp(c.topTh, PI, s), thH = s => lerp(c.hemTh, PI, s);
+  fan(S, { top: s => V(c.topR[0] * Math.sin(thT(s)), c.topY, c.topZ + c.topR[1] * Math.cos(thT(s))),
+    hem: s => V(c.hemR[0] * Math.sin(thH(s)) * (1 - 0.12 * sst(0.75, 1, s)), lerp(c.hemY[0], c.hemY[1], sst(0, 0.45, s)), c.hemZ + c.hemR[1] * Math.cos(thH(s))),
+    out: s => V(Math.sin(thH(s)), 0.25, Math.cos(thH(s))).normalize(), creases: splitFaces(cr, 2, 0, true), depth: 4, tall: 0.4, ridgePanels: true,
+    rows: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.79, 0.87, 0.94, 1], flare: (v, s) => 3 * Math.sin(v * PI) - 24 * Math.sin(v * PI) ** 0.7 * (1 - sst(0, 0.35, s)), sub: S.sub,
+    skin: (s, v) => mixSk([[[['head', 1]], 1 - sst(0.3, 0.9, v)], [[['chest', 1]], sst(0.3, 0.9, v)]]), f: { hemW: 9, trimW: 1.6 } });
+  S.lining(i0, 0.5, { grp: 'lining', dens: 1 });
 }
 function faceAndInside(S, P, chin) {
   // the dark inside of the hood behind the face: in the game this is all one sees under the veil
@@ -122,15 +137,17 @@ function faceAndInside(S, P, chin) {
   // a shell round the back and sides of the head, open at the front, its inside facing the face
   { const cr = []; for (let k = 0; k <= 16; k++) cr.push({ s: k / 16, off: 0 });
     const th = s => (s - 0.5) * 2 * 0.86 * PI + PI; // round the back, from her right front to her left front
-    fan(S, { top: s => V(60 * Math.sin(th(s)), 730, -8 + 50 * Math.cos(th(s))), hem: s => V(66 * Math.sin(th(s)), 596, 6 + 58 * Math.cos(th(s))), out: s => V(-Math.sin(th(s)), 0, -Math.cos(th(s))),
+    fan(S, { top: s => V(44 * Math.sin(th(s)), 712, 14 + 40 * Math.cos(th(s))), hem: s => V(40 * Math.sin(th(s)), 606, 26 + 40 * Math.cos(th(s))), out: s => V(-Math.sin(th(s)), 0, -Math.cos(th(s))),
       creases: cr, depth: 0, rows: [0, 0.5, 1], sub: 0, skin: () => [['head', 1]], f: { hemW: 0 } }); }
   if (S.hi) S.subdivide(i0, S.sub * 2, 0.3);
+  // the cut-scene chin and lips (lit), and the game's chin: the same shape in deep shadow (Chris: "the shadow of a chin instead of an empty space")
+  lowerFace(S, P, true);
   if (chin) lowerFace(S, P);
 }
 // the lower face for cut scenes: chin, jaw, lips and the tip of the nose, as a fine faceted shell (switchable, off in the game)
-function lowerFace(S, P) {
-  // the head's centre line is at z = 22; the jaw is an egg narrowing to the chin. Around: a from -1.9 (her right cheek) to 1.9 rad.
-  const zc = 22, Y0 = 613, Y1 = 678, NA = 56, NY = 52;
+function lowerFace(S, P, shadow = false) {
+  // the head's centre line is at z = 44 (the art's side view puts the nose about 77 px in front of the body's centre); the jaw is an egg narrowing to the chin. Around: a from -1.9 (her right cheek) to 1.9 rad.
+  const zc = 44, Y0 = 613, Y1 = 678, NA = shadow ? 26 : 56, NY = shadow ? 22 : 52;
   const RK = [[612, 0], [614, 6.5], [618, 12], [624, 16.5], [632, 20.5], [642, 23.5], [656, 26], [670, 27.5], [684, 28]];   // a rounded chin, as in the portrait
   const rad = y => { const u = clamp((y - 612) / 72, 0, 1); let k = 1; while (k < RK.length - 1 && RK[k][0] < y) k++; const a = RK[k - 1], b = RK[k], t = clamp((y - a[0]) / (b[0] - a[0]), 0, 1); return lerp(a[1], b[1], t * t * (3 - 2 * t)) * 0.5 + lerp(a[1], b[1], t) * 0.5; };  // jaw half-width by height, read off the turnaround's face
   const dep = y => 0.92;   // front-back squash
@@ -139,7 +156,7 @@ function lowerFace(S, P) {
     const ym = 645.9 + 0.018 * x * x, bow = 0.5 * Math.exp(-((x / 2.2) ** 2));
     return 2.3 * g(0, 648.4 + 0.012 * x * x + bow * 0.4, 9.5, 2.3) + 2.8 * g(0, 643.2 + 0.01 * x * x, 8.2, 2.7) - 1.6 * Math.exp(-((x / 10) ** 2) - (((y - ym) / 0.8) ** 2)) + 1.4 * g(0, 630, 9, 5.5) - 0.8 * g(0, 637.5, 10, 2.2)
       + 3.8 * g(0, 661, 5.2, 5.5) + 0.6 * Math.exp(-((x / 2.2) ** 2)) * sst(650.5, 653, y) * (1 - sst(655, 658, y)); };
-  S.part('face', { mat: MAT.skin, grp: 'face', dens: 6, bone: 'head', cut: 1 }); const i0 = S.T.length; const G = [];
+  S.part(shadow ? 'faceShadow' : 'face', { mat: MAT.skin, grp: shadow ? 'faceShadow' : 'face', dens: shadow ? 2 : 6, bone: 'head', cut: shadow ? 2 : 1 }); const i0 = S.T.length; const G = [];
   for (let j = 0; j <= NY; j++) { const y = lerp(Y0, Y1, j / NY), r = rad(y), row = [];
     for (let i = 0; i <= NA; i++) { const a = lerp(-1.9, 1.9, i / NA), x = r * Math.sin(a), z0 = r * dep(y) * Math.cos(a); const b = bump(x, y) * sst(-0.2, 0.6, Math.cos(a));
       row.push({ p: V(x, y, zc + z0 + b), uv: [a * 30, y], sk: [['head', 1]] }); }
@@ -152,7 +169,7 @@ function lowerFace(S, P) {
       || (lx > 0 && mid.y < ym && mid.y > ym - 4.2 * Math.sqrt(lx)));
     // a smooth normal for the paint (the skin is shaded softly, like the portrait; the shape keeps its fine facets)
     const q = (jj, ii) => G[clamp(jj, 0, NY)][clamp(ii, 0, NA)].p, sn = V().subVectors(q(j, i + 2), q(j, i - 1)).cross(V().subVectors(q(j + 2, i), q(j - 1, i))).normalize(); if (sn.z < 0 && Math.abs(sn.z) > Math.abs(sn.x)) sn.negate();
-    S.quad(a, b, c, d, { sn, out: V(mid.x, 0, mid.z - zc + 4), mat: lipish ? MAT.lip : MAT.skin, grp: lipish ? 'lip' : 'face', E: [0.12, 0.12, 0.12, 0.12], diag: 0.08 }, (i + j) % 2 === 1);
+    S.quad(a, b, c, d, { sn, out: V(mid.x, 0, mid.z - zc + 4), mat: lipish && !shadow ? MAT.lip : MAT.skin, grp: shadow ? 'faceShadow' : lipish ? 'lip' : 'face', E: [0.12, 0.12, 0.12, 0.12], diag: 0.08 }, (i + j) % 2 === 1);
   }
   if (S.hi) S.subdivide(i0, S.sub * 0.5, 0.04);
 }
@@ -162,7 +179,9 @@ function tierFns(T) {
   const phc = Math.asin(Math.min(0.99, T.xc / T.Rx)), op = T.op, phFC = op - 0.16;
   const hemY = pw([[0, T.yV], [phc, T.yC], [PI / 2, T.yS], [lerp(PI / 2, phFC, 0.55), lerp(T.yS, T.yFC, 0.25) + 6], [phFC, T.yFC], [op, T.yF]]);
   const zc = T.zc || 0, hemPt = ph => V(T.Rx * Math.sin(ph), hemY(ph), zc + (ph < PI / 2 ? -T.Rzb * Math.cos(ph) : -T.Rzf * Math.cos(ph)));
-  const topPt = ph => V(T.top[1] * Math.sin(ph), T.top[0], zc * 0.5 - T.top[2] * Math.cos(ph) * (ph < PI / 2 ? 1 : 0.85));
+  // toward the front the top line runs on round to near the centre, so the opening's edge slants out and down to the front corner (the art's big front points)
+  const opT = Math.max(op, T.opT ?? 3.0), tph = ph => ph + (opT - op) * sst(PI / 2, op, ph);
+  const topPt = ph0 => { const ph = tph(ph0); return V(T.top[1] * Math.sin(ph), T.top[0], zc * 0.5 - T.top[2] * Math.cos(ph) * (ph < PI / 2 ? 1 : 0.85)); };
   return { phc, op, hemPt, topPt, T };
 }
 // a tier's top line must stay under the tier above it (else it pokes through, as the fifth did through the fourth at the back)
@@ -175,14 +194,20 @@ function tuck(F, up) {
 }
 function tier(S, P, i) {
   const T = P.tiers[i], up = i ? P.tiers[i - 1] : null, upF = up ? tierFns(up) : null, { phc, op, hemPt, topPt } = tuck(tierFns(T), upF);
-  const cr = [{ s: 0, off: 1, flat: 1, panel: 1, line: 0 }, { s: phc, off: 1, line: 1 }, { s: phc + 0.02, off: -1 }];
-  // walk the hem and drop a knife pleat every `pw` px; toward the front opening the pleats widen and flatten (the art's front panels are broad)
-  const wide = ph => 1 + (T.fw ?? 1.3) * sst(PI / 2 + 0.25, op - 0.2, ph);
-  let len = 0; const M = 240, acc = [0]; for (let k = 1; k <= M; k++) { const a = lerp(phc, op, k / M), b = lerp(phc, op, (k - 1) / M); len += hemPt(a).distanceTo(hemPt(b)) / wide((a + b) / 2); acc.push(len); }
-  const at = d => { let k = 1; while (k < M && acc[k] < d) k++; return lerp(phc, op, (k - 1 + (d - acc[k - 1]) / (acc[k] - acc[k - 1])) / M); };
-  const n = Math.max(3, Math.round(len / T.pw));
-  for (let k = 0; k < n; k++) { const a = at(len * (k + 0.74) / n), b = at(len * (k + 1) / n), dp = 10 * (1 - 0.55 * sst(PI / 2 + 0.25, op - 0.2, a));
-    cr.push({ s: a, off: 1, depth: dp }); cr.push({ s: b, off: k === n - 1 ? 0 : -1, line: k === n - 1 ? 1 : undefined, depth: dp }); }
+  // accordion pleats, as in the art: a ridge down the centre back, then a ridge every `pw2` px along the hem with a valley halfway.
+  // The valleys' hems ride up (the zigzag hem); every ridge carries a point and, in the paint, a leaf spray along it.
+  const pw2 = T.pw * 1.75, zig = 0.28 * pw2, c0w = 0.75;
+  const wide = ph => 1 + 0.4 * (T.fw ?? 1.3) * sst(PI / 2 + 0.25, op - 0.2, ph);
+  let len = 0; const M = 300, acc = [0]; for (let k = 1; k <= M; k++) { const a = op * k / M, b = op * (k - 1) / M; len += hemPt(a).distanceTo(hemPt(b)) / wide((a + b) / 2); acc.push(len); }
+  const at = d => { let k = 1; while (k < M && acc[k] < d) k++; return op * (k - 1 + clamp((d - acc[k - 1]) / Math.max(1e-6, acc[k] - acc[k - 1]), 0, 1)) / M; };
+  const dpAt = ph => 14 * (1 - 0.4 * sst(PI / 2 + 0.25, op - 0.2, ph));
+  const cr = [{ s: 0, off: 1, depth: dpAt(0), line: 0 }];
+  for (let kk = 0; ; kk++) {
+    const dv = (c0w + kk) * pw2, dr = (c0w + kk + 0.5) * pw2;
+    if (dv > len - 0.3 * pw2) break; cr.push({ s: at(dv), off: -1, drop: -zig, depth: dpAt(at(dv)) });
+    if (dr > len - 0.3 * pw2) break; cr.push({ s: at(dr), off: 1, depth: dpAt(at(dr)) });
+  }
+  cr.push({ s: op, off: 0, line: 1, depth: dpAt(op) });
   const shadowTop = upF ? (ph, p) => upF.hemPt(clamp(ph, 0, upF.op)).y - p.y : null;
   const par = T.n < 'D' ? 'chest' : 'hips';
   const skin = (ph, v) => {
@@ -193,8 +218,8 @@ function tier(S, P, i) {
     const k = sst(0.05, 1, v) * 0.9; return mixSk([[base, 1 - k], [sway, k]]);
   };
   S.part('tier' + T.n, { mat: MAT.cloth, grp: 'tier' + T.n, dens: 2, bone: par }); const i0 = S.T.length;
-  fan(S, { top: topPt, hem: hemPt, out: ph => { const p = hemPt(ph); return V(p.x / T.Rx / T.Rx, 0, (p.z - (T.zc || 0)) / (ph < PI / 2 ? T.Rzb : T.Rzf) / (ph < PI / 2 ? T.Rzb : T.Rzf)).normalize(); }, creases: splitFaces(cr, 5), depth: 10, tall: 0.3,
-    rows: [0, 0.09, 0.18, 0.27, 0.36, 0.45, 0.53, 0.61, 0.69, 0.77, 0.84, 0.9, 0.95, 1], flare: v => -7 * Math.sin(v * PI) + 5 * sst(0.75, 1, v), shadowTop, sub: S.sub, skin,
+  fan(S, { top: topPt, hem: hemPt, out: ph => { const p = hemPt(ph); return V(p.x / T.Rx / T.Rx, 0, (p.z - (T.zc || 0)) / (ph < PI / 2 ? T.Rzb : T.Rzf) / (ph < PI / 2 ? T.Rzb : T.Rzf)).normalize(); }, creases: splitFaces(cr, 2, 0, true), depth: 14, tall: 0.3, ridgePanels: true,
+    rows: [0, 0.07, 0.14, 0.21, 0.28, 0.35, 0.42, 0.49, 0.555, 0.62, 0.68, 0.74, 0.795, 0.845, 0.89, 0.93, 0.965, 1], flare: v => -7 * Math.sin(v * PI) + 5 * sst(0.75, 1, v), shadowTop, sub: S.sub, skin,
     f: { hemW: T.hemW, trimW: 2.2, tier: T.n } });
   S.lining(i0, 0.6, { grp: 'lining', dens: 1 });
 }
@@ -218,10 +243,10 @@ function tunic(S, P) {
   if (S.hi) S.subdivide(i0, S.sub * 1.3, 0.25);
   // the tunic's skirt: a pleated sheet from the waist to above the knees, the cape's cloth with its leaf sprays (the art's front)
   S.part('tunicSkirt', { mat: MAT.cloth, grp: 'tskirt', dens: 1.6, bone: 'hips' }); i0 = S.T.length;
-  const cr = []; const N = 10; for (let k = 0; k <= N; k++) cr.push({ s: k / N, off: k % 2 ? -1 : 1, panel: k === 0 ? 1 : 0 });
+  const cr = []; const N = 10; for (let k = 0; k <= N; k++) cr.push({ s: k / N, off: k % 2 ? -1 : 1, drop: k % 2 ? -16 : 0 });   // pointed panels, as the art's front
   const hemY = s => lerp(t.hemF, t.hemS, sst(0.6, 1, s)) - 12 * Math.sin(s * PI * 1.0) * 0; // s: 0 front .. 1 back
   fan(S, { top: s => V(t.R[1] * Math.sin(s * PI), t.waist, zc + t.Rz[1] * Math.cos(s * PI)), hem: s => V((t.R[1] + 45) * Math.sin(s * PI), hemY(s), zc + (t.Rz[1] + 40) * Math.cos(s * PI)),
-    out: s => V(Math.sin(s * PI), 0, Math.cos(s * PI)), creases: splitFaces(cr, 3), depth: 7, tall: 0.3, rows: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 1], sub: S.sub,
+    out: s => V(Math.sin(s * PI), 0, Math.cos(s * PI)), creases: splitFaces(cr, 2, 0, true), depth: 9, tall: 0.3, ridgePanels: true, rows: [0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.71, 0.81, 0.9, 1], sub: S.sub,
     skin: (s, v) => mixSk([[[['hips', 1]], 1 - v * 0.8], [[[s < 0.5 ? 'skirt_F' : 'skirt_B', 1]], v * 0.4], [[['thigh_L', 1]], v * 0.4]]), f: { hemW: 8, trimW: 1.2 } });
   S.lining(i0, 0.5, { grp: 'lining', dens: 0.6 });
   // buttons down the front
@@ -291,38 +316,63 @@ function legsAndBoots(S, P) {
   loft(S, { spine: [L.hip, [lerp(L.hip[0], L.knee[0], 0.5), lerp(L.hip[1], L.knee[1], 0.5), L.hip[2]], L.knee, [lerp(L.knee[0], L.ank[0], 0.5), lerp(L.knee[1], L.ank[1], 0.5), L.knee[2]], L.ank], radius: [L.r[0] + 4, L.r[0], L.r[1], L.r[1] - 1, L.r[2]], sides: 14, rings: 12, jitter: 0.03, seed: 31, cap: false,
     skin: t => mixSk([[[['thigh_L', 1]], 1 - sst(0.4, 0.6, t)], [[['shin_L', 1]], sst(0.4, 0.6, t)]]) });
   if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.3);
-  // the boot: a chunky faceted shaft, a squared toe, a heel and a thick sole, all on the foot bone
-  S.part('boot', { mat: MAT.boot, grp: 'boot', dens: 2.2, bone: 'foot_L' }); i0 = S.T.length;
-  const bx = B.x, bz = B.z, fs = one('foot_L');
-  loft(S, { spine: [[bx - 3, 100, bz - 2], [bx - 2, 70, bz - 2], [bx, 40, bz], [bx + 2, 22, bz + 4]], radius: [[B.shaftR[0], B.shaftR[1] - 1], [B.shaftR[0] - 1, B.shaftR[1] - 3], [B.shaftR[0] + 1, B.shaftR[1]], [B.shaftR[0] + 4, B.shaftR[1] + 4]], sides: 14, rings: 8, jitter: 0.05, seed: 33, cap: false, up0: [1, 0, 0], skin: t => t < 0.4 ? [['shin_L', 1]] : fs() });
-  // the foot: a lofted block from heel to toe, flat underneath
-  const ft = [[bx + 1, 18, B.heel + 4], [bx + 2, 20, bz - 4], [bx + 4, 18, bz + 26], [bx + 6, 15, bz + 58], [bx + 7, 12, B.toe - 8], [bx + 7, 10, B.toe - 1]];
-  loft(S, { spine: ft, radius: [[17, 14], [B.w - 4, 16], [B.w - 1, 13], [B.w - 2, 10], [B.w - 6, 7], [B.w - 14, 4]], sides: 14, rings: 10, jitter: 0.04, seed: 35, up0: [1, 0, 0], skin: fs, sz: 1 });
-  // the sole and heel
-  const sole = (x0, x1, z0, z1, y0, y1) => { const c = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; const top = c.map(([x, z]) => ({ p: V(x, y1, z), sk: fs() })), bot = c.map(([x, z]) => ({ p: V(x, y0, z), sk: fs() })), ctr = V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-    S.quad(top[0], top[1], top[2], top[3], { inside: ctr }); S.quad(bot[0], bot[1], bot[2], bot[3], { inside: ctr }); for (let k = 0; k < 4; k++) { const k1 = (k + 1) % 4; S.quad(top[k], top[k1], bot[k1], bot[k], { inside: ctr }); } };
-  freshChart(S); const s0 = S.T.length; sole(bx - B.w + 2, bx + B.w + 4, B.heel - 2, B.toe + 2, 0, 9); sole(bx - 16, bx + 18, B.heel - 2, B.heel + 26, 0, 16); facetUV(S, s0);
-  if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.35);
-  // the cuff: a turned-down band, wider than the shaft, with gold studs
-  S.part('bootCuff', { mat: MAT.boot, grp: 'bootCuff', dens: 2.2, bone: 'shin_L' }); i0 = S.T.length;
-  loft(S, { spine: [[bx - 4, B.cuffY[1], bz - 3], [bx - 4, (B.cuffY[0] + B.cuffY[1]) / 2, bz - 3], [bx - 4, B.cuffY[0], bz - 3]], radius: [[B.cuffR[0], B.cuffR[1]], [B.cuffR[0] + 0.5, B.cuffR[1] + 0.5], [B.cuffR[0] + 1.5, B.cuffR[1] + 1.5]], sides: 12, rings: 2, jitter: 0.03, seed: 37, cap: false, stagger: false, skin: one('shin_L') });
-  // its top lip and inside
-  loft(S, { spine: [[bx - 4, B.cuffY[1] + 0.5, bz - 3], [bx - 4, B.cuffY[1] - 4, bz - 3]], radius: [[B.cuffR[0] - 3, B.cuffR[1] - 3], [B.cuffR[0] - 4, B.cuffR[1] - 4]], sides: 12, rings: 1, jitter: 0, stagger: false, cap: false, skin: one('shin_L'), f: { inside: V(bx + 200, 0, 0) } });
-  if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.25);
+  // ---- the boot (Chris: "her boots need a lot of work"). Read off the art's three views: a chunky faceted shaft with a folded top,
+  // a wide strap cuff with big gold studs on the outer side and small rivets, a big rounded toe box, a thick sole with a welt line,
+  // and a block heel. Big facets, strong light and dark between them, as painted.
+  const bx = B.x, bz = B.z, fs = one('foot_L'), sh = one('shin_L');
+  S.part('boot', { mat: MAT.boot, grp: 'boot', dens: 2.4, bone: 'foot_L' }); i0 = S.T.length;
+  // the shaft: from the folded top down into the foot, flaring a little at the ankle
+  loft(S, { spine: [[bx - 3, 132, bz - 3], [bx - 3, 108, bz - 3], [bx - 2, 84, bz - 1], [bx - 1, 62, bz + 3], [bx, 40, bz + 9]],
+    radius: [[26.5, 30], [25.5, 29.5], [25, 30], [27, 33.5], [30, 37]], sides: 12, rings: 8, jitter: 0.07, seed: 33, cap: false, up0: [1, 0, 0],
+    skin: t => t < 0.55 ? sh() : fs() });
+  // the toe box: a lofted block from the heel to the toe, flat underneath, its cross-sections [half width, half height]
+  const FT = [[-22, 21, 17, 25], [-2, 28.5, 22, 30], [22, 32, 21, 29.5], [46, 34, 18.5, 27.5], [68, 34, 16, 25], [86, 32, 13.5, 22.5], [97, 27, 10.5, 20], [102, 19, 7, 18.5]];
+  loft(S, { spine: FT.map(([z, , , y]) => [bx + 3 + z * 0.06, y, z]), radius: FT.map(([, w, h]) => [w, h]), sides: 12, rings: 9, jitter: 0.05, seed: 35, up0: [1, 0, 0], skin: fs, cap: true, sq: 0.6 });
+  if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.08);   // flat planes: the art's boots are big facets
+  // the folded top: a short collar turned out over the shaft's rim
+  S.part('bootTop', { mat: MAT.boot, grp: 'bootTop', dens: 2.4, bone: 'shin_L' }); i0 = S.T.length;
+  loft(S, { spine: [[bx - 3, 146, bz - 3], [bx - 3, 138, bz - 3], [bx - 3, 129, bz - 3]], radius: [[27, 29.5], [29.5, 32], [30.5, 33]], sides: 10, rings: 2, jitter: 0.05, seed: 39, cap: false, up0: [1, 0, 0], skin: sh });
+  loft(S, { spine: [[bx - 3, 146.2, bz - 3], [bx - 3, 141, bz - 3]], radius: [[27, 29.5], [24.5, 27]], sides: 10, rings: 1, jitter: 0, stagger: false, cap: false, up0: [1, 0, 0], skin: sh, f: { inside: V(bx + 400, 0, 0) } });
+  if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.08);
+  // the sole and heel: slabs cut to the foot's outline. The welt (a light line) runs round the top of the sole.
+  S.part('sole', { mat: MAT.boot, grp: 'sole', dens: 2.4, bone: 'foot_L' }); i0 = S.T.length;
+  const W = [[-27, 0], [-25.5, 14], [-18, 21.5], [6, 29], [30, 33], [58, 35], [82, 33.5], [96, 28], [103, 18], [106, 0]];
+  const wAt = z => { let k = 1; while (k < W.length - 1 && W[k][0] < z) k++; const a = W[k - 1], b = W[k], t = clamp((z - a[0]) / (b[0] - a[0]), 0, 1); return lerp(a[1], b[1], t); };
+  const slab = (z0, z1, y0, y1, grow = 0) => {
+    const K = 10, zs = Array.from({ length: K + 1 }, (_, i) => lerp(z0, z1, i / K)), ring = y => [...zs.map(z => [wAt(z) + grow, z]), ...zs.slice().reverse().map(z => [-(wAt(z) + grow), z])].map(([x, z]) => ({ p: V(bx + 3 + x, y, z), sk: fs() }));
+    const top = ring(y1), bot = ring(y0), n = top.length, ctr = V(bx + 3, (y0 + y1) / 2, (z0 + z1) / 2), ct = { p: V(bx + 3, y1, (z0 + z1) / 2), sk: fs() }, cb = { p: V(bx + 3, y0, (z0 + z1) / 2), sk: fs() };
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; S.tri(ct, top[i], top[j], { inside: ctr }); S.tri(cb, bot[j], bot[i], { inside: ctr }); S.quad(top[i], top[j], bot[j], bot[i], { inside: ctr, E: [1, 0.3, 1, 0.3] }); }
+  };
+  freshChart(S); const s0 = S.T.length;
+  slab(-27, 106, 6, 11, 1.6);        // the sole, its welt standing a little proud of the upper
+  slab(30, 106, 0, 6, 0.8);            // the forefoot tread
+  slab(-27, 8, 0, 6, 0.8);            // the block heel
+  facetUV(S, s0);
+  if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.06);
+  // the cuff: a wide strap round the shaft, thick, with a lip top and bottom
+  S.part('bootCuff', { mat: MAT.boot, grp: 'bootCuff', dens: 2.4, bone: 'shin_L' }); i0 = S.T.length;
+  const cy0 = B.cuffY[0], cy1 = B.cuffY[1], cR = B.cuffR, cz = bz - 3, cxx = bx - 3;
+  loft(S, { spine: [[cxx, cy1, cz], [cxx, (cy0 + cy1) / 2, cz], [cxx, cy0, cz]], radius: [[cR[0], cR[1]], [cR[0] + 0.6, cR[1] + 0.6], [cR[0] + 1.2, cR[1] + 1.2]], sides: 12, rings: 2, jitter: 0.03, seed: 37, cap: false, stagger: false, up0: [1, 0, 0], skin: sh });
+  loft(S, { spine: [[cxx, cy1 + 0.4, cz], [cxx, cy1 - 1, cz]], radius: [[cR[0] - 3.5, cR[1] - 3.5], [cR[0], cR[1]]], sides: 12, rings: 1, jitter: 0, stagger: false, cap: false, up0: [1, 0, 0], skin: sh });
+  loft(S, { spine: [[cxx, cy0 + 1, cz], [cxx, cy0 - 0.6, cz]], radius: [[cR[0] + 1.2, cR[1] + 1.2], [cR[0] - 3, cR[1] - 3]], sides: 12, rings: 1, jitter: 0, stagger: false, cap: false, up0: [1, 0, 0], skin: sh });
+  if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.06);
+  // gold studs: big domes on the outer front, outer side and back (the art shows two from the side, one from the front and one from the back), small rivets round the inner side
   S.part('studs', { mat: MAT.bell, grp: 'gold', dens: 3, bone: 'shin_L' }); i0 = S.T.length;
-  for (const a of [-1.15, -0.35, 0.45, 1.25, 2.6]) { const y = (B.cuffY[0] + B.cuffY[1]) / 2 - 1, n = V(Math.sin(a) / B.cuffR[0], 0, Math.cos(a) / B.cuffR[1]).normalize(), c = V(bx - 4 + (B.cuffR[0] + 0.6) * Math.sin(a), y, bz - 3 + (B.cuffR[1] + 0.6) * Math.cos(a));
-    const big = Math.abs(a - 0.45) < 0.1 || Math.abs(a - 2.6) < 0.1 ? 1.5 : 1;
-    loft(S, { spine: [[c.x, c.y, c.z], [c.x + n.x * 4 * big, c.y, c.z + n.z * 4 * big], [c.x + n.x * 5.5 * big, c.y, c.z + n.z * 5.5 * big]], radius: [4.5 * big, 4 * big, 1.5 * big], sides: 10, rings: 2, jitter: 0, stagger: false, skin: one('shin_L') }); }
+  const ym = (cy0 + cy1) / 2;
+  for (const [a, r] of [[0.42, 5.6], [1.35, 5.6], [2.55, 5.6], [-0.3, 1.9], [-0.62, 1.9], [-0.95, 1.9], [-1.3, 1.9], [-1.65, 1.9], [-2.0, 1.9], [1.88, 1.9], [0.9, 1.9]]) {
+    const n = V(Math.sin(a) / cR[0], 0, Math.cos(a) / cR[1]).normalize(), c = V(cxx + (cR[0] + 0.8) * Math.sin(a), ym, cz + (cR[1] + 0.8) * Math.cos(a));
+    const at = h => [c.x + n.x * h, c.y, c.z + n.z * h];
+    loft(S, { spine: [at(-1), at(r * 0.45), at(r * 0.8), at(r * 0.95)], radius: [r, r * 0.9, r * 0.6, r * 0.2], sides: r > 3 ? 10 : 6, rings: 3, jitter: 0, stagger: false, skin: sh, cap: 'end' }); }
   if (S.hi) S.subdivide(i0, S.sub * 0.6, 0.0);
 }
 function skirt(S, P) {
   const k = P.skirt, zc = P.body.zc;
   S.part('underskirt', { mat: MAT.skirt, grp: 'skirt', dens: 1.6, bone: 'hips' }); const i0 = S.T.length;
   // s: 0 = centre front .. 1 = centre back; built for her left, mirrored. Points at the centre front and back.
-  const cr = []; const N = 18; for (let i = 0; i <= N; i++) cr.push({ s: i / N, off: i % 2 ? -1 : 1, panel: i === 0 ? 1 : 0 });
+  const cr = []; const N = 14; for (let i = 0; i <= N; i++) cr.push({ s: i / N, off: i % 2 ? -1 : 1, drop: i % 2 ? -14 : 0 });
   const hemY = s => pw([[0, k.hemC], [0.12, k.hemC + 30], [0.3, k.hemS], [0.7, k.hemS - 6], [0.9, k.hemB + 18], [1, k.hemB]])(s);
   fan(S, { top: s => V(k.R[0] * Math.sin(s * PI), k.top, zc + k.Rz[0] * Math.cos(s * PI)), hem: s => V(k.R[1] * Math.sin(s * PI), hemY(s), zc + k.Rz[1] * Math.cos(s * PI)),
-    out: s => V(Math.sin(s * PI), 0, Math.cos(s * PI)), creases: splitFaces(cr, 4), depth: 9, tall: 0.25, rows: [0, 0.14, 0.28, 0.42, 0.55, 0.67, 0.78, 0.89, 1], sub: S.sub,
+    out: s => V(Math.sin(s * PI), 0, Math.cos(s * PI)), creases: splitFaces(cr, 2, 0, true), depth: 10, tall: 0.25, ridgePanels: true, rows: [0, 0.11, 0.22, 0.33, 0.44, 0.54, 0.64, 0.73, 0.82, 0.91, 1], sub: S.sub,
     skin: (s, v) => mixSk([[[['hips', 1]], 1 - v * 0.85], [[[s < 0.5 ? 'skirt_F' : 'skirt_B', 1]], v * 0.35], [[['thigh_L', 1]], v * 0.5]]), f: { hemW: 10, trimW: 1.4 } });
   S.lining(i0, 0.5, { grp: 'lining', dens: 0.6 });
 }
@@ -331,7 +381,7 @@ function armAndHand(S, P) {
   S.part('sleeve', { mat: MAT.sleeve, grp: 'sleeve', dens: 1.6, bone: 'upperArm_L' }); let i0 = S.T.length;
   const sh = A.sh, el = A.el, wr = A.wr;
   loft(S, { spine: [[sh[0] - 14, sh[1] + 6, sh[2]], sh, [lerp(sh[0], el[0], 0.5), lerp(sh[1], el[1], 0.5), lerp(sh[2], el[2], 0.5)], el, [lerp(el[0], wr[0], 0.5), lerp(el[1], wr[1], 0.5), lerp(el[2], wr[2], 0.5)], [lerp(el[0], wr[0], 0.85), lerp(el[1], wr[1], 0.85), lerp(el[2], wr[2], 0.85)]],
-    radius: [A.r0 + 2, A.r0, A.r0 - 1, A.r1 + 1, A.r1 + 1, A.r1 + 2], sides: 14, rings: 12, jitter: 0.04, seed: 41, cap: 'start', up0: [0, 0, 1],
+    radius: [A.r0 + 2, A.r0, A.r0 - 1, A.r1 + 1, A.r1 + 1, A.r1 + 2], sides: 16, rings: 16, jitter: 0.04, seed: 41, cap: 'start', up0: [0, 0, 1],
     skin: t => mixSk([[[['upperArm_L', 1]], 1 - sst(0.4, 0.62, t)], [[['lowerArm_L', 1]], sst(0.4, 0.62, t)]]) });
   if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.3);
   // the cuff: a wide turned-back band at the wrist with a stud
@@ -386,9 +436,10 @@ export function buildKore(opt = {}) {
   // her left half, then the mirror
   if (want('horn')) horn(S, P);
   if (want('drape')) drape(S, P);
+  if (want('cowl')) cowl(S, P);
   if (want('band')) band(S, P);
   if (want('tiers')) P.tiers.forEach((T, i) => tier(S, P, i));
-  if (want('collar')) collar(S, P);
+  // (the v3 collar is gone: the cowl's edges meet at the brooch, as in the art)
   if (want('arm')) armAndHand(S, P);
   if (want('legs')) legsAndBoots(S, P);
   if (want('skirt')) skirt(S, P);
@@ -407,23 +458,32 @@ export function tone(f, N, c, i) {
   if (f.sn) N = f.sn;
   const ji = hash(i * 1.37, c.x * 0.11, c.y * 0.07) - 0.5, up = N.y, part = f.part || '';
   const pc = part.charCodeAt(part.length - 1) + (f.side === 'R' ? 17 : 0);
-  const j = f.col == null ? ji : (hash(f.col * 7.13, pc, 1.7) - 0.5) * 0.8 + ji * 0.2 + (hash(f.col * 3.1, (f.row || 0) * 5.7, 2.2) - 0.5) * 0.25;
+  // one tone per game triangle (the art's even triangle facets), a little per face; the detailed model's tiny facets inherit their game triangle's tone
+  const jt = hash((f.col ?? 0) * 7.13 + (f.ci ?? 0) * 1.71, (f.row ?? 0) * 5.7 + (f.lt ?? 0) * 2.31, pc * 0.37 + 0.5) - 0.5;
+  const tk = f.triK ?? 0.85, j = f.col == null ? ji : (hash(f.col * 7.13, pc, 1.7) - 0.5) * (1.2 - tk) + jt * tk;
   let t = 0.5, w = 0;
   const micro = (k = 1.1) => { if (!f.micro) return; const d = N.x * 0.45 + N.y * 0.7 + N.z * 0.3 - (f.qn.x * 0.45 + f.qn.y * 0.7 + f.qn.z * 0.3), jm = hash(f.mi * 0.73, (f.col || 0) * 1.9, (f.row || 0) * 3.1) - 0.5; t += k * d + jm * 0.03 + (f.ridge ? 0.16 : 0); w += jm * 0.25 + (f.ridge ? 0.2 : 0); };
-  const key = 0.18 * N.x * 0 + 0.12 * N.z; // the art's light comes from the front and above
+  const key = 0.04 * N.z; // the art's light comes from above, a little from the front (its back view is as bright as its front)
   switch (f.mat) {
     case MAT.horn: t = 0.50 + 0.30 * up + 0.10 * N.z + j * 0.34; w = sst(0.35, 0.95, -up) * 0.9 + j * 0.2; if (part === 'cap') t -= 0.05; micro(0.5); break;
     case MAT.cloth: case MAT.tunic: case MAT.skirt:
-      t = 0.50 + 0.14 * up + key + j * 0.20 + (f.pleat > 0 ? 0.08 : f.pleat < 0 ? -0.12 : 0.08) + (f.panel ? 0.04 - j * 0.16 : 0);
+      t = 0.50 + 0.14 * up + key + j * 0.26 + (f.pleat > 0 ? 0.08 : f.pleat < 0 ? -0.10 : 0.08) + (f.panel ? 0.04 : 0);
       w = 0.3 + sst(0.3, 1, -up) * 0.4 + j * 0.5 + (f.pleat < 0 ? -0.15 : 0.0);
-      micro(0.4); break;
+      micro(0.08); break;   // the tiny facets barely show: the game triangles carry the art's even facets
     case MAT.bell: t = 0.5 + 0.34 * up + 0.2 * N.z + j * 0.06; if (part === 'bellRim') t += 0.12; micro(0.5); break;
-    case MAT.skin: t = 0.42 + 0.22 * up + 0.34 * N.z + j * 0.04 + (part === 'face' ? -0.25 * sst(0.55, 0.95, Math.abs(N.x)) : 0); micro(0.6); break;
+    case MAT.skin:
+      if (part === 'faceShadow') { t = 0.08 + 0.62 * (1 - sst(616, 664, c.y)) * (0.5 + 0.5 * N.z) + 0.1 * pos(-up) + j * 0.03; micro(0.3); break; }   // the game's chin: lit a little at the chin, sinking into the veil's shadow above
+      if (part === 'hand') { t = 0.40 + 0.22 * up + 0.30 * Math.abs(N.z) + j * 0.03; w = 0.5 + j * 0.2; micro(0.05); break; }   // lit from front and back alike, as the art's two views are
+      t = 0.42 + 0.22 * up + 0.34 * N.z + j * 0.04 + (part === 'face' ? -0.25 * sst(0.55, 0.95, Math.abs(N.x)) : 0); micro(0.6); break;
     case MAT.band: t = 0.52 + 0.14 * up + j * 0.14; micro(0.5); break;
     case MAT.lip: t = 0.55 + 0.3 * up + 0.1 * N.z; break;
     case MAT.dark: t = part === 'bellSlot' || part === 'hipBellMouth' ? 0.02 : 0.2 + j * 0.3 + 0.2 * up; break;
     case MAT.gem: t = 0.45 + 0.35 * N.z + 0.25 * up + j * 0.3; break;
-    case MAT.leather: case MAT.boot: case MAT.sleeve: case MAT.leg:
+    case MAT.boot: // big facets with strong light and dark between them; the tops of things catch the light
+      t = 0.42 + 0.40 * up + 0.14 * N.z - 0.06 * N.x + j * 0.44 - (part === 'boot' ? 0.16 * sst(40, 75, c.y) : 0) + (part === 'sole' ? (up > 0.7 ? 0.05 : -0.2) : 0); w = 0.4 + j * 0.4 + 0.3 * sst(0.1, 0.9, up); micro(0.08); break;
+    case MAT.leg: // bare legs: lit on the shin's front, sinking into the skirt's shadow above (the art)
+      t = 0.3 + 0.35 * (1 - sst(150, 230, c.y)) + 0.25 * N.z + j * 0.2; w = 0.5 + j * 0.3; micro(0.5); break;
+    case MAT.leather: case MAT.sleeve:
       t = 0.5 + 0.22 * up + 0.12 * N.z + j * 0.22; w = 0.4 + j * 0.4 + 0.3 * sst(0.2, 1, -up); micro(0.5); break;
   }
   return [clamp(t, 0.02, 0.98), clamp(w, 0, 1)];
