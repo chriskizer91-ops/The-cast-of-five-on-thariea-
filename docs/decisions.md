@@ -4,6 +4,8 @@ Newest first. Chris's own answers, dated. A decision here beats anything older, 
 proposal.
 
 ## December 4, 2026
+- **Io v1 is approved** (Chris): "I approve Io and Kore, let's continue." Io: `assets/3d/characters/Io.glb`, 43,566
+  triangles, proofs in `docs/io/v1/`. Next: Pip.
 - **Kore v4 is approved, and it is the bar for every character** (Chris): "this version v4 of her is good enough to move
   on to the next. What you did with v4 is good on close inspection, and in the game you will never see her that close.
   It just needs all of them to be at least this good." Kore v4: `assets/3d/characters/Kore.glb`, 44,606 triangles,
