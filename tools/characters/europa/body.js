@@ -46,9 +46,9 @@ function labelAt(ch, c, n, r = 3) {
 const PATCH = { 1: 'patchPlum', 2: 'patchRed', 3: 'patchGold', 4: 'patchTeal' };
 function paintPatches(S, test, dflt = 2) {
   const acc = new Map();
-  S.T.forEach((t, i) => { if (t.f.lin || !test(t.f.part || '')) return; const key = t.f.micro ? `${t.f.part}|${t.f.side}|${Math.floor(t.f.mi / 97)}` : i;
+  S.T.forEach((t, i) => { if (t.f.lin || !test(t.f.part || '')) return; const key = i;   // the detailed model: each small facet its own (the seams follow the art's; the baked game picture carries them)
     const [a, b, c] = t.v.map(v => v.p), n = triN(a, b, c); let e = acc.get(key); if (!e) acc.set(key, e = { c: V(), n: V(), k: 0, T: [] });
-    e.c.add(a).add(b).add(c); e.n.add(t.f.micro && t.f.qn ? t.f.qn.clone().multiplyScalar(n.length()) : n); e.k += 3; e.T.push(t); });
+    e.c.add(a).add(b).add(c); e.n.add(t.f.micro && t.f.qn ? t.f.qn.clone() : n); e.k += 3; e.T.push(t); });
   for (const e of acc.values()) { const g = PATCH[labelAt(0, e.c.multiplyScalar(1 / e.k), e.n.normalize()) || dflt]; for (const t of e.T) t.f.grp = g; }
 }
 
@@ -279,7 +279,15 @@ function sleeve(S, P) {
     creases: cr, depth: 6, tall: 0.3, rows: [0, 0.35, 0.7, 1], sub: S.sub, flare: v => 3 * Math.sin(v * PI), skin: () => [['sleeve_L', 0.6], ['upperArm_L', 0.4]], f: { hemW: 6 } });
   S.lining(i0, 0.5, { grp: 'tealIn', dens: 0.8 });
 }
+function armBeads(S, P) {
+  const A = RIG.arm, el = A.el, wr = A.wr, fd = V(wr[0] - el[0], wr[1] - el[1], wr[2] - el[2]).normalize(), u = V(0, 0, 1).addScaledVector(fd, -fd.z).normalize(), w = V().crossVectors(fd, u);
+  const j0 = S.T.length, c = V(...wr).addScaledVector(fd, -27), n = 11, Rr = 15, r = 4.6;
+  for (let k = 0; k < n; k++) { const a = k / n * 2 * PI, p = c.clone().addScaledVector(u, Rr * Math.cos(a)).addScaledVector(w, Rr * Math.sin(a)), q = 4;
+    loft(S, { spine: Array.from({ length: q + 1 }, (_, j) => p.clone().addScaledVector(fd, r * Math.cos(j / q * PI)).toArray()), radius: Array.from({ length: q + 1 }, (_, j) => Math.max(0.4, r * Math.sin(j / q * PI))), sides: S.hi ? 7 : 6, rings: q, jitter: 0, stagger: false, cap: true, skin: one('lowerArm_L'), up0: u.toArray() }); }
+  facetUV(S, j0); if (S.hi) S.subdivide(j0, S.sub * 0.5, 0);
+}
 function arm(S, P) {
+  if (P.beadsOnly) return armBeads(S, P);
   const fox = P.form === 'fox', A = RIG.arm, sh = A.sh, el = A.el, wr = A.wr, L3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], R = P.arm.r;
   S.part('arm', { mat: fox ? MAT.fur : MAT.skin, grp: fox ? 'fur' : 'arm', dens: fox ? 2 : 3, bone: 'upperArm_L' }); const i0 = S.T.length;
   loft(S, { spine: [L3(sh, el, 0.15), L3(sh, el, 0.6), el, L3(el, wr, 0.4), L3(el, wr, 0.8), wr], radius: [R[0], R[0] - 0.5, R[1], R[1] + 0.4, R[2], R[3]].map(x => [x, x * 0.92]), sides: fox ? 9 : 10, rings: fox ? 12 : 8, jitter: fox ? 0.06 : 0.012, seed: 45, cap: false, up0: [0, 0, 1],
@@ -291,6 +299,7 @@ function arm(S, P) {
       loft(S, { spine: Array.from({ length: q + 1 }, (_, j) => p.clone().addScaledVector(fd, r * Math.cos(j / q * PI)).toArray()), radius: Array.from({ length: q + 1 }, (_, j) => Math.max(0.4, r * Math.sin(j / q * PI))), sides: S.hi ? 7 : 6, rings: q, jitter: 0, stagger: false, cap: true, skin: one(bone), up0: u.toArray() }); }
     facetUV(S, j0); if (S.hi) S.subdivide(j0, S.sub * 0.5, 0); };
   if (!fox) beads(-2, 10, 12.5, 5.2, 'lowerArm_L', 'beads');
+  else if (P.leftBeads) beads(-27, 11, 14, 4.6, 'lowerArm_L', 'beads');
   else {
     // the fox: a wide leather cuff with a buckle at each wrist (the art), and on her left a string of wooden beads above it
     S.part('cuff', { mat: MAT.leather, grp: 'cuff', dens: 2.4, bone: 'lowerArm_L' }); const j0 = S.T.length;
@@ -337,7 +346,7 @@ function tier(S, P, T, ti) {
   // creases: a ridge at every point and the middle of every side, a valley at every notch, so each point is two broad flat faces
   const cr = [], nC = T.pts * 4;
   for (let k = 0; k <= nC; k++) { const s = k / nC * PI, x = (s / PI) * T.pts + T.ph, f = ((x % 1) + 1) % 1, isPt = Math.abs(f - 0.5) < 0.13, isNotch = f < 0.13 || f > 0.87;
-    cr.push({ s, off: isPt ? 1 : isNotch ? -1 : 0.3, line: isPt || isNotch ? 1 : 0.3 }); }
+    cr.push({ s, off: 2 * tri(s) - 1, line: isPt || isNotch ? 1 : 0 }); }   // each side of a point one flat face (the art's big facets)
   cr[0].off = 1; cr[nC].off = 1;
   const skin = (s, v) => {
     const wb = pos(-Math.cos(s + PI)), ws = Math.sin(s), wf = pos(Math.cos(s + PI) * -1) ? 0 : 0, tt = pos(Math.cos(PI - s));
@@ -469,6 +478,13 @@ function witchGear(S, P) {
     for (const x of [-14, 14]) { const z = 19, fr = [[-6, -6], [6, -6], [6, 6], [-6, 6]];
       for (let k = 0; k < 4; k++) { const a = fr[k], b = fr[(k + 1) % 4]; loft(S, { spine: [at(x + a[0], -4 + a[1], z).toArray(), at(x + b[0], -4 + b[1], z).toArray()], radius: [1.5, 1.5], sides: 4, rings: 1, jitter: 0, stagger: false, cap: true, skin: sk }); } }
     facetUV(S, i0); }
+  { const c = V(84, 470, 12), ya = 1.25, ax = V(Math.cos(ya), 0, -Math.sin(ya)), az = V(Math.sin(ya), 0, Math.cos(ya)), at = (x, y, z) => c.clone().addScaledVector(ax, x).add(V(0, y, 0)).addScaledVector(az, z), sk = one('belt');
+    S.part('pouchL', { mat: MAT.leather, grp: 'pouch', dens: 2.2, bone: 'belt' }); let i0 = S.T.length;
+    block(S, at, sk, 36, 38, 18, 5, 0, 0, 0, {}, 0.15); block(S, at, sk, 38, 18, 5, 2, 0, 10, 10, {}, 0.3);
+    facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.9, 0.05);
+    S.part('pouchLGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'belt' }); i0 = S.T.length;
+    { const fr = [[-5, -5], [5, -5], [5, 5], [-5, 5]]; for (let k = 0; k < 4; k++) { const a = fr[k], b = fr[(k + 1) % 4]; loft(S, { spine: [at(a[0], -2 + a[1], 14).toArray(), at(b[0], -2 + b[1], 14).toArray()], radius: [1.3, 1.3], sides: 4, rings: 1, jitter: 0, stagger: false, cap: true, skin: sk }); } }
+    facetUV(S, i0); }
   // from the belt at the front: the little gold scissors, the tall brass bell, the needle with its glowing thread
   S.part('gearChain', { mat: MAT.gold, grp: 'gold', dens: 3, bone: 'belt' }); let i0 = S.T.length;
   chainLinks(S, V(-20, 488, 74), V(-20, 470, 76), 3, 'shears'); chainLinks(S, V(-34, 486, 72), V(-38, 432, 72), 7, 'bellBelt');
@@ -548,8 +564,8 @@ function witchHead(S, P) {
   const OUT = [[FX, 735], [-6, 737], [-18, 741], [-30, 746], [-38, 752], [-39, 764], [-36, 772], [-36, 796], [-26, 788], [-14, 778], [FX, 775], [20, 778], [32, 788], [43, 796], [44, 772], [46, 764], [45, 752], [37, 746], [25, 741], [13, 737]];
   const inside = (x, y) => { let c = false; for (let i = 0, j = OUT.length - 1; i < OUT.length; j = i++) { const [xi, yi] = OUT[i], [xj, yj] = OUT[j]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c; } return c; };
   const snout = (x, y) => 7 * Math.exp(-(((x - FX) / 7) ** 2)) * sst(733, 742, y) * (1 - sst(748, 760, y));
-  const MY = Array.from({ length: 34 }, (_, j) => 733 + j * 2), MA = Array.from({ length: 33 }, (_, i) => lerp(-1.32, 1.32, i / 32));
-  const MG = MY.map(y => MA.map(a => { const p = headSurf(a, Math.min(y, 790), 3.6); if (y > 772) { p.y = y; p.z -= (y - 772) * 0.35; } p.z += snout(p.x, y); return { p, uv: [p.x, y], sk: [['mask', 1]] }; }));
+  const MY = Array.from({ length: 45 }, (_, j) => 733 + j * 1.5), MA = Array.from({ length: 49 }, (_, i) => lerp(-1.32, 1.32, i / 48));
+  const MG = MY.map(y => MA.map(a => { const p = headSurf(a, Math.min(y, 790), 3.6 + 0.12 * pos(y - 772)); if (y > 772) p.y = y; p.z += snout(p.x, y); return { p, uv: [p.x, y], sk: [['mask', 1]] }; }));
   const keep = []; for (let j = 0; j < MY.length - 1; j++) for (let i = 0; i < MA.length - 1; i++) { const a = MG[j + 1][i], b = MG[j + 1][i + 1], c = MG[j][i + 1], d = MG[j][i], m = V().add(a.p).add(c.p).multiplyScalar(0.5);
     if (!inside(m.x, m.y)) continue; S.quad(a, b, c, d, { out: V(m.x, 0, m.z - 10), E: [0.15, 0.15, 0.15, 0.15], diag: 0.1 }, (i + j) % 2 === 1); keep.push([i, j]); }
   // its rim: a thin wall round the outline, back toward the face
@@ -573,12 +589,12 @@ function witchHead(S, P) {
   if (S.hi) S.subdivide(i0, S.sub * 0.4, 0.02);
   // the headband: a teal strap from the mask's sides round the back, a gold buckle at the back
   S.part('headband', { mat: MAT.leather, grp: 'headband', dens: 3, bone: 'head' }); i0 = S.T.length;
-  { const n = 24, sk = [['head', 1]], ring = (dy, out) => Array.from({ length: n + 1 }, (_, k) => { const a = lerp(1.25, 2 * PI - 1.25, k / n), y = 750 + dy - 4 * Math.cos(a); const p = headSurf(a, y, out); return { p, uv: [k * 10, dy], sk }; });
+  { const n = 24, sk = [['head', 1]], ring = (dy, out) => Array.from({ length: n + 1 }, (_, k) => { const a = lerp(1.25, 2 * PI - 1.25, k / n), y = 750 + dy - 4 * Math.cos(a); const w = sst(1.5, 2.3, Math.min(a, 2 * PI - a)), p = headSurf(a, y, out), q = V(66 * Math.sin(a), y, -22 + (78 + out) * Math.cos(a)); p.lerp(q, w); if (Math.cos(a) < 0) { p.x = Math.sign(p.x) * Math.max(Math.abs(p.x), Math.abs(q.x) * w); p.z = Math.min(p.z, q.z); } return { p, uv: [k * 10, dy], sk }; });
     const A = ring(5, 3.5), B = ring(-5, 3.5), Ai = ring(5, 1.5), Bi = ring(-5, 1.5);
     for (let k = 0; k < n; k++) { S.quad(A[k], A[k + 1], B[k + 1], B[k], { axis: [0, 8], E: [1, 0.2, 1, 0.2] }); S.quad(A[k], A[k + 1], Ai[k + 1], Ai[k], { out: V(0, 1, 0), E: [0.3, 0, 0.3, 0] }); S.quad(B[k], B[k + 1], Bi[k + 1], Bi[k], { out: V(0, -1, 0), E: [0.3, 0, 0.3, 0] }); } }
   if (S.hi) S.subdivide(i0, S.sub * 0.6, 0.05);
   S.part('headbandGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'head' }); i0 = S.T.length;
-  { const c = headSurf(PI, 750 + 4, 5), fr = [[-7, -6], [7, -6], [7, 6], [-7, 6]].map(([x, y]) => V(c.x + x, c.y + y, c.z));
+  { const c = V(0, 754, -22 - 78 - 6), fr = [[-7, -6], [7, -6], [7, 6], [-7, 6]].map(([x, y]) => V(c.x + x, c.y + y, c.z));
     for (let k = 0; k < 4; k++) loft(S, { spine: [fr[k].toArray(), fr[(k + 1) % 4].toArray()], radius: [1.6, 1.6], sides: 4, rings: 1, jitter: 0, stagger: false, cap: true, skin: one('head') }); }
   facetUV(S, i0);
 }
@@ -617,13 +633,13 @@ function witchHairCentre(S, P) {
   // the cap of hair over the skull, a fringe falling on the mask's brow, and the two ear-shaped tufts
   S.part('hairCap', { mat: MAT.hair, grp: 'hair', dens: 1.6, bone: 'head' }); let i0 = S.T.length;
   loft(S, { spine: [[FX, 846, -16], [FX, 840, -16], [FX, 828, -18], [FX, 810, -22], [FX, 788, -26], [FX, 766, -32], [FX, 746, -36], [FX, 730, -36]], radius: [[4, 4], [30, 32], [46, 50], [54, 58], [56, 58], [54, 56], [44, 46], [16, 18]], sides: 16, rings: 10, jitter: 0.12, seed: 81, cap: true, up0: [1, 0, 0], skin: one('head') });
-  { const seen = new Set(); for (let i = i0; i < S.T.length; i++) for (const v of S.T[i].v) { if (seen.has(v.p)) continue; seen.add(v.p); const y = v.p.y; if (y < 784 || y > 824) continue;
+  { const seen = new Set(); for (let i = i0; i < S.T.length; i++) for (const v of S.T[i].v) { if (seen.has(v.p)) continue; seen.add(v.p); const y = v.p.y; if (y < 772 || y > 824) continue;
       const zc_ = prof(HEADW, y)[1], a = Math.atan2(v.p.x, v.p.z - zc_), hp = headSurf(a, y, y < 800 ? 2.4 : 5); if (Math.cos(a) < -0.2) continue;
       if (Math.hypot(v.p.x, v.p.z - zc_) < Math.hypot(hp.x, hp.z - zc_)) { v.p.x = hp.x; v.p.z = hp.z; } } }
   if (S.hi) S.subdivide(i0, S.sub * 1.1, 0.4);
   S.part('hairLocks', { mat: MAT.hair, grp: 'hair', dens: 1.3, bone: 'head' }); i0 = S.T.length;
   // the fringe: short locks over the brow, to her right and left
-  for (const [a, b, r, i] of [[[FX - 2, 836, 10], [FX - 20, 798, 40], 11, 0], [[FX + 6, 836, 8], [FX + 18, 800, 40], 10, 1], [[FX, 838, 4], [FX, 790, 44], 10, 2], [[FX - 12, 834, 0], [FX - 44, 800, 30], 10, 3], [[FX + 14, 834, 0], [FX + 48, 802, 28], 10, 4]])
+  for (const [a, b, r, i] of [[[FX - 2, 836, 10], [FX - 20, 798, 40], 11, 0], [[FX + 6, 836, 8], [FX + 18, 800, 40], 10, 1], [[FX, 838, 4], [FX, 790, 44], 10, 2], [[FX - 12, 834, 0], [FX - 44, 800, 30], 10, 3], [[FX + 14, 834, 0], [FX + 48, 802, 28], 10, 4], [[FX - 6, 838, 2], [FX - 10, 786, 44], 9, 5], [[FX + 8, 838, 2], [FX + 10, 786, 44], 9, 6]])
     lock(S, a, b, { r, amp: 4, bow: 6, step: 16, seed: 120 + i, out: [0, 0.4, 1], skin: () => [['head', 1]] });
   for (let k = 0; k < 11; k++) { const th = lerp(-2.7, 2.7, k / 10) + (k % 2 ? 0.12 : -0.12), up = k % 2 ? 2 : 0;
     if (Math.abs(th) < 0.6) continue;
@@ -766,7 +782,7 @@ function foxHeadTop(S, P, core) {
 function foxHair(S, P) {
   // her left side's curls (mirrored): hanging past the cheeks, springing out at the ends
   const sideS = y => mixSk([[[['head', 1]], 1 - sst(770, 710, y)], [[['hair_L', 1]], sst(770, 710, y)]]);
-  const L = [[[44, 796, 6], [80, 734, 14], 11, 9], [[50, 790, -8], [96, 726, -4], 12, 10], [[46, 774, -22], [88, 696, -22], 11, 9], [[40, 760, 12], [62, 700, 18], 8, 7], [[52, 770, -28], [100, 750, -26], 10, 8], [[54, 800, -14], [98, 770, 0], 10, 8]];
+  const L = [[[44, 796, 6], [76, 748, 14], 11, 12], [[50, 790, -8], [90, 742, -4], 12, 13], [[46, 774, -22], [80, 714, -22], 11, 12], [[40, 760, 12], [58, 712, 18], 8, 9], [[52, 770, -28], [92, 756, -26], 10, 10], [[54, 800, -14], [94, 778, 0], 10, 10]];
   S.part('hairSide', { mat: MAT.hair, grp: 'hair', dens: 1.3, bone: 'hair_L' }); const i0 = S.T.length;
   L.forEach(([a, b, r, curl], i) => lock(S, a, b, { r, amp: 6, bow: 6, step: 18, seed: 150 + i, curl, cw: i % 2 === 1, out: [1, 0.1, 0.2], skin: t => sideS(lerp(a[1], b[1], t)) }));
   if (S.hi) S.subdivide(i0, S.sub * 1.0, 0.4);
@@ -808,7 +824,7 @@ function loSplit(S, size, amp) {
 }
 export function makeBuild(form) {
   return (opt = {}) => {
-    const P = opt.P || makeParams(form)(), sub = opt.hi ? 5.0 : 0, fox = form === 'fox';
+    const P = opt.P || makeParams(form)(), sub = opt.hi ? 5.8 : 0, fox = form === 'fox';
     const S = new Soup({ hi: !!opt.hi, sub }); S.P = P;
     const want = n => !opt.only || opt.only.includes(n);
     const core = fox && want('head') ? foxHeadCore(S, P) : null;
@@ -818,6 +834,8 @@ export function makeBuild(form) {
     if (want('arm')) { sleeve(S, P); arm(S, P); hand(S, P); }
     if (want('legs')) { bloomer(S, P); boot(S, P); }
     S.mirrorX(i0);
+    // the fox wears a string of wooden beads above the cuff on her left wrist only (the art)
+    if (fox && want('arm')) { S.part('beadsL', { mat: MAT.wood, grp: 'beads', dens: 3, bone: 'lowerArm_L' }); arm(S, { ...P, leftBeads: true, beadsOnly: true }); }
     // the parts on the centre line, or not mirrored
     let T = null;
     if (want('body')) { T = torso(S, P); ruffles(S, P, T); choker(S, P); const n0 = S.T.length; const U = straps(S, P, T); S.mirrorX(n0); lacing(S, P, T, U); }
@@ -849,7 +867,7 @@ export function tone(f, N, c, i) {
       if (f.mat === MAT.bodice) t = 0.45 + 0.2 * up + 0.12 * N.z + j * 0.4;
       if (part === 'sleeve' || part === 'sleeveRuffle') t = 0.46 + 0.3 * up + 0.12 * N.z - 0.05 * N.x + j * 0.5;   // the art's puff: big facets, strongly light and dark
       micro(0.1); break;
-    case MAT.hair: t = 0.46 + 0.3 * up + 0.12 * N.z + j * 0.45 - (part === 'hairCap' ? 0.08 : 0); w = 0.4 + 0.35 * sst(0, 1, up) + j * 0.3; micro(0.2); break;
+    case MAT.hair: t = 0.46 + 0.3 * up + 0.12 * N.z + j * 0.45 - (part === 'hairCap' ? 0.08 + 0.2 * sst(0.2, 0.7, N.z) : 0); w = 0.4 + 0.35 * sst(0, 1, up) + j * 0.3; micro(0.2); break;
     case MAT.fur: t = 0.5 + 0.26 * up + 0.12 * N.z + 0.06 * N.x + j * 0.42; w = 0.4 + 0.3 * up + j * 0.3; if (f.grp === 'brow') t = 0.4 + 0.3 * up + j * 0.2; micro(0.06); break;
     case MAT.gold: t = 0.5 + 0.34 * up + 0.2 * N.z + j * 0.08; micro(0.5); break;
     case MAT.steel: t = 0.5 + 0.3 * up + 0.25 * N.z + j * 0.3; break;

@@ -35,7 +35,8 @@ else:
              ('back', 40, 110, 430, 505), ('back', -240, -150, 380, 520), ('back', 150, 240, 380, 520)]
 for v, x0, x1, y0, y1 in cover: cloth &= ~box(v, x0, x1, y0, y1)
 patch[~cloth] = 0
-votes = np.stack([cv2.blur((patch == k).astype(np.float32), (15, 15)) for k in range(5)], 0); votes[0] *= 0.6
+VK = 9 if FOX else 15   # the fox's patches are smaller (the art)
+votes = np.stack([cv2.blur((patch == k).astype(np.float32), (VK, VK)) for k in range(5)], 0); votes[0] *= 0.6
 patch2 = votes.argmax(0).astype(np.uint8); patch2[~cloth] = 0
 
 # ---- fur (the fox): Pip's thresholds
