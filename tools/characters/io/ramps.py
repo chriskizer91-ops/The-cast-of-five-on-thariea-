@@ -59,7 +59,7 @@ base = {
     'sleeve': plain(B('side', -10, 40, 440, 465) & (S < 120) | B('front', -128, -98, 448, 470) & (S < 120)),
     'skirt': plain((B('front', -45, 45, 160, 440) | B('side', -130, -70, 160, 400)) & (S < 160) & (Vv > 50) & ~((H >= 165) & (S > 140))),
     'leg': plain((B('front', -80, -45, 120, 150) | B('front', 45, 80, 120, 150)) & (Vv > 35)),
-    'boot': plain((B('front', -105, -30, 5, 75) | B('front', 30, 105, 5, 75)) & (S > 60), True),
+    'boot': plain((B('front', -105, -30, 5, 75) | B('front', 30, 105, 5, 75) | B('side', -100, 40, 5, 70)) & (S > 60) & (Vv < 215), True),
     'sole': plain((B('front', -108, -33, 0, 10) | B('front', 33, 108, 0, 10)) & (S > 70)),
     'bootCuff': plain((B('front', -95, -35, 84, 112) | B('front', 35, 95, 84, 112)) & (S > 60) & ~GOLD),
     'bootTop': plain((B('front', -92, -40, 114, 128) | B('front', 40, 92, 114, 128)) & (S > 50)),
@@ -81,7 +81,7 @@ pl = np.array([46, 16, 22]); base['faceShadow'] = {'cool': [[int(v) for v in np.
 # the book's pages: old paper, the skin's colours paled toward cream
 base['pages'] = {'cool': [[min(255, int(v * 0.6 + 95)) for v in c] for c in base['face']['cool']], 'warm': None, 'ws': 0}
 # the hat's few orange-lit facets: the cloth's orange-red
-base['hat']['warm'] = base['cloth']['warm']; base['hat']['ws'] = 0.1
+base['hat']['warm'] = base['cloth']['warm']; base['hat']['ws'] = 0.08
 lin = base['cloth']['warm']; base['lining'] = {'cool': [[int(c * 0.55) for c in x] for x in base['cloth']['cool']], 'warm': [[int(c * 0.8) for c in x] for x in lin], 'ws': 0.5}
 
 FALLBACK = {'capelet': 'cloth', 'cape': 'cloth', 'cloak': 'cloth'}

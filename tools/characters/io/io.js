@@ -18,8 +18,8 @@ export const P0 = {
     crown: [[0, 708, -6, 69], [0, 728, -7, 62], [-5, 760, -14, 50], [-11, 792, -22, 40], [-19, 813, -40, 30], [-27, 830, -64, 21], [-48, 826, -96, 19], [-68, 806, -122, 21], [-84, 780, -140, 21], [-95, 752, -152, 21], [-107, 718, -159, 11], [-117, 688, -162, 1.5]] },
   face: { zc: 35, chin: 618 },
   tiers: [
-    { n: 'A', b: 'capelet', zc: 6, Rx: 126, Rzb: 74, Rzf: 62, op: 2.86, opT: 2.62, top: [606, 30, 30], pw: 30, dp: 6, zig: 0, hemW: 13, fl: 10,
-      hem: [[0, 514], [PI / 2, 522], [2.4, 528], [2.86, 532]] },
+    { n: 'A', b: 'capelet', zc: 6, Rx: 126, Rzb: 74, Rzf: 62, op: 2.75, opT: 2.62, top: [606, 30, 30], pw: 30, dp: 6, zig: 0, hemW: 13, fl: 10,
+      hem: [[0, 514], [PI / 2, 522], [2.4, 528], [2.75, 532]] },
     { n: 'B', b: 'cape', zc: 4, Rx: 148, Rzb: 128, Rzf: 82, op: 2.41, opT: 2.2, top: [566, 70, 54], pw: 30, dp: 10, zig: 0.12, hemW: 14, fl: 10, arm: 0.75,
       hem: [[0, 296], [0.2, 326], [0.45, 369], [0.9, 426], [PI / 2, 452], [2.1, 462], [2.41, 468]] },
     { n: 'C', b: 'cloak', zc: 0, Rx: 184, Rzb: 134, Rzf: 124, op: 2.6, opT: 2.42, top: [556, 60, 76], pw: 36, dp: 14, zig: 0.26, hemW: 17, fl: 24, fb: 2, long: 1,
@@ -87,7 +87,7 @@ function hatCentre(S, P) {
   const nC = C.length;
   loft(S, { spine: C.map(c => [c[0], c[1], c[2]]), radius: C.map(c => c[3]), sides: 12, rings: 19, jitter: 0.1, seed: 5, cap: 'end', up0: [0, 0, 1],
     skin: t => t < 0.42 ? [['hat', 1]] : t < 0.7 ? mixSk([[[['hat', 1]], 1 - sst(0.42, 0.6, t)], [[['hatTip', 1]], sst(0.42, 0.6, t)]]) : mixSk([[[['hatTip', 1]], 1 - sst(0.7, 0.85, t)], [[['hatTip2', 1]], sst(0.7, 0.85, t)]]) });
-  if (S.hi) S.subdivide(i0, S.sub * 1.3, 0.5);
+  if (S.hi) S.subdivide(i0, S.sub * 1.3, 0.15);
   // the band: a leather strap round the crown's foot, with a lip top and bottom
   S.part('hatBand', { mat: MAT.leather, grp: 'hatBand', dens: 3, bone: 'hat' }); i0 = S.T.length;
   const n = 64, w = h.bandH / 2, pts = [];
@@ -252,13 +252,13 @@ function bodice(S, P) {
 }
 function necklace(S, P) {
   S.part('necklace', { mat: MAT.bell, grp: 'gold', dens: 3.5, bone: 'chest' }); const i0 = S.T.length;
-  const z = 55, torus = (cx, cy, cz, R, r, n = 16) => { const sp = []; for (let k = 0; k <= n; k++) { const a = k / n * 2 * PI; sp.push([cx + R * Math.sin(a), cy + R * Math.cos(a), cz]); } loft(S, { spine: sp, radius: [r], sides: 6, rings: n, jitter: 0, stagger: false, cap: false, skin: one('chest'), up0: [0, 0, 1] }); };
+  const z = 66, torus = (cx, cy, cz, R, r, n = 16) => { const sp = []; for (let k = 0; k <= n; k++) { const a = k / n * 2 * PI; sp.push([cx + R * Math.sin(a), cy + R * Math.cos(a), cz]); } loft(S, { spine: sp, radius: [r], sides: 6, rings: n, jitter: 0, stagger: false, cap: false, skin: one('chest'), up0: [0, 0, 1] }); };
   torus(8, 547, z, 9, 2.2, 18); torus(8, 529, z - 0.5, 5.5, 1.6, 14);
   // the little key below
   loft(S, { spine: [[8, 523, z - 1], [8, 508, z - 2]], radius: [1.6, 1.6], sides: 6, rings: 2, jitter: 0, stagger: false, skin: one('chest') });
   loft(S, { spine: [[8, 510, z - 2], [13, 510, z - 2]], radius: [1.5, 1.5], sides: 6, rings: 1, jitter: 0, stagger: false, skin: one('chest') });
   // the chain up to the collar
-  for (const s of [1, -1]) loft(S, { spine: [[8 + s * 5, 555, z - 1], [8 + s * 10, 574, 44], [s * 15, 592, 30]], radius: [0.9, 0.9], sides: 4, rings: 6, jitter: 0, stagger: false, skin: one('chest'), cap: false });
+  for (const s of [1, -1]) loft(S, { spine: [[8 + s * 5, 555, z - 1], [8 + s * 10, 574, 52], [s * 16, 594, 34]], radius: [0.9, 0.9], sides: 4, rings: 6, jitter: 0, stagger: false, skin: one('chest'), cap: false });
   if (S.hi) S.subdivide(i0, S.sub * 0.5, 0.0);
 }
 function belt(S, P) {
@@ -316,9 +316,9 @@ function skirt(S, P) {
   const K = P.skirt, zc = K.zc;
   K.tiers.forEach(([yt, yh, rt, rh], ti) => {
     S.part('ruffle' + ti, { mat: MAT.ruffle, grp: 'skirt', dens: 1.4, bone: 'hips' }); const i0 = S.T.length;
-    const N = 16 + ti * 2, cr = []; for (let i = 0; i <= N; i++) cr.push({ s: i / N, off: i % 2 ? -1 : 1, drop: i % 2 ? -(12 + ti * 2) : 0 });
+    const N = 16 + ti * 2, cr = []; for (let i = 0; i <= N; i++) cr.push({ s: i / N, off: i % 2 ? -1 : 1, drop: i % 2 ? -(8 + ti * 1.5) : 0 });
     const ell = (r, s, y) => V(r[0] * Math.sin(s * PI), y, zc + (s < 0.5 ? r[1] : r[2]) * Math.cos(s * PI));
-    fan(S, { top: s => ell(rt, s, yt), hem: s => ell(rh, s, yh), out: s => V(Math.sin(s * PI), 0, Math.cos(s * PI)), creases: splitFaces(cr, 2, 0, true), depth: 12 + ti * 1.5, tall: 0.3, ridgePanels: true, rows: [0, 0.17, 0.34, 0.5, 0.66, 0.8, 0.91, 1], sub: S.sub,
+    fan(S, { top: s => ell(rt, s, yt), hem: s => ell(rh, s, yh), out: s => V(Math.sin(s * PI), 0, Math.cos(s * PI)), creases: splitFaces(cr, 2, 0, true), depth: 9 + ti, tall: 0.3, ridgePanels: true, rows: [0, 0.17, 0.34, 0.5, 0.66, 0.8, 0.91, 1], sub: S.sub,
       flare: v => 3 * Math.sin(v * PI) + 7 * v * v, skin: (s, v) => { const y = lerp(yt, yh, v), k = sst(440, 160, y); return mixSk([[[['hips', 1]], 1 - k], [[[s < 0.5 ? 'skirt_F' : 'skirt_B', 1]], k * 0.45], [[['thigh_L', 1]], k * 0.55]]); }, f: { hemW: 5, trimW: 1 } });
     S.lining(i0, 0.5, { grp: 'lining', dens: 0.5 });
   });
@@ -459,7 +459,7 @@ export function tone(f, N, c, i) {
   const key = 0.04 * N.z;
   switch (f.mat) {
     case MAT.hat: // the art's hat: big triangles, strongly light and dark, lit from above
-      t = 0.48 + 0.24 * up + 0.08 * N.z + j * 0.36 + (f.pleat > 0 ? 0.05 : f.pleat < 0 ? -0.06 : 0); w = 0.3 + 0.15 * up - 0.3 * N.x + j * 0.45;
+      t = 0.48 + 0.24 * up + 0.08 * N.z + j * 0.36 + (f.pleat > 0 ? 0.05 : f.pleat < 0 ? -0.06 : 0); w = 0.3 + 0.3 * up - 0.45 * N.x + 0.1 * N.z + j * 0.15;   // the warm, orange-lit facets gather on the lit side (upper left in the art's front view)
       if (part === 'brimUnder') { t = 0.3 + j * 0.3 - 0.1 * pos(-up); w = 0.5 + j * 0.3; }
       micro(0.15); break;
     case MAT.hair: // chunky locks: the tops of the chunks catch the light
