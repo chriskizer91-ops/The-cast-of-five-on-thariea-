@@ -112,7 +112,7 @@ function choose(m) {
   document.getElementById('nums').textContent = u.dur.toFixed(1) + ' s' + (u.loop ? ' · loops' : '') + (u.hits.length ? ' · blow lands at ' + (u.hits[0] * u.dur).toFixed(2) + ' s' : '');
   document.querySelectorAll('.tick').forEach((e) => e.remove());
   for (const h of u.hits) { const e = document.createElement('i'); e.className = 'tick'; e.style.left = 'calc(' + (h * 100).toFixed(2) + '% - 1px)'; slider.parentNode.appendChild(e); }
-  const url = new URL(location.href); url.searchParams.set('move', m); history.replaceState(null, '', url);
+  const url = new URL(location.href); url.searchParams.set('move', m); try { history.replaceState(null, '', url); } catch (e) {}      // a file opened from a phone's Downloads (content://) may not change its own address
   frameCamera(); resetTo(0); hold = 0; show();
   chips.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
