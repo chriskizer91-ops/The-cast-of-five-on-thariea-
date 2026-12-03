@@ -3,6 +3,16 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 3, 2026 (lore review, with the story conversation)
+Chris went through Claude's story calls one at a time.
+- **Timeline: keep it** (Chris). This is a thread of Thareia where the towns are alive and the trouble has only
+  started at the far edges.
+- **The villain: not Ganymede** (Chris picked "Different villain"). The Unwriter-as-Ganymede call is withdrawn.
+  His villain is still to be written down.
+- **The opening: a different one** (Chris picked "Different opening"). Kore's show and the stolen map are withdrawn.
+  His opening is still to be written down.
+- **The enemy: the Gnaw is open for discussion** (Chris picked "Let's talk").
+
 ## December 4, 2026
 - **Io v1 is approved** (Chris): "I approve Io and Kore, let's continue." Io: `assets/3d/characters/Io.glb`, 43,566
   triangles, proofs in `docs/io/v1/`. Next: Pip.
