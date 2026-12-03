@@ -10,35 +10,10 @@ write it under **Info**, with the date and where it came from. When Chris answer
 
 ## 1. The sets and the camera
 
-You chose 3D sets with painted backgrounds and pre-planned camera angles (Dec 3).
-
-**1.1 How the camera moves inside a room.** *Blocks work: the first room.*
-- a) It cuts between fixed shots as you walk, like a film.
-- b) Each shot slowly pans to follow you.
-- c) A mix, picked shot by shot.
-
-Answer:
-Info:
-
-**1.2 How much of a room is real 3D.** *Blocks work: the first room.*
-- a) The whole floor and everything you can walk round is 3D, and only the sky and far land are painted.
-- b) Only the floor and the things near you are 3D, and the painted picture does the rest.
-
-Answer:
-Info:
-
-**1.3 Do your 14 backgrounds become the sets?** For example, the harbour plaza rebuilt in 3D to match the painting,
-from the planned angles. Or are they mood pictures, with new sets designed from them? *Blocks work: the first room.*
-
-Answer:
-Info:
+You chose 3D sets with painted backgrounds and pre-planned camera angles (Dec 3). The camera, how much is 3D, the
+paintings as sets and the first room are answered (see the table at the bottom).
 
 **1.4 Fights.** Should the camera sweep round the fight the way FF9's did, or hold one angle?
-
-Answer:
-Info:
-
-**1.5 Which room first?** Proposal: the harbour plaza.
 
 Answer:
 Info:
@@ -195,3 +170,7 @@ Info:
 | Dec 3 | What "the 3 model technique" means | "The 3d modeling technique used in Pip the Cartographer, there is a script for it" (`tools/pip-bake/`) |
 | Dec 3 | Effort level for model work | High |
 | Dec 3 | Diorama game? | 3D sets with painted backgrounds and pre-planned camera angles |
+| Dec 3 | 1.1 How the camera moves inside a room | Each planned shot slides slowly to keep you in frame, like FF9 |
+| Dec 3 | 1.2 How much of a room is real 3D | The floor and the near things; the painting does the rest. Small indoor rooms can go full 3D later |
+| Dec 3 | 1.3 Do the 14 backgrounds become the sets? | Yes. Each painting is that room's main camera shot |
+| Dec 3 | 1.5 Which room first? | The harbour plaza |

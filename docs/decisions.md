@@ -3,6 +3,16 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 3, 2026 (camera and sets)
+Chris picked these from tap-to-answer choices, in the session that wrote the game plan.
+- **The camera follows you.** Each planned shot slides slowly to keep you in frame, like FF9. No hard cuts inside a
+  shot.
+- **The floor and the near things are 3D; the painting does the rest.** Floor, crates, barrels, lamp posts and the like
+  are real 3D, so characters walk behind them and cast shadows. Small indoor rooms can go full 3D later.
+- **The 14 paintings are the sets.** Each painting is that room's main camera shot. A second angle on a room needs a
+  second painting of the same place.
+- **The harbour plaza is the first room.**
+
 ## December 3, 2026 (later)
 - **3D sets with painted backgrounds and pre-planned camera angles** (Chris): "I am interested in making 3d sets with
   painted background and pre-planned camera angles that work best for that feel." The rooms are real 3D sets; the
