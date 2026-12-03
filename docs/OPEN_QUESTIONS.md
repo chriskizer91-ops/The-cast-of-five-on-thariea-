@@ -47,11 +47,6 @@ Info:
 
 ## 2. Models
 
-**2.1 What "the 3 model technique" means.** Asked Dec 3, see the answer in the chat. *Blocks work: Kore.*
-
-Answer:
-Info:
-
 **2.2 Kore's bells.** Should the bells on her hood and belt swing when she moves, or stay still?
 
 Answer:
@@ -64,11 +59,6 @@ Info:
 
 **2.4 Foes.** Your foe pictures have one view each. Will you make turnaround sheets for them, or should they be built
 as painted cut-outs with a little depth?
-
-Answer:
-Info:
-
-**2.5 Effort level for model work.** Medium, for your challenge, or high, your older rule for models?
 
 Answer:
 Info:
@@ -202,4 +192,6 @@ Info:
 | Dec 3 | How many heroes fight at once? | Pick 4 of the 5 |
 | Dec 3 | Experience and Lore, or Lore only? | Both, like FF9 |
 | Dec 3 | How do weapons get stronger? | Combine old into new: the blacksmith does weapons, the weaver the rest |
+| Dec 3 | What "the 3 model technique" means | "The 3d modeling technique used in Pip the Cartographer, there is a script for it" (`tools/pip-bake/`) |
+| Dec 3 | Effort level for model work | High |
 | Dec 3 | Diorama game? | 3D sets with painted backgrounds and pre-planned camera angles |

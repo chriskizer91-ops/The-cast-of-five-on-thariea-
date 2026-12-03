@@ -8,7 +8,9 @@ proposal.
   painted background and pre-planned camera angles that work best for that feel." The rooms are real 3D sets; the
   far scenery is painted; the camera moves between angles planned for each room.
 - **Open questions live in `docs/OPEN_QUESTIONS.md`.** Another session will bring information into the repo.
-- **Models: use the Pip the Cartographer technique, Kore (the jester witch) first** (Chris).
+- **Models: use the Pip the Cartographer technique, Kore (the jester witch) first** (Chris): "the 3d modeling technique
+  used in Pip the Cartographer, there is a script for it", meaning `tools/pip-bake/` in that repo.
+- **Model work runs at high effort** (Chris).
 
 ## December 3, 2026
 - **Make it fit Final Fantasy 9's mechanics more than anything** (Chris).
