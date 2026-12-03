@@ -76,7 +76,7 @@ const HEROES = {
     cams: { wide: [[-1.4, 2.2, 8.6, 1.3, 1.2, -0.3], [-3.6, 2.8, 12.0, 1.2, 1.2, -0.3]], foe: [[-0.9, 1.6, 6.2, 1.25, 0.95, 0], [-2.6, 2.0, 8.4, 1.05, 0.95, 0]] } },
   io: { name: 'Io', glb: '../../assets/3d/characters/Io.glb', anims: '../../assets/3d/anims/Io.anims.json', springs: IO_SPRINGS, fx: makeIoFx, sounds: IO_SOUNDS, first: 'crescent',
     foe: [0, 0.7, 2.4], others: [[-1.3, 3.3], [1.4, 3.1]], self: ['win', 'item', 'faint', 'hurt', 'garden', 'revive', 'cradle', 'lunara', 'envoi'],
-    cams: { wide: [[5.2, 2.4, 2.4, 0, 1.1, 1.3], [4.6, 2.9, 8.6, 0, 1.1, 1.2]], foe: [[4.0, 1.7, 2.6, 0, 0.95, 1.1], [3.0, 1.9, 5.9, 0, 0.95, 1.0]] } }
+    cams: { wide: [[5.2, 2.4, 2.4, 0, 1.1, 1.3], [4.6, 2.9, 8.6, 0, 1.1, 1.2]], foe: [[6.2, 1.6, -0.9, 0, 0.95, 1.25], [8.4, 2.0, -1.4, 0, 0.95, 1.05]] } }
 };
 let heroKey = (q.get('hero') || 'kore').toLowerCase(); if (!HEROES[heroKey]) heroKey = 'kore';
 let HERO = HEROES[heroKey];
