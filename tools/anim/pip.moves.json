@@ -450,5 +450,339 @@
    "fx": true,
    "title": "Pip: Counter (Callisto's dodge, then her cut)"
   }
+ },
+ {
+  "name": "flurry",
+  "label": "Flurry: Europa's two cuts (Hemline Fangs), then Callisto's cut",
+  "src": "Europa: hemline_fangs (0 to 1.95 s), then Callisto: sword (1.0 to 2.9 s)",
+  "hitsS": [
+   1.22,
+   1.49,
+   2.6
+  ],
+  "splice": [
+   [
+    0,
+    1.95
+   ],
+   [
+    2.0,
+    3.85
+   ]
+  ],
+  "blend": 0.3,
+  "sample": {
+   "kind": "move",
+   "who": "fox",
+   "src": "hemline_fangs",
+   "blade1": "hand",
+   "then": {
+    "who": "ranger",
+    "src": "sword",
+    "from": 1.0,
+    "to": 2.9,
+    "at": 1.95
+   }
+  },
+  "strip": {
+   "times": [
+    0.9,
+    1.22,
+    1.49,
+    2.62
+   ],
+   "cam": {
+    "pos": [
+     0.3,
+     1.3,
+     4.3
+    ],
+    "look": [
+     0.45,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "foe": true,
+   "fx": true,
+   "title": "Pip: Flurry (Europa's two cuts, then Callisto's cut)"
+  }
+ },
+ {
+  "name": "ember",
+  "label": "Ember Edge: Callisto's cut, his blade on fire",
+  "src": "Callisto: sword (0 to 2.9 s)",
+  "hitsS": [
+   1.7
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "sword",
+   "dur": 2.9
+  },
+  "strip": {
+   "times": [
+    0.75,
+    1.3,
+    1.68,
+    1.82
+   ],
+   "cam": {
+    "pos": [
+     0.3,
+     1.3,
+     4.3
+    ],
+    "look": [
+     0.45,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "foe": true,
+   "fx": true,
+   "title": "Pip: Ember Edge (Callisto's cut; Io's witchfire on his blade)"
+  }
+ },
+ {
+  "name": "tide",
+  "label": "Tide Edge: Callisto's cut, his blade in blue foxfire",
+  "src": "Callisto: sword (0 to 2.9 s)",
+  "hitsS": [
+   1.7
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "sword",
+   "dur": 2.9
+  },
+  "strip": {
+   "times": [
+    0.75,
+    1.3,
+    1.68,
+    1.82
+   ],
+   "cam": {
+    "pos": [
+     0.3,
+     1.3,
+     4.3
+    ],
+    "look": [
+     0.45,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "foe": true,
+   "fx": true,
+   "title": "Pip: Tide Edge (Callisto's cut; Europa's blue foxfire on his blade)"
+  }
+ },
+ {
+  "name": "starfall",
+  "label": "Starfall Cut: Kore's jump, then Callisto's cut",
+  "src": "Kore: jump (0 to 1.3 s), then Callisto: sword (1.0 to 2.9 s)",
+  "hitsS": [
+   1.95
+  ],
+  "splice": [
+   [
+    0,
+    1.3
+   ],
+   [
+    1.35,
+    3.2
+   ]
+  ],
+  "blend": 0.3,
+  "sample": {
+   "kind": "move",
+   "who": "jester",
+   "src": "jump",
+   "blade1": "hand",
+   "then": {
+    "who": "ranger",
+    "src": "sword",
+    "from": 1.0,
+    "to": 2.9,
+    "at": 1.3
+   }
+  },
+  "strip": {
+   "times": [
+    0.5,
+    0.8,
+    1.6,
+    1.97
+   ],
+   "cam": {
+    "pos": [
+     0.2,
+     1.6,
+     5.0
+    ],
+    "look": [
+     0.5,
+     1.2,
+     0
+    ],
+    "fov": 42
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "foe": true,
+   "fx": true,
+   "title": "Pip: Starfall Cut (Kore's jump, then Callisto's cut)"
+  }
+ },
+ {
+  "name": "chart",
+  "label": "Chart: Callisto's Silverglass, the pane a map; a clock ring locks round his foe",
+  "src": "Callisto: glass",
+  "hitsS": [
+   2.1
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "glass",
+   "blade": "sheath"
+  },
+  "strip": {
+   "times": [
+    0.5,
+    1.2,
+    2.15,
+    2.6
+   ],
+   "cam": {
+    "pos": [
+     0.4,
+     1.3,
+     4.6
+    ],
+    "look": [
+     0.5,
+     0.95,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "foe": true,
+   "fx": true,
+   "title": "Pip: Chart (Callisto's Silverglass; Kore's Stop ring)"
+  }
+ },
+ {
+  "name": "pilfer",
+  "label": "Pilfer: Europa's pounce; something flies from his foe into his hands",
+  "src": "Europa: pounce (0 to 2.6 s, then her hop back)",
+  "hitsS": [
+   1.84
+  ],
+  "splice": [
+   [
+    0,
+    2.6
+   ],
+   [
+    3.55,
+    4.93
+   ]
+  ],
+  "blend": 0.25,
+  "sample": {
+   "kind": "move",
+   "who": "fox",
+   "src": "pounce",
+   "blade": "sheath"
+  },
+  "strip": {
+   "times": [
+    0.8,
+    1.5,
+    1.9,
+    2.3
+   ],
+   "cam": {
+    "pos": [
+     0.3,
+     1.3,
+     4.3
+    ],
+    "look": [
+     0.45,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "foe": true,
+   "fx": true,
+   "title": "Pip: Pilfer (Europa's pounce)"
+  }
+ },
+ {
+  "name": "true_north",
+  "label": "True North (his Hour): Europa's When the Bell Falls Silent; nine gold foxfire tails, a compass rose under him",
+  "src": "Europa: bell_silent",
+  "cuesS": [
+   0.95,
+   4.9
+  ],
+  "sample": {
+   "kind": "move",
+   "who": "fox",
+   "src": "bell_silent",
+   "blade": "sheath"
+  },
+  "strip": {
+   "times": [
+    0.95,
+    2.3,
+    3.6,
+    5.0
+   ],
+   "cam": {
+    "pos": [
+     0.0,
+     1.45,
+     4.4
+    ],
+    "look": [
+     0.0,
+     1.05,
+     0
+    ],
+    "fov": 42
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "foe": false,
+   "fx": true,
+   "title": "Pip: True North, his Hour (Europa's Bell Falls Silent)"
+  }
  }
 ]

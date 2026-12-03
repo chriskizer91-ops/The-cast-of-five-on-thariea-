@@ -451,6 +451,34 @@ export function makeSound(opts) {
     tone(d, 'sine', 1318.5, t, 0.5, 0.06 * p); tone(d, 'sine', 1323, t, 0.5, 0.06 * p);
   }, [1.2]);
 
+  // ------------------------------------------- Pip's spells: sounds borrowed from Coven (sound.js), as they are there -------------------------------------------
+  family('Pip’s spells', 'Pip’s spells borrow their sounds from Coven, like his moves: a rush of light, sparks, a falling moon, a quill, glass, a sip.');
+  def('wellSurge', 'Light bursts up out of the well: a rush upward and a soft deep thud.', 'Coven screen.js summonLunara; here: Tide Edge, the foxfire takes his blade', (t, p) => {
+    p = p || 1; const d = chan({ wet: 0.35 }); whoosh(d, t, 0.7, 0.5 * p, 300, 4200, { buf: 'pink', att: 0.5, rel: 0.2 }); thump(d, t, 130, 50, 0.4, 0.6 * p);
+  }, [0.6]);
+  def('lanternSpark', 'Two bells and a bright spit of fire.', 'Coven screen.js summonEnvoi; here: Starfall Cut’s sparks and Pilfer’s catch', (t) => {
+    bell(chan({ pan: -0.3, wet: 0.3 }), KORE[1], t, 0.3, { len: 0.7 }); bell(chan({ pan: 0.3, wet: 0.3 }), KORE[3], t + 0.05, 0.28, { len: 0.7 });
+    const d = chan({ wet: 0.2 }); fm(d, 900, 3.1, 4, t + 0.06, 0.22, 0.16, { to: 3600, idx1: 0.5 }); for (let i = 0; i < 6; i++) noise(d, t + 0.06 + i * rnd(0.01, 0.04), 0.012, 0.3, { type: 'highpass', f: rnd(3000, 7000), att: 0.001 });
+  });
+  def('moonfallDrop', 'The moon comes down: a long falling whistle that grows, and the ground beginning to rumble.', 'Coven screen.js lunaraStrike; here: Starfall Cut', (t) => {
+    const d = chan({ wet: 0.4 }); tone(d, 'sine', 2600, t, 1.5, 0.16, { to: 280, swell: true, att: 1.3, rel: 0.1 }); tone(d, 'triangle', 1300, t, 1.5, 0.08, { to: 140, swell: true, att: 1.3, rel: 0.1 });
+    whoosh(d, t, 1.5, 0.3, 4000, 500, { buf: 'pink', att: 1.3, rel: 0.1 }); noise(d, t, 1.5, 0.8, { buf: 'brown', type: 'lowpass', f: 300, swell: true, att: 1.35, rel: 0.1 });
+  });
+  def('moonfallImpact', 'The moon lands: a deep slam, a white crack, and glass breaking everywhere.', 'Coven screen.js lunaraStrike; here: Starfall Cut lands', (t, p) => {
+    p = p || 1; const d = chan({ wet: 0.55 }); thump(d, t, 120, 30, 0.9, 0.9 * p); tone(d, 'sawtooth', 220, t, 0.5, 0.2 * p, { to: 55 });
+    noise(d, t, 0.7, 0.9 * p, { type: 'lowpass', f: 5000, to: 200, att: 0.002 }); noise(d, t, 0.2, 0.5 * p, { type: 'highpass', f: 3000, att: 0.001 });
+    for (let i = 0; i < 12; i++) partials(chan({ pan: rnd(-0.9, 0.9), wet: 0.5 }), rnd(1800, 5200), t + rnd(0, 0.45), RING.glass, 0.1 * p, 0.5);
+  }, [1.5]);
+  def('fateWrite', 'A quill’s quick scratch and one small gold bell.', 'Coven sound.js (a spare); here: Chart, the map is drawn', (t) => {
+    const d = chan({ wet: 0.2 }); noise(trem(d, 38, 0.9, t, 0.22, 'square'), t, 0.22, 0.25, { f: 3600, to: 4800, q: 2.5, swell: true, att: 0.03, rel: 0.08 }); jingle(d, t + 0.2, 0.28, 3136);
+  });
+  def('shardHit', 'Glass cracking, a small hard knock.', 'Coven screen.js crownShards; here: Chart, the pane breaks', (t, p) => {
+    p = p || 1; const d = chan({ pan: rnd(-0.4, 0.4), wet: 0.3 }); noise(d, t, 0.03, 0.8 * p, { type: 'highpass', f: 4000, att: 0.001 }); partials(d, rnd(2600, 3300), t, RING.glass, 0.2 * p, 0.2); thump(d, t, 200, 90, 0.1, 0.5 * p);
+  }, [0.8]);
+  def('wispSip', 'A short hollow slurp.', 'Coven screen.js WISP_MOVES.cling; here: Pilfer, the thing he takes flies to him', (t, p) => {
+    p = p || 1; const d = chan({ wet: 0.25 }); whoosh(d, t, 0.13, 0.5 * p, 500, 1700, { q: 3, att: 0.1, rel: 0.02 }); hollow(d, 600, t, 0.14, 0.3 * p, { to: 800, att: 0.02, rel: 0.08, vib: 0 });
+  }, [0.6]);
+
   const sfx = new Proxy(RAW, { get: (o, k) => (...a) => {
     if (!ctx || muted) return;
     if (typeof o[k] !== 'function') { missing.add(String(k)); return; }
