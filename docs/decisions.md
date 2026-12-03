@@ -3,6 +3,13 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 4, 2026 (later)
+- **Fable 5.2 does the 3D models from now on; this session does the levels and the rest of the game** (Chris): "I
+  think we have to let Fable 5.2 do the 3D models for the faces and the bodies and we should do the levels and all the
+  rest of the game." The model work order is `docs/slips/models.md`.
+- **Paused after Europa's and Callisto's second pass** (Chris: "let's pause when that finishes up"). Both forms of each
+  are saved as v1 (second pass), with their known faults listed in `docs/slips/models.md`.
+
 ## December 4, 2026
 - **Pip v4: one tiny pass on his eyes** (Chris): "can we do one tiny pass on Pip's face making his eyes look not
   aggressive but less circular. He looks kind of terrified... I think we need to give his eyes a little more of a like
