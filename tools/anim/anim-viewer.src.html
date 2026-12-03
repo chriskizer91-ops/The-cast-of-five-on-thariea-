@@ -82,7 +82,11 @@ let HERO = HEROES[heroKey];
 const NAMES = { idle: 'Idle', walk: 'Walk', run: 'Run', battle: 'Battle stance', hurt_laugh: 'Hurt (laugh)', hurt_dust: 'Hurt (dust off)', faint: 'Faint', win: 'Win', g_rebuke: 'Gilded Rebuke',
   taunt_attack: 'Attack Taunt', taunt_heal: 'Heal Taunt', charge_fate: 'Charge & Fate', g_seal: 'Sealed Fate', g_curtain: 'Curtain Call', doom_dance: 'Doom Dance',
   ill_omen: 'Ill Omen', jest_sparks: 'Jest Sparks', hush: 'Hush', stop: 'Stop', gravity: 'Gravity', royal_reversal: 'Royal Reversal', against_all_odds: 'Against All Odds', last_toll: 'The Last Toll', mirage: 'Mirage',
-  jog: 'Jog', defend: 'Defend', hurt: 'Hurt', dodge: 'Dodge', item: 'Item' };
+  jog: 'Jog', defend: 'Defend', hurt: 'Hurt', dodge: 'Dodge', item: 'Item', crescent: 'Harvest Crescent',
+  flame: 'Flame Bolt', starbolt: 'Starbolt', tidewhisper: 'Tidewhisper', gale: 'Gale Knot', blades: 'Crescent Blades', briars: 'Nightbloom Briars', rootsnare: 'Rootsnare',
+  mend: 'Lunar Mend', moondew: 'Moondew', remedy: 'Bitter Remedy', moonsteel: 'Moonsteel', harvest: 'Harvest Moon', waxing: 'Waxing Light', moonlight: 'Moonlight', twin_moons: 'Twin Moons',
+  salve: 'Silverleaf Salve', garden: 'Moonflower Garden', garden_moon: 'Garden Beneath the Moon', thorn: 'Thornwake', cradle: 'Bramble Cradle', revive: 'Rootbound Return',
+  guardian: 'Prayer: Elderwood Guardian', lunara: 'Prayer: Lunara', envoi: 'Prayer: Envoi' };
 // phones draw the night sky in her void spells with one layer of stars instead of three (?quality=full or lite to choose)
 const PHONE = (matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600);
 const LITE = q.get('quality') ? q.get('quality') === 'lite' : PHONE;

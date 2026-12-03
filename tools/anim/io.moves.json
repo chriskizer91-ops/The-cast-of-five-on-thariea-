@@ -366,5 +366,75 @@
    "scale": 0.62,
    "fx": true
   }
+ },
+ {
+  "name": "crescent",
+  "label": "Harvest Crescent: the sickle unfolds from her pendant; the crescent of light flies to the foe",
+  "src": "crescent",
+  "hitsS": [
+   2.38
+  ],
+  "cuesS": [
+   1.1
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "crescent"
+  },
+  "strip": [
+   {
+    "times": [
+     1.0,
+     1.5,
+     2.1,
+     2.42
+    ],
+    "foe": true,
+    "fx": true,
+    "cam": {
+     "pos": [
+      3.4,
+      1.5,
+      2.2
+     ],
+     "look": [
+      0,
+      0.95,
+      1.2
+     ],
+     "fov": 42
+    },
+    "w": 560,
+    "h": 540,
+    "scale": 0.5
+   },
+   {
+    "times": [
+     0.98,
+     1.06,
+     1.14,
+     1.4
+    ],
+    "fx": true,
+    "cam": {
+     "pos": [
+      0.9,
+      1.35,
+      1.6
+     ],
+     "look": [
+      -0.05,
+      1.05,
+      0.1
+     ],
+     "fov": 38
+    },
+    "w": 420,
+    "h": 460,
+    "scale": 0.62,
+    "file": "io-crescent-sickle.png",
+    "title": "Io: Harvest Crescent, close: the sickle unfolds from her moon pendant onto her hand"
+   }
+  ]
  }
 ]
