@@ -11,6 +11,12 @@ proposal.
   - Everything ends, but in its own time. What they fight is the end coming out of balance.
   - The sub-boss villains have been corrupted by this evil unbalance of the universe.
   - Lights are going out.
+- **The End has a voice, and there are sub-bosses** (Chris picked "The end has a voice and sub bosses"). No
+  go-between villain: the End itself speaks, and corrupted sub-bosses stand in each place.
+- **The Astronomer is a sub-boss** (Chris picked her from the helper's ideas): the lonely keeper of the star
+  observatory, corrupted by the unbalance. The Keeper of the Road, the First Cartographer and Aunt Vellum were not
+  picked.
+- **The Gnaw serve the End** (Chris picked "They serve the End").
 
 ## December 3, 2026 (lore review, with the story conversation)
 Chris went through Claude's story calls one at a time.
