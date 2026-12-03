@@ -7,6 +7,7 @@ import base64, json, os, sys
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 OUT = sys.argv[1] if len(sys.argv) > 1 else R + 'The-Five-Item-Models.html'
+SET = sys.argv[2] if len(sys.argv) > 2 else 'items'   # items or characters
 
 
 def du(s):
@@ -18,11 +19,12 @@ bgu = open(R + 'lib/three/jsm/utils/BufferGeometryUtils.js').read()
 gl = open(R + 'lib/three/jsm/loaders/GLTFLoader.js').read().replace("'../utils/BufferGeometryUtils.js'", "'bgu'")
 oc = open(R + 'lib/three/jsm/controls/OrbitControls.js').read()
 imap = {"imports": {"three": du(three), "bgu": du(bgu), "gltf": du(gl), "orbit": du(oc)}}
-man = json.load(open(R + 'assets/3d/items/manifest.json'))
-models = {m['file']: base64.b64encode(open(R + 'assets/3d/items/' + m['file'], 'rb').read()).decode() for m in man}
+man = json.load(open(R + f'assets/3d/{SET}/manifest.json'))
+models = {m['file']: base64.b64encode(open(R + f'assets/3d/{SET}/' + m['file'], 'rb').read()).decode() for m in man}
 
 h = open(R + 'items-viewer.html').read()
 swaps = [
+    ("const SET = q.get('set') === 'characters' ? 'characters' : 'items';", f"const SET = '{SET}';"),
     ('<script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js"}}</script>',
      '<script type="importmap">' + json.dumps(imap) + '</script>'),
     ("import { GLTFLoader } from './lib/three/jsm/loaders/GLTFLoader.js';", "import { GLTFLoader } from 'gltf';"),

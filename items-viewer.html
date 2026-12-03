@@ -86,6 +86,8 @@ async function show() {
   if (!g) {
     g = (await loader.loadAsync('assets/3d/' + SET + '/' + m.file)).scene;
     g.traverse(o => { if (o.isMesh) { o.material.flatShading = true; o.material.needsUpdate = true; } });
+    const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3());
+    const holder = new THREE.Group(); g.position.sub(c); holder.add(g); g = holder;   // centre it, whatever its own origin
     cache.set(m.file, g);
   }
   if (cur) scene.remove(cur);
