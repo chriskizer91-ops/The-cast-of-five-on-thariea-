@@ -22,5 +22,21 @@
   "triangles": 43566,
   "dense": 286048,
   "kb": 1833
+ },
+ {
+  "group": "characters",
+  "name": "Callisto",
+  "file": "Callisto.glb",
+  "triangles": 45732,
+  "dense": 256755,
+  "kb": 2214
+ },
+ {
+  "group": "characters",
+  "name": "Callisto-Hare",
+  "file": "Callisto-Hare.glb",
+  "triangles": 46730,
+  "dense": 258931,
+  "kb": 2076
  }
 ]
