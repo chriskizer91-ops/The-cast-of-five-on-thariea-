@@ -113,7 +113,7 @@ async function buildCmd(args) {
       await views3(p, 'gm', { scene: 'glb', mode: 2 });
       for (const [nm, o] of [['q1', { yaw: 0.7, pitch: 0.1 }], ['q2', { yaw: 2.4, pitch: 0.12 }], ['q3', { yaw: -0.8, pitch: 0.05 }], ['q4', { yaw: -2.3, pitch: 0.1 }]]) save(`g_${nm}.png`, await p.evaluate(o => shotPNG({ scene: 'glb', persp: { ...o, target: [0, 430, 0], dist: 3600, fov: 15 }, w: 700, h: 1000 }), o));
       // the rig: arms raised, head turned, cape swung
-      await p.evaluate(() => pose([['upperArm_L', 0, 0, 0.9], ['upperArm_R', 0, 0, -0.9], ['lowerArm_L', 0, 0, 0.5], ['head', 0, 0.5, 0], ['capeA_back', -0.35, 0, 0], ['capeB_back', -0.35, 0, 0], ['capeC_back', -0.4, 0, 0], ['capeD_back', -0.45, 0, 0], ['capeE_back', -0.5, 0, 0], ['thigh_R', -0.5, 0, 0], ['shin_R', 0.6, 0, 0]]));
+      await p.evaluate(() => pose([['upperArm_L', 0, 0, 0.9], ['upperArm_R', 0, 0, -0.9], ['lowerArm_L', 0, 0, 0.5], ['head', 0, 0.5, 0], ['capeA_back', -0.12, 0, 0], ['capeB_back', -0.14, 0, 0], ['capeC_back', -0.16, 0, 0], ['capeD_back', -0.18, 0, 0], ['capeE_back', -0.2, 0, 0], ['capeE_side_L', 0, 0, 0.15], ['thigh_R', -0.5, 0, 0], ['shin_R', 0.6, 0, 0]]));
       for (const [nm, o] of [['pose1', { yaw: 0.5, pitch: 0.1 }], ['pose2', { yaw: 2.6, pitch: 0.1 }]]) save(`g_${nm}.png`, await p.evaluate(o => shotPNG({ scene: 'glb', persp: { ...o, target: [0, 430, 0], dist: 3600, fov: 15 }, w: 700, h: 1000 }), o));
     } else {
       save('gc_face.png', await p.evaluate(() => shotPNG({ scene: 'glb', persp: { yaw: 0.12, pitch: -0.05, target: [0, 650, 40], dist: 900, fov: 15 }, w: 700, h: 700 })));
@@ -121,8 +121,14 @@ async function buildCmd(args) {
     }
   }
   save('g_faceF.png', await (async () => { await p.evaluate(u => loadGLB(u), 'http://kore.local/assets/3d/characters/Kore.glb'); return p.evaluate(() => shotPNG({ scene: 'glb', view: 'front', x0: -110, x1: 110, y0: 580, y1: 800, k: 4 })); })());
+  { const h = await p.evaluate(() => handInfo()); const t = h.wr.map((v, i) => v + h.d[i] * 22);
+    for (const [nm, yaw, pitch] of [['handP1', 0.25, 0.05], ['handP2', 1.2, 0.1], ['handP3', -0.5, 0.2]]) save(`g_${nm}.png`, await p.evaluate(([t, yaw, pitch]) => shotPNG({ scene: 'glb', persp: { yaw, pitch, target: t, dist: 520, fov: 15 }, w: 600, h: 600 }), [t, yaw, pitch])); }
+  for (const [nm, yaw, pitch] of [['hoodP1', 0.45, 0.12], ['hoodP2', -0.9, 0.25], ['hoodP3', 2.7, 0.2]]) save(`g_${nm}.png`, await p.evaluate(([yaw, pitch]) => shotPNG({ scene: 'glb', persp: { yaw, pitch, target: [0, 735, -5], dist: 1300, fov: 15 }, w: 700, h: 600 }), [yaw, pitch]));
   for (const [nm, view, x0, x1, y0, y1] of CLOSE) save(`gclose_${nm}.png`, await p.evaluate(o => shotPNG(o), { scene: 'glb', view, x0, x1, y0, y1, k: 4 }));
   fs.writeFileSync(path.join(OUT, 'files.json'), JSON.stringify(files, null, 1));
+  // the viewer's list: triangles of the game file, of the detailed model, and the file size
+  const mp = path.join(CH, 'manifest.json'), man = JSON.parse(fs.readFileSync(mp, 'utf8')), e = man.find(m => m.name === 'Kore');
+  Object.assign(e, { triangles: files['Kore.glb'].tris, dense: st.hiGame, kb: files['Kore.glb'].kb }); fs.writeFileSync(mp, JSON.stringify(man, null, 1));
   console.log('errors', JSON.stringify(errs.filter(e => !/404/.test(e)).slice(0, 5))); await b.close();
   py('cmp.py g'); lap('done');
 }

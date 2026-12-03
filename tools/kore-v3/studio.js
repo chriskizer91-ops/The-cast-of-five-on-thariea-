@@ -43,7 +43,7 @@ void main(){
   for (int i = 0; i < 3; i++) ln = max(ln, vEdge[i] * (1.0 - smoothstep(uLine * 0.4, uLine, d[i])));
   // 3. the real shadow (occlusion test), then glow and trim at the hem
   float occ = 1.0 - vAO;
-  t -= uAOk * occ * (mat == 3 ? 0.5 : 1.0); w -= 0.5 * occ;
+  t -= uAOk * occ * (mat == 3 ? 0.25 : 1.0); w -= 0.5 * occ;
   if (cloth) { float hb = 1.0 - smoothstep(HW * 0.2, HW * (0.9 + tri2 * 0.7), vHT.x); t += 0.20 * hb; w += 0.75 * hb; }
   if (lin) { t = t * 0.62 - 0.04; w = w * 0.5 + 0.45; ln *= 0.3; }
   t += ln * 0.13 * (cloth ? 1.0 : 0.6); w += ln * 0.2;

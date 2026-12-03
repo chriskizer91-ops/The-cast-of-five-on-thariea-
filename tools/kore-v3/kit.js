@@ -101,7 +101,11 @@ export function mixSk(list) {
 
 // A faceted tube along a curved spine: rings of n corners, every other ring turned half a step, so the skin is triangles.
 //   radius: list of radii along the spine (or [rx, rz] pairs); spin: turns the rings; skin(t) -> [[bone, w], ...] along the spine
+export function freshChart(S) {
+  const ch = S.charts[S.cur.chart]; if (ch && S.T.length && S.T[S.T.length - 1].f.chart === ch.id) S.chart(ch.name.split('#')[0] + '#' + S.charts.length, { dens: ch.dens });
+}
 export function loft(S, o) {
+  freshChart(S);   // every tube gets its own paint island (tubes all start at u = 0, so two in one island would paint over each other)
   let { radius } = o; if (radius.length === 1) radius = [radius[0], radius[0]];
   const { spine, sides = 8, rings = 8, jitter = 0.05, seed = 1, cap = true, sx = 1, sz = 1, f = {}, up0 = null, skin = null, twist = 0, stagger = true } = o;
   const P = [], R = [];

@@ -2,7 +2,7 @@
 // Every number was read off assets/2d/turnarounds/Kore-Turnaround.png: x = column - 363 (front view), y = 856 - row, z = 860 - column (side view).
 // The hood and the five cape tiers start from docs/kore/plan-v3/experiment/kore_x.js; the fitting step (fit.js) may override the numbers in P.
 import * as THREE from 'three';
-import { Soup, V, lerp, clamp, sst, hash, pw, loft, fan, facetUV, mixSk, splitFaces } from './kit.js';
+import { Soup, V, lerp, clamp, sst, hash, pw, loft, fan, facetUV, mixSk, splitFaces, freshChart } from './kit.js';
 export const MAT = { cloth: 0, horn: 1, bell: 2, skin: 3, band: 4, lip: 5, dark: 6, gold: 7, tunic: 8, skirt: 9, leather: 10, gem: 11, sleeve: 12, leg: 13, boot: 14 };
 const PI = Math.PI;
 const pos = x => Math.max(0, x);
@@ -130,15 +130,15 @@ function faceAndInside(S, P, chin) {
 // the lower face for cut scenes: chin, jaw, lips and the tip of the nose, as a fine faceted shell (switchable, off in the game)
 function lowerFace(S, P) {
   // the head's centre line is at z = 22; the jaw is an egg narrowing to the chin. Around: a from -1.9 (her right cheek) to 1.9 rad.
-  const zc = 22, Y0 = 613, Y1 = 678, NA = 30, NY = 30;
-  const RK = [[612, 0], [617, 5.5], [622, 10.5], [630, 16.5], [642, 21.5], [656, 25], [670, 27], [684, 27.5]];
+  const zc = 22, Y0 = 613, Y1 = 678, NA = 56, NY = 52;
+  const RK = [[612, 0], [614, 6.5], [618, 12], [624, 16.5], [632, 20.5], [642, 23.5], [656, 26], [670, 27.5], [684, 28]];   // a rounded chin, as in the portrait
   const rad = y => { const u = clamp((y - 612) / 72, 0, 1); let k = 1; while (k < RK.length - 1 && RK[k][0] < y) k++; const a = RK[k - 1], b = RK[k], t = clamp((y - a[0]) / (b[0] - a[0]), 0, 1); return lerp(a[1], b[1], t * t * (3 - 2 * t)) * 0.5 + lerp(a[1], b[1], t) * 0.5; };  // jaw half-width by height, read off the turnaround's face
   const dep = y => 0.92;   // front-back squash
   const bump = (x, y) => {   // the features, as heights over the egg (px), read off the portrait scaled to the sheet
     const g = (cx, cy, sx, sy) => Math.exp(-(((x - cx) / sx) ** 2) - (((y - cy) / sy) ** 2));
     const ym = 645.9 + 0.018 * x * x, bow = 0.5 * Math.exp(-((x / 2.2) ** 2));
     return 2.3 * g(0, 648.4 + 0.012 * x * x + bow * 0.4, 9.5, 2.3) + 2.8 * g(0, 643.2 + 0.01 * x * x, 8.2, 2.7) - 1.6 * Math.exp(-((x / 10) ** 2) - (((y - ym) / 0.8) ** 2)) + 1.4 * g(0, 630, 9, 5.5) - 0.8 * g(0, 637.5, 10, 2.2)
-      + 6.5 * g(0, 661, 5.2, 5.5) + 0.6 * Math.exp(-((x / 2.2) ** 2)) * sst(650.5, 653, y) * (1 - sst(655, 658, y)); };
+      + 3.8 * g(0, 661, 5.2, 5.5) + 0.6 * Math.exp(-((x / 2.2) ** 2)) * sst(650.5, 653, y) * (1 - sst(655, 658, y)); };
   S.part('face', { mat: MAT.skin, grp: 'face', dens: 6, bone: 'head', cut: 1 }); const i0 = S.T.length; const G = [];
   for (let j = 0; j <= NY; j++) { const y = lerp(Y0, Y1, j / NY), r = rad(y), row = [];
     for (let i = 0; i <= NA; i++) { const a = lerp(-1.9, 1.9, i / NA), x = r * Math.sin(a), z0 = r * dep(y) * Math.cos(a); const b = bump(x, y) * sst(-0.2, 0.6, Math.cos(a));
@@ -146,9 +146,13 @@ function lowerFace(S, P) {
     G.push(row); }
   for (let j = 0; j < NY; j++) for (let i = 0; i < NA; i++) {
     const a = G[j + 1][i], b = G[j + 1][i + 1], c = G[j][i + 1], d = G[j][i], mid = V().add(a.p).add(c.p).multiplyScalar(0.5);
-    const g2 = (cx, cy, sx, sy) => Math.exp(-(((mid.x - cx) / sx) ** 2) - (((mid.y - cy) / sy) ** 2));
-    const lipish = (g2(0, 648.4 + 0.012 * mid.x * mid.x, 8.8, 2.1) > 0.4 || g2(0, 643.4 + 0.01 * mid.x * mid.x, 7.8, 2.4) > 0.4) && mid.z > zc + 14;
-    S.quad(a, b, c, d, { out: V(mid.x, 0, mid.z - zc + 4), mat: lipish ? MAT.lip : MAT.skin, grp: lipish ? 'lip' : 'face', E: [0.12, 0.12, 0.12, 0.12], diag: 0.08 }, (i + j) % 2 === 1);
+    // the lips, as two full shapes either side of the mouth line (upper with a small bow, lower fuller), read off the portrait
+    const ym = 645.9 + 0.018 * mid.x * mid.x, ux = 1 - (mid.x / 9.6) ** 2, lx = 1 - (mid.x / 8.6) ** 2;
+    const lipish = mid.z > zc + 12 && ((ux > 0 && mid.y >= ym && mid.y < ym + 3.4 * Math.sqrt(ux) + 0.5 * Math.exp(-((mid.x / 2.5) ** 2)) - 0.9 * Math.exp(-((mid.x / 1.2) ** 2)) * 0)
+      || (lx > 0 && mid.y < ym && mid.y > ym - 4.2 * Math.sqrt(lx)));
+    // a smooth normal for the paint (the skin is shaded softly, like the portrait; the shape keeps its fine facets)
+    const q = (jj, ii) => G[clamp(jj, 0, NY)][clamp(ii, 0, NA)].p, sn = V().subVectors(q(j, i + 2), q(j, i - 1)).cross(V().subVectors(q(j + 2, i), q(j - 1, i))).normalize(); if (sn.z < 0 && Math.abs(sn.z) > Math.abs(sn.x)) sn.negate();
+    S.quad(a, b, c, d, { sn, out: V(mid.x, 0, mid.z - zc + 4), mat: lipish ? MAT.lip : MAT.skin, grp: lipish ? 'lip' : 'face', E: [0.12, 0.12, 0.12, 0.12], diag: 0.08 }, (i + j) % 2 === 1);
   }
   if (S.hi) S.subdivide(i0, S.sub * 0.5, 0.04);
 }
@@ -297,7 +301,7 @@ function legsAndBoots(S, P) {
   // the sole and heel
   const sole = (x0, x1, z0, z1, y0, y1) => { const c = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; const top = c.map(([x, z]) => ({ p: V(x, y1, z), sk: fs() })), bot = c.map(([x, z]) => ({ p: V(x, y0, z), sk: fs() })), ctr = V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     S.quad(top[0], top[1], top[2], top[3], { inside: ctr }); S.quad(bot[0], bot[1], bot[2], bot[3], { inside: ctr }); for (let k = 0; k < 4; k++) { const k1 = (k + 1) % 4; S.quad(top[k], top[k1], bot[k1], bot[k], { inside: ctr }); } };
-  const s0 = S.T.length; sole(bx - B.w + 2, bx + B.w + 4, B.heel - 2, B.toe + 2, 0, 9); sole(bx - 16, bx + 18, B.heel - 2, B.heel + 26, 0, 16); facetUV(S, s0);
+  freshChart(S); const s0 = S.T.length; sole(bx - B.w + 2, bx + B.w + 4, B.heel - 2, B.toe + 2, 0, 9); sole(bx - 16, bx + 18, B.heel - 2, B.heel + 26, 0, 16); facetUV(S, s0);
   if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.35);
   // the cuff: a turned-down band, wider than the shaft, with gold studs
   S.part('bootCuff', { mat: MAT.boot, grp: 'bootCuff', dens: 2.2, bone: 'shin_L' }); i0 = S.T.length;
@@ -400,6 +404,7 @@ export function buildKore(opt = {}) {
 
 // ------------------------------------------------------------------ the painter's first pass: one flat tone per facet. t = how light (0..1 along the ramp), w = how warm (0 plum .. 1 orange).
 export function tone(f, N, c, i) {
+  if (f.sn) N = f.sn;
   const ji = hash(i * 1.37, c.x * 0.11, c.y * 0.07) - 0.5, up = N.y, part = f.part || '';
   const pc = part.charCodeAt(part.length - 1) + (f.side === 'R' ? 17 : 0);
   const j = f.col == null ? ji : (hash(f.col * 7.13, pc, 1.7) - 0.5) * 0.8 + ji * 0.2 + (hash(f.col * 3.1, (f.row || 0) * 5.7, 2.2) - 0.5) * 0.25;

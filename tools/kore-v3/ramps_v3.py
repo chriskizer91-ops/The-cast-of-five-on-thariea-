@@ -60,7 +60,7 @@ base = {
     'boot': plain(box('front', -110, -40, 5, 90) | box('front', 40, 110, 5, 90)),
     'bootCuff': plain(box('front', -100, -35, 98, 126) | box('front', 35, 100, 98, 126)),
     'belt': plain(box('front', -70, -20, 470, 488) | box('front', 20, 36, 470, 488)),
-    'hand': plain((box('front', -205, -160, 335, 405) | box('front', 160, 205, 335, 405)) & (H >= 3) & (H <= 25) & (Vv > 110)),
+    'hand': plain((box('front', -205, -160, 335, 405) | box('front', 160, 205, 335, 405)) & (H >= 3) & (H <= 25) & (Vv > 130) & (S < 160)),   # the lit skin only: the art's hands are pale with soft shading
     'gem': plain(box('front', -9, 9, 566, 590)),
     'dark': plain(box('front', -52, -38, 610, 650) | box('front', 38, 52, 610, 650)),
     'gold': plain(GOLD & CLOTH, True),
