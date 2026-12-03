@@ -3,7 +3,20 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
-## December 3, 2026 (Claude carries the story)
+## December 3, 2026 (who leads, and the fight)
+Chris: "the jester witch kore is in my mind the most main character with IO being secondary and then the rest is
+supporting party." Kore is the tank: "she takes the hits", "a high HP", most of her attacks "mid-tier" but "the
+strongest attack", Curtain Call, which "does 75% of the original HP of the creature ... even if it's like a boss",
+charged by taking "a significant amount of damage" ("that aspect can be reworked and rebalanced"). "Io the healer",
+"pip the cartographer is of course the map guy and the standard DPS". "I want something like trance to be a thing.
+Witching hour is the current name of it, but I think that we could come up with something better." "I do want you to
+make decisions."
+
+Written up in `docs/fights.md`. Claude's calls there: Kore is always in the party and the player walks as her;
+Curtain Call is full after she takes 1.5 times her health in damage, once per fight, and hits every foe; Coven's
+per-foe Fate and Sealed are retired; the power-up is renamed **Kindle**.
+
+
 - **The End's true face: faceted, multi-dimensional beings** (Chris): "I think the concept art should inspire I think
   faceted multi dimensional beings should be the true face of the big bad."
 - **Use the pictures that exist where we can; Chris will make more** (Chris): "I want to use assets we already have

@@ -4,6 +4,10 @@ Dec 2, 2026 · Chris
 
 Live, editable copy: https://claude.ai/artifact/U3rzEuHkTmo6w2mn497CTq
 
+
+> **Fights: `docs/fights.md` wins** (Dec 3). Kore's curtain and Curtain Call, Kindle (was the Witching Hour), and who
+> leads are there. Where this file disagrees, that page is right.
+
 ## How it works
 
 Five heroes grow the way Final Fantasy 9's party did: gear teaches abilities, and a hero keeps an ability once she has used it long enough. The rules here are written in our own words. No names, lore or look are copied from FF9.

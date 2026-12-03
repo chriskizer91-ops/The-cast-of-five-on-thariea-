@@ -92,6 +92,11 @@ and that it isn't now ("Not yet. Not for a long while."). The ending they were s
 
 ## The five
 
+**Kore is the lead** (Chris: "the most main character"). The player walks as her, and the story is hers first. **Io is
+second**, and the heart of the story is the two of them. Pip, Europa and Callisto are the supporting party: each has
+their own question and their own act, but the spine is Kore's laugh and Io's holding on.
+
+
 ### Pip, the mapmaker
 - **Who:** a grown fox of Lantern Quay, swordsman and navigator, raised to chart by his mother. Her rule, which he
   repeats all game: **"Mark where you are. Then you're never lost."**
@@ -146,7 +151,7 @@ and that it isn't now ("Not yet. Not for a long while."). The ending they were s
 
 ## The road
 
-A prologue and four acts. Pick 4 of 5 for each fight once all five have joined.
+A prologue and four acts. Kore is always in the party; pick the other 3 once all five have joined (`docs/fights.md`).
 
 | Part | Place (painting) | What happens | Sub-boss | Joins |
 | --- | --- | --- | --- | --- |
@@ -195,25 +200,26 @@ These lines appear early and pay off late. Keep them word for word.
 ## The prologue, scene by scene (the first hour)
 
 1. **Dusk, Lantern Quay.** Bunting, lanterns on every post, children on the roofs. Tonight the Vigil crosses
-   overhead, once in a lifetime, and the whole town will stay up to keep watch, as their grandparents did. Pip has
-   errands. (This teaches walking.)
-2. **The shop counter.** The magpie clerk sells Pip ink and gossip: a boat from the far edge came in this week with
-   no lamps lit. (Talking, buying.)
-3. **The forge.** The blacksmith hands back Pip's sword, sharpened. "For a night of looking up, you're well armed."
+   overhead, once in a lifetime, and the whole town will stay up to keep watch, as their grandparents did. A boat
+   from the island brings Kore and Io to keep the watch with the town, as the coven always has. Io has errands, and
+   Kore has none, so Kore runs them. (You walk as Kore. This teaches walking.)
+2. **The shop counter.** The magpie clerk sells Kore herbs for Io, and gossip: a boat from the far edge came in this
+   week with no lamps lit. (Talking, buying.)
+3. **The forge.** The blacksmith hands back Kore's sickle, sharpened. "For a night of looking up, you're well armed."
    (Equipping.)
 4. **The weaver's shop.** The weaver mentions a fox stealing thread from her bins. (First sight of Europa, as a fox
    tail around a corner.)
-5. **The inn room.** Pip's mother's chart, pinned on his wall, with the route she sailed toward the Vigil. Her rule
-   is written in the corner: "Mark where you are. Then you're never lost." (Saving.)
-6. **Night, the harbor plaza.** A boat from the island brings Io and Kore to keep the watch with the town, as the
-   coven always has. Kore does a little bit for the children. Io knows Pip's name before he says it; his mother used
-   to write to the island.
+5. **The inn room.** Io takes the room by the window, and Kore says she'll sleep when the sky does. (Saving.)
+6. **Night, the harbor plaza.** Pip is on the quay with his mother's old chart, plotting where the Vigil will cross.
+   Her rule is written in its corner: "Mark where you are. Then you're never lost." Io knows his name before he says
+   it; his mother used to write to the island. Kore steals his pencil and draws a moustache on the moon.
 7. **Midnight.** The Vigil rises red over the bay. Everyone goes quiet. It flares white, burns through its whole life
    in a breath, and is gone. Along the quay, every lantern burns to the stub at once. Darkness.
 8. **The voice.** Only Kore hears it, and only the player sees the pale words: *"There. That one is finished."* Then:
    *"You laughed. Why?"* Kore's bells go still. She doesn't laugh.
-9. **The first fight.** The Gnaw come down out of the dark like dropped thread. Pip alone, then Io joins, then Kore.
-   (Fight tutorial. Kore draws the blows and her Hour fills. Io heals. Pip charts a snarl's weak spot.)
+9. **The first fight.** The Gnaw come down out of the dark like dropped thread. Kore steps in front of everyone.
+   (Fight tutorial: Kore taunts and takes the blows, Io heals her, Pip charts a snarl's weak spot, Kore's curtain
+   fills, and Curtain Call ends the fight. The first fight shows the player what Kore is.)
 10. **Dawn.** The town counts its losses: the three-hundred-year lamp the quay is named for is cold. Pip looks out
     toward where the Vigil was, the way his mother's ship went. Io: "We're going after whatever did that." Kore,
     lightly, too lightly: "I'll come. Someone has to make it funny." Pip marks Lantern Quay on a fresh page. Act 1

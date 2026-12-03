@@ -4,6 +4,9 @@ Dec 3, 2026. Chris: "we use moonfair and coven of the moon fair and eleven altar
 spell here comes from one of his three games. Nothing was invented for the witches; only the wiring between the
 games is new, and it is marked.
 
+> **Fights: `docs/fights.md` wins** (Dec 3). Kore's curtain and Curtain Call, Kindle (was the Witching Hour), and who
+> leads are there. Where this file disagrees, that page is right.
+
 **Where each spell comes from**
 
 | Mark | Game | How settled it is there |
