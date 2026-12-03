@@ -4,10 +4,30 @@ Started Dec 3, 2026. These are the things only Chris can decide. Any session can
 write it under **Info**, with the date and where it came from. When Chris answers, write his words under
 **Answer**, copy them into `docs/decisions.md`, and move the question to "Answered" at the bottom.
 
-**Nothing is open right now.** On Dec 3 Chris asked Claude to make "the most logical and best story telling
-decisions." Every question that was here is answered in the table below and written up, with reasons, in
-`docs/decisions.md`. Rows marked "Claude's call" are Chris's to change with a word. New questions go here as they
-come up.
+On Dec 3 Chris asked Claude to make "the most logical and best story telling decisions." Every question from then is
+answered in the table below and written up, with reasons, in `docs/decisions.md`. Rows marked "Claude's call" are
+Chris's to change with a word. New questions go here as they come up.
+
+## Open
+
+### A1. Long spells in a fight (Dec 4)
+Some Moon Faire spells are long: Curtain Call 13 s, the Elderwood Guardian 15 s, Moonflower Garden 12 s. Play them
+in full every time, in full the first time and short after, or always short?
+- **Until Chris answers:** every move is baked at full length; how it plays in a fight is decided later.
+- **Answer:**
+
+### A2. Finger bones for Kore and Io (Dec 4)
+Moon Faire's Kore talks with her hands (pointing, the hush finger, cupping). Our approved Kore and Io have no finger
+bones, so their hands stay flat. Adding them changes the approved models slightly.
+- **Until Chris answers:** no fingers added.
+- **Answer:**
+
+### A3. Pip's borrowed moves (Dec 4)
+Pip has no moves in any of Chris's games. Proposed (see `docs/spells/plan.md`): Callisto's sword cut for his attack,
+Europa's twin-dagger cuts for Flurry, fire or foxfire on the blade for Ember Edge and Tide Edge, Kore's jump into
+the cut with falling sparks for Starfall Cut, a map pane and Kore's clock ring for Chart, Europa's fox pounce for
+Pilfer, nine gold foxfire tails for True North.
+- **Answer:**
 
 ---
 
