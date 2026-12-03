@@ -16,13 +16,13 @@ const ST = { P: null, LO: null, HI: null, groups: [], layout: null, ramps: null,
 window.ST = ST;
 
 // ---------------------------------------------------------------- shaders
-const VS = (bake) => `attribute vec2 aTW, aUV, aHT, aDuv, aAt; attribute vec3 aBary, aEdge, aAlt; attribute float aMat, aHemW, aGrp, aAO, aLin;
-varying vec2 vTW, vUV, vHT, vDuv; varying vec3 vBary, vEdge, vAlt, vP; varying float vMat, vHemW, vGrp, vAO, vLin;
-void main(){ vHemW=aHemW; vTW=aTW; vUV=aUV; vHT=aHT; vDuv=aDuv; vBary=aBary; vEdge=aEdge; vAlt=aAlt; vMat=aMat; vGrp=aGrp; vAO=aAO; vLin=aLin; vP=position;
+const VS = (bake) => `attribute vec2 aTW, aUV, aHT, aDuv, aAt, aPan; attribute vec3 aBary, aEdge, aAlt; attribute vec4 aInfo; attribute float aAO;
+varying vec2 vTW, vUV, vHT, vDuv, vPan; varying vec3 vBary, vEdge, vAlt, vP; varying float vMat, vHemW, vGrp, vAO, vLin;
+void main(){ vPan=aPan; vHemW=aInfo.y; vTW=aTW; vUV=aUV; vHT=aHT; vDuv=aDuv; vBary=aBary; vEdge=aEdge; vAlt=aAlt; vMat=aInfo.x; vGrp=aInfo.z; vAO=aAO; vLin=aInfo.w; vP=position;
   ${bake ? 'gl_Position=vec4(aAt*2.0-1.0,0.0,1.0);' : 'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);'} }`;
-const FS = `precision highp float; uniform sampler2D tRamp, tGold, tLut, tVine, tOn, tCross; uniform float uMode, uLine, uMottle, uDecal, uGrade, uBake, uAOk, uRows, uGoldRow;
+const FS = `precision highp float; uniform sampler2D tRamp, tGold, tLut, tVine, tOn, tCross, tSpray; uniform float uMode, uLine, uMottle, uDecal, uGrade, uBake, uAOk, uRows, uGoldRow;
 uniform float uWS[${NG}];
-varying vec2 vTW, vUV, vHT, vDuv; varying vec3 vBary, vEdge, vAlt, vP; varying float vMat, vHemW, vGrp, vAO, vLin;
+varying vec2 vTW, vUV, vHT, vDuv, vPan; varying vec3 vBary, vEdge, vAlt, vP; varying float vMat, vHemW, vGrp, vAO, vLin;
 float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec3 ramp(float row, float t){ return texture2D(tRamp, vec2(clamp(t, 0.0, 1.0) * 0.96 + 0.02, (row + 0.5) / uRows)).rgb; }
 void main(){
@@ -58,6 +58,9 @@ void main(){
   if (cloth && !lin) {
     float g = 1.0 - smoothstep(1.6, 2.6, vHT.x);
     if (vDuv.x > -1.0 && uDecal > 0.5) g = max(g, texture2D(tGold, vDuv).r);
+    if (uDecal > 0.5 && vPan.y > 11.0) { // the leaf spray lifted from the art, one on every broad pleat face, standing on the hem
+      float sw = min(vPan.y * 2.0 * 0.86, 112.0), sx = vPan.x / sw + 0.5, sy = (vHT.x - HW * 0.45) / (sw * 1.208);
+      if (sx > 0.0 && sx < 1.0 && sy > 0.0 && sy < 1.0) g = max(g, texture2D(tSpray, vec2(sx, 1.0 - sy)).r); }
     float sh_ = HW * 1.15, sl = sh_ * 410.0 / 120.0, sv = 1.0 - (vHT.x - 2.5) / sh_;
     if (uDecal > 0.5 && sv > 0.0 && sv < 1.0 && mat == 0) g = max(g, texture2D(tVine, vec2(fract(vUV.x / sl + 0.37), sv)).r);
     col = mix(col, ramp(uGoldRow, 0.3 + t * 0.55 + tri * 0.15), g);
@@ -74,7 +77,7 @@ void main(){
 // ---------------------------------------------------------------- the soup as a three.js geometry
 function geometry(S, layout, groups) {
   const n = S.T.length, F = k => new Float32Array(n * 3 * k);
-  const pos = F(3), tw = F(2), bary = F(3), edge = F(3), alt = F(3), uv = F(2), ht = F(2), mat = F(1), hw = F(1), duv = F(2), grp = F(1), ao = F(1), lin = F(1), at = F(2);
+  const pos = F(3), pan = F(2), tw = F(2), bary = F(3), edge = F(3), alt = F(3), uv = F(2), ht = F(2), mat = F(1), hw = F(1), duv = F(2), grp = F(1), ao = F(1), lin = F(1), at = F(2);
   const ab = new THREE.Vector3(), ac = new THREE.Vector3(), N = new THREE.Vector3(), ctr = new THREE.Vector3();
   const aoOf = S.ao || null;
   S.T.forEach((t, i) => {
@@ -83,7 +86,8 @@ function geometry(S, layout, groups) {
     const [tt, ww] = tone(t.f, N, ctr, i), L = [b.p.distanceTo(c.p), c.p.distanceTo(a.p), a.p.distanceTo(b.p)];
     const g = groups.get(t.f.grp) ?? 0;
     // the gold motif lifted from the sheet: a cloth facet takes it from the one view it faces most squarely
-    const qn = t.f.qn || N, isMotif = /^tier|^drape|^underskirt|^tunicSkirt/.test(t.f.part) && !t.f.lin;
+    const qn = t.f.qn || N, isMotif = /^drape|^underskirt|^tunicSkirt/.test(t.f.part) && !t.f.lin;
+    const isSpray = /^tier|^tunicSkirt/.test(t.f.part) && !t.f.lin && t.f.pc != null && (t.f.pleat > 0 || t.f.panel);
     t.v.forEach((v, k) => {
       const o = i * 3 + k; pos.set([v.p.x, v.p.y, v.p.z], o * 3); tw.set([tt, ww], o * 2); bary[o * 3 + k] = 1;
       edge.set(t.f.e || [1, 1, 1], o * 3); alt.set(L.map(l => A2 / Math.max(l, 1e-6)), o * 3);
@@ -92,18 +96,19 @@ function geometry(S, layout, groups) {
       if (isMotif) { if (az >= ax && qn.z > 0.35) du = (363 + v.p.x) / 1774; else if (az >= ax && qn.z < -0.35) du = (1391.5 - v.p.x) / 1774; else if (ax > az && ax > 0.35) du = (860 - v.p.z) / 1774; }
       duv.set([du, du < 0 ? -9 : dv], o * 2);
       ao[o] = aoOf ? aoOf[o] : 1;
+      if (isSpray) pan.set([(v.uv ? v.uv[0] : 0) - t.f.pc, t.f.ph], o * 2);
       if (layout) at.set(layout.at(t.f.chart, v.uv || [0, 0]), o * 2);
     });
   });
   const G = new THREE.BufferGeometry(); const A = (nm, arr, k) => G.setAttribute(nm, new THREE.BufferAttribute(arr, k));
-  A('position', pos, 3); A('aTW', tw, 2); A('aBary', bary, 3); A('aEdge', edge, 3); A('aAlt', alt, 3); A('aUV', uv, 2); A('aHT', ht, 2); A('aMat', mat, 1); A('aHemW', hw, 1); A('aDuv', duv, 2); A('aGrp', grp, 1); A('aAO', ao, 1); A('aLin', lin, 1); A('aAt', at, 2);
+  A('position', pos, 3); A('aTW', tw, 2); A('aBary', bary, 3); A('aEdge', edge, 3); A('aAlt', alt, 3); A('aUV', uv, 2); A('aHT', ht, 2);  A('aDuv', duv, 2);  A('aAO', ao, 1);  A('aAt', at, 2); A('aPan', pan, 2); const info = new Float32Array(n * 12); for (let o = 0; o < n * 3; o++) { info[o * 4] = mat[o]; info[o * 4 + 1] = hw[o]; info[o * 4 + 2] = grp[o]; info[o * 4 + 3] = lin[o]; } A('aInfo', info, 4);
   return G;
 }
 
 // ---------------------------------------------------------------- uniforms, ramps, LUT
 const lutData = new Uint8Array(256 * NG * 4); const tLut = new THREE.DataTexture(lutData, 256, NG, THREE.RGBAFormat); tLut.minFilter = tLut.magFilter = THREE.LinearFilter; tLut.needsUpdate = true;
 const onData = new Uint8Array(NG * 4).fill(255); const tOn = new THREE.DataTexture(onData, NG, 1, THREE.RGBAFormat); tOn.needsUpdate = true;
-const U = { tRamp: { value: null }, tGold: { value: null }, tVine: { value: null }, tCross: { value: null }, tLut: { value: tLut }, tOn: { value: tOn }, uMode: { value: 0 }, uLine: { value: 1.5 }, uMottle: { value: 0.1 }, uDecal: { value: 1 }, uGrade: { value: 0 }, uBake: { value: 0 }, uAOk: { value: 0.45 }, uRows: { value: 1 }, uGoldRow: { value: 0 }, uWS: { value: new Array(NG).fill(0) } };
+const U = { tRamp: { value: null }, tGold: { value: null }, tVine: { value: null }, tCross: { value: null }, tSpray: { value: null }, tLut: { value: tLut }, tOn: { value: tOn }, uMode: { value: 0 }, uLine: { value: 1.5 }, uMottle: { value: 0.1 }, uDecal: { value: 1 }, uGrade: { value: 0 }, uBake: { value: 0 }, uAOk: { value: 0.45 }, uRows: { value: 1 }, uGoldRow: { value: 0 }, uWS: { value: new Array(NG).fill(0) } };
 for (let g = 0; g < NG; g++) for (let b = 0; b < 256; b++) { lutData[(g * 256 + b) * 4] = b; lutData[(g * 256 + b) * 4 + 1] = b; lutData[(g * 256 + b) * 4 + 3] = 255; }
 function setOn(list) { for (let g = 0; g < NG; g++) onData[g * 4] = !list || list.includes(g) ? 255 : 0; tOn.needsUpdate = true; }
 function rampTexture(groups, R0) {
@@ -123,7 +128,7 @@ let meshLo = null, meshHi = null, meshTex = null;
 function setMesh(which, geo) { const s = scenes[which]; s.clear(); const m = new THREE.Mesh(geo, mkMat(false)); m.frustumCulled = false; s.add(m); return m; }
 
 window.init = async (o = {}) => {
-  U.tGold.value = await loadTex('./out/gold_stencil4x.png'); U.tVine.value = await loadTex('./out/vine_stamp.png', { repeat: true }); U.tCross.value = await loadTex('./out/cross_stamp.png', { repeat: true });
+  U.tGold.value = await loadTex('./out/gold_stencil4x.png'); U.tVine.value = await loadTex('./out/vine_stamp.png', { repeat: true }); U.tCross.value = await loadTex('./out/cross_stamp.png', { repeat: true }); U.tSpray.value = await loadTex('./out/spray_stamp.png');
   ST.ramps = await (await fetch('./out/ramps_v3.json', { cache: 'no-store' })).json();
   let meas = null; try { meas = await (await fetch('./measure.json', { cache: 'no-store' })).json(); } catch (e) {}
   ST.P = params(meas && meas.fit); return { fit: !!meas };
@@ -137,7 +142,7 @@ window.build = (o = {}) => {
   ST.layout = o.atlas === false ? null : layoutAtlas(ST.LO, o.size || 4096, 6);
   meshLo = setMesh('lo', geometry(ST.LO, ST.layout, ST.groups));
   let hi = null;
-  if (o.hi) { ST.HI = buildKore({ P: ST.P, chin: o.chin ?? true, hi: true, sub: o.sub || 4.5, only: o.only });
+  if (o.hi) { ST.HI = buildKore({ P: ST.P, chin: o.chin ?? true, hi: true, sub: o.sub || 5.6, only: o.only });
     const a = ST.LO.charts.map(c => c.name).join(), b = ST.HI.charts.map(c => c.name).join(); if (a !== b) throw new Error('the detailed and game models do not share one chart list');
     meshHi = setMesh('hi', geometry(ST.HI, ST.layout, ST.groups)); hi = ST.HI.T.length; }
   const parts = {}; for (const t of ST.LO.T) parts[t.f.part] = (parts[t.f.part] || 0) + 1;
@@ -167,16 +172,17 @@ window.shot = (o) => {
   setOn(o.only ? o.only.map(n => ST.groups.get(n)).filter(x => x != null) : null);
   const bg = o.mode === 2 || o.mode === 5 ? 0x000000 : o.mode === 3 || o.mode === 4 ? 0x0000ff : (o.bg ?? 0xd6d5d8);
   R.setClearColor(bg, 1); const g0 = U.uGrade.value; if (o.grade === 0) U.uGrade.value = 0;
-  const sc = scenes[o.scene || 'lo']; sc.background = null;
+  const sc = scenes[o.scene || 'lo']; sc.background = null; sc.overrideMaterial = (o.mode === 2 && o.scene === 'glb') ? WHITE : null;
   R.render(sc, cam); U.uGrade.value = g0; setOn(null); return [W, H];
 };
+const WHITE = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
 window.png = () => cv.toDataURL('image/png');
 window.shotPNG = (o) => { shot(o); return cv.toDataURL('image/png'); };
 // silhouette pixels for the fit (1 byte per pixel), as base64
 window.silhouette = (o) => { const [W, H] = shot({ ...o, mode: 2 }); const gl = R.getContext(), px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); const m = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) m[(H - 1 - y) * W + x] = px[(y * W + x) * 4] > 127 ? 1 : 0; return { W, H, m: Array.from(m) }; };
 
 // ---------------------------------------------------------------- the real shadow: ambient occlusion per corner of the detailed model, many directions, sky weighted
-window.occlusion = async (ndir = 96) => {
+window.occlusion = async (ndir = 96, o = {}) => {
   const S = ST.HI || ST.LO, n = S.T.length;
   // weld corners by position and facing, so the outside and the lining of a sheet get their own value
   const key = new Map(), idx = new Int32Array(n * 3); const P = [], Nn = [];
@@ -214,6 +220,10 @@ window.occlusion = async (ndir = 96) => {
   R.autoClear = true; R.setRenderTarget(null);
   const ap = new Float32Array(AW * AH * 4); R.readRenderTargetPixels(rtA, 0, 0, AW, AH, ap); rtD.dispose(); rtA.dispose();
   const vAO = new Float32Array(nV); let sum = 0; for (let j = 0; j < nV; j++) { const v = ap[j * 4 + 1] > 1e-4 ? ap[j * 4] / ap[j * 4 + 1] : 1; vAO[j] = Math.min(1, Math.max(0, v)); sum += vAO[j]; }
+  // smooth it over the surface (the detailed model's tiny facets would otherwise each get their own speck of shadow)
+  for (let it = 0; it < (o.smooth ?? 3); it++) { const acc = new Float32Array(nV), cnt = new Float32Array(nV);
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const a = idx[i * 3 + k], b = idx[i * 3 + (k + 1) % 3]; acc[a] += vAO[b]; cnt[a]++; acc[b] += vAO[a]; cnt[b]++; }
+    for (let j = 0; j < nV; j++) if (cnt[j]) vAO[j] = 0.5 * vAO[j] + 0.5 * acc[j] / cnt[j]; }
   S.ao = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) S.ao[i] = vAO[idx[i]];
   const m = ST.HI ? meshHi : meshLo; m.geometry.attributes.aAO.array.set(S.ao); m.geometry.attributes.aAO.needsUpdate = true;
   return { corners: nV, mean: +(sum / nV).toFixed(3), floatBlend: FLOAT_BLEND };
@@ -268,7 +278,11 @@ window.bake = (o = {}) => {
 window.atlasPNG = (size) => { if (!size || size === ST.atlas.width) return ST.atlas.toDataURL('image/png'); const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(ST.atlas, 0, 0, size, size); return c.toDataURL('image/png'); };
 
 // ---------------------------------------------------------------- the GLB: the game model, welded, skinned, wearing the atlas (given as JPEG bytes from outside)
-window.exportGLB = (o = {}) => {
+window.reloadRamps = async () => { ST.ramps = await (await fetch('./out/ramps_v3.json', { cache: 'no-store' })).json(); rampTexture(ST.groups, ST.ramps); return Object.keys(ST.ramps.fromPartMap || {}).length; };
+window.atlasJPEG = async (size, q = 0.9) => { let c = ST.atlas; if (size && size !== c.width) { const d = document.createElement('canvas'); d.width = d.height = size; const x = d.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, size, size); c = d; }
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); const u = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+window.exportGLB = async (o = {}) => {
+  if (!o.jpeg) o.jpeg = await atlasJPEG(o.size || 2048, o.q || 0.9);
   const S = ST.LO, bones = skeleton(ST.P).map(b => ({ n: b.n, p: b.p, at: b.at.map(v => v / PX) })), bi = new Map(bones.map((b, i) => [b.n, i]));
   const key = new Map(), pos = [], uv = [], jo = [], we = [], index = [];
   let tris = 0;
@@ -291,7 +305,9 @@ window.exportGLB = (o = {}) => {
   return { b64: btoa(s), tris, verts: pos.length / 3, bones: bones.length };
 };
 window.loadGLB = async (url) => {
-  const g = await new GLTFLoader().loadAsync(url + '?' + Date.now()); scenes.glb.clear(); const root = g.scene; root.scale.setScalar(PX); scenes.glb.add(root);
+  const g = await new GLTFLoader().loadAsync(url + '?' + Date.now()); scenes.glb.clear();
+  // the viewer's lamps (they only matter for the older, lit versions; v3 is unlit and carries its own light)
+  scenes.glb.add(new THREE.HemisphereLight('#fff3e0', '#3a2a4a', 1.6)); const key = new THREE.DirectionalLight('#ffe2b0', 2.2); key.position.set(1.5, 2, 2.5); scenes.glb.add(key); const rim = new THREE.DirectionalLight('#9fb6ff', 1.1); rim.position.set(-2, 1, -2); scenes.glb.add(rim); const root = g.scene; root.scale.setScalar(PX); scenes.glb.add(root);
   let tris = 0, skinned = 0, bones = 0; root.traverse(o => { if (o.isMesh) { tris += o.geometry.index.count / 3; o.frustumCulled = false; if (o.isSkinnedMesh) { skinned++; bones = o.skeleton.bones.length; } } });
   ST.glb = root; return { tris, skinned, bones, unlit: (() => { let u = false; root.traverse(o => { if (o.isMesh && o.material.isMeshBasicMaterial) u = true; }); return u; })() };
 };

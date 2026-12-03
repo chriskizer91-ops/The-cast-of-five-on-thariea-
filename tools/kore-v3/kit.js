@@ -157,13 +157,17 @@ export function fan(S, o) {
   });
   let u = 0; cols.forEach((col, ci) => { if (ci) u += col[rows.length - 1].p.distanceTo(cols[ci - 1][rows.length - 1].p); col.forEach(q => { q.uv = [u * uvScale, q.v * q.len * uvScale]; if (decal) q.duv = decal(q.s, q.v, q.p); }); });
   const outRef = s => { const T = top(s), H = hem(s); return out(s).clone(); };
+  // each face's span along the hem (a face can be split into several columns): its centre and half width carry the leaf-spray stamp
+  const R = rows.length - 1, span = []; { let fc = -1; for (let ci = 0; ci < cols.length - 1; ci++) { if (!creases[ci].mid) { fc++; span[fc] = { u0: cols[ci][R].uv[0], panel: creases[ci].panel && ci === 0 }; } span[fc].u1 = cols[ci + 1][R].uv[0]; } }
+  let face = -1;
   for (let ci = 0; ci < cols.length - 1; ci++) {
     const A = cols[ci], B = cols[ci + 1], c0 = creases[ci], c1 = creases[ci + 1];
-    const kind = c1.off - c0.off;
+    if (!c0.mid) face++;
+    const kind = Math.sign(c1.off - c0.off) || (c0.mid ? Math.sign(c0.off - (creases[ci - 1] ? creases[ci - 1].off : 0)) : 0);
     const ob = outRef((c0.s + c1.s) / 2);
     for (let r = 0; r < rows.length - 1; r++) {
       const E = [r === 0 ? 0.6 : 0.25, c1.line ?? (c1.off > 0 ? 1 : 0.15), r === rows.length - 2 ? 0 : 0.25, c0.line ?? (c0.off > 0 ? 1 : 0.15)];
-      const g = { ...f, E, out: ob, pleat: c0.flat ? 0 : Math.sign(kind), panel: c0.panel || 0, row: r, col: ci };
+      const sp = span[face], g = { ...f, E, out: ob, pleat: c0.flat ? 0 : Math.sign(kind), panel: c0.panel || 0, row: r, col: face, pc: sp.panel ? 0 : (sp.u0 + sp.u1) / 2, ph: sp.panel ? sp.u1 : (sp.u1 - sp.u0) / 2 };
       if (!o.sub) { S.quad(A[r], B[r], B[r + 1], A[r + 1], g, (ci + r) % 2 === 1); continue; }
       const a = A[r], b = B[r], c = B[r + 1], d = A[r + 1], wid = Math.max(a.p.distanceTo(b.p), d.p.distanceTo(c.p)), hgt = Math.max(a.p.distanceTo(d.p), b.p.distanceTo(c.p));
       const bev = Math.min(0.3, 1.6 / Math.max(wid, 1e-3)), us = [0], r0 = (c0.line ?? (c0.off > 0 ? 1 : 0)) > 0.5, r1 = (c1.line ?? (c1.off > 0 ? 1 : 0)) > 0.5;
@@ -185,6 +189,12 @@ export function fan(S, o) {
     }
   }
   return cols;
+}
+export function splitFaces(cr, k = 2, minGap = 0) {
+  if (k < 2) return cr; const out = [];
+  for (let i = 0; i < cr.length; i++) { out.push(cr[i]); const a = cr[i], b = cr[i + 1]; if (!b) break;
+    if (b.off - a.off > 0 && b.s - a.s > minGap) for (let j = 1; j < k; j++) { const t = j / k; out.push({ s: lerp(a.s, b.s, t), off: lerp(a.off, b.off, t), depth: lerp(a.depth ?? b.depth ?? 0, b.depth ?? a.depth ?? 0, t) || undefined, line: 0, mid: 1, panel: a.panel, flat: a.flat }); } }
+  return out;
 }
 const mix2 = (a, b, c, d, x, y, k) => lerp(lerp(a[k], b[k], x), lerp(d[k], c[k], x), y);
 

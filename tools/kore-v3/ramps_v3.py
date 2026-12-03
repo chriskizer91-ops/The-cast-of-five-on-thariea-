@@ -54,7 +54,7 @@ base = {
     'bell': plain(BELLS, True),
     'band': plain(box('back', -80, 80, 700, 728) & (S < 170) & (Vv < 160)),
     'tunic': plain(box('front', -28, 28, 500, 560)),
-    'skirt': cloth_ramps(box('front', -40, 40, 130, 230)) or plain(box('front', -40, 40, 130, 230)),
+    'skirt': plain(box('front', -45, 45, 188, 236) & ~GOLD & cool),   # the dark purple under-skirt between the cape's front corners
     'sleeve': plain(box('front', -200, -150, 405, 440) | box('front', 150, 200, 405, 440)),
     'leg': plain(box('front', -80, -45, 135, 190) | box('front', 45, 80, 135, 190)),
     'boot': plain(box('front', -110, -40, 5, 90) | box('front', 40, 110, 5, 90)),
@@ -77,7 +77,7 @@ base['neck'] = base['face']
 # the lining: the undersides of the hems, warm and dark
 lin = base['cloth']['warm']; base['lining'] = {'cool': [[int(c * 0.55) for c in x] for x in base['cloth']['cool']], 'warm': [[int(c * 0.8) for c in x] for x in lin], 'ws': 0.5}
 
-FALLBACK = {'drape': 'cloth', 'tierA': 'cloth', 'tierB': 'cloth', 'tierC': 'cloth', 'tierD': 'cloth', 'tierE': 'cloth', 'collar': 'cloth', 'cuff': 'sleeve', 'gold': 'gold'}
+FALLBACK = {'tskirt': 'cloth', 'drape': 'cloth', 'tierA': 'cloth', 'tierB': 'cloth', 'tierC': 'cloth', 'tierD': 'cloth', 'tierE': 'cloth', 'collar': 'cloth', 'cuff': 'sleeve', 'gold': 'gold'}
 groups = {k: v for k, v in base.items() if v and k != 'cloth'}
 for g, src in FALLBACK.items():
     if g not in groups: groups[g] = base[src]
@@ -88,7 +88,7 @@ pm = {v: cv2.imread(f'out/partmap_{v}.png', cv2.IMREAD_UNCHANGED) for v in CX}
 ids = json.load(open('out/group_ids.json')) if os.path.exists('out/group_ids.json') else None
 if ids and all(p is not None for p in pm.values()):
     for name, gi in ids.items():
-        if name in ('face', 'lip', 'neck', 'gem', 'lining', 'gold', 'hand', 'belt'): continue   # small parts: the hand-picked boxes are surer
+        if name in ('face', 'lip', 'neck', 'gem', 'lining', 'gold', 'hand', 'belt', 'skirt'): continue   # small parts: the hand-picked boxes are surer
         sel = np.zeros_like(m)
         for v, img in pm.items():
             # the part map is drawn at 1 px per sheet px over x -240..240, y 0..860 (row 0 = y 860)

@@ -68,3 +68,24 @@ fade = np.clip(np.minimum(np.arange(W), W - 1 - np.arange(W)) / 6, 0, 1); g *= f
 cv2.imwrite('out/cross_stamp.png', (g * 255).astype(np.uint8))
 cv2.imwrite('out/cross_check.png', np.vstack([col, cv2.cvtColor((g * 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)]))
 print('stencil cover', round(float((st > 0.5).mean()), 4), 'cross stamp', W, Hc)
+
+# ---- 3. one clean leaf spray: the big one on the centre back of the fourth tier (back view, x -50..50, y 240..358).
+# The art puts a spray like it on every broad pleat face; the model stamps this one on each face (shader: tSpray).
+# Gold = yellow and brighter than its 11-px surroundings (at 4x); the hem's V-shaped trim below it is cut away (the model draws its own).
+K = 4; c0, c1, r0, r1 = 1341, 1442, 496, 618
+pad = 12; up = cv2.resize(im[r0 - pad:r1 + pad, c0 - pad:c1 + pad], None, fx=K, fy=K, interpolation=cv2.INTER_CUBIC)
+lu = cv2.cvtColor(up, cv2.COLOR_BGR2LAB).astype(np.float32); Lu, Au, Bu = lu[..., 0], lu[..., 1] - 128, lu[..., 2] - 128
+refu = cv2.medianBlur(Lu.astype(np.uint8), 45).astype(np.float32)
+sp = np.clip((Bu - 18) / 12, 0, 1) * np.clip((Bu - Au * 0.8) / 10, 0, 1) * np.clip((Lu - refu) / 12, 0, 1)
+sp = sp[pad * K:-pad * K, pad * K:-pad * K]
+yy, xx = np.mgrid[0:sp.shape[0], 0:sp.shape[1]] / K; xs = xx + c0 - 1391.5; rows = yy + r0
+sp[rows > 616 - 0.79 * np.abs(xs) - 9] = 0
+sp[(np.abs(xs) > 36) & (rows < 556)] = 0   # bits of the neighbouring sprays
+sp = cv2.GaussianBlur(sp, (0, 0), 1.2); sp = np.clip((sp - 0.3) / 0.35, 0, 1)
+n, lab_, stats_, _ = cv2.connectedComponentsWithStats((sp > 0.5).astype(np.uint8))
+for i in range(1, n):
+    if stats_[i, cv2.CC_STAT_AREA] < 60: sp[lab_ == i] = 0
+sp *= np.clip(np.minimum(xx - 0, sp.shape[1] / K - xx) / 3, 0, 1)   # soft side edges
+cv2.imwrite('out/spray_stamp.png', (sp * 255).astype(np.uint8))
+cv2.imwrite('out/spray_check.png', np.hstack([cv2.resize(im[r0:r1, c0:c1], None, fx=K, fy=K, interpolation=cv2.INTER_CUBIC), cv2.cvtColor((sp * 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)]))
+print('spray stamp', sp.shape[1], 'x', sp.shape[0], 'cover', round(float((sp > 0.5).mean()), 3))
