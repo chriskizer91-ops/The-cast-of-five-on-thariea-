@@ -36,6 +36,7 @@ def plain(sel, src=None, nmin=40):
     return {'cool': ramp(sel, src=src), 'warm': None, 'ws': 0, 'n': int(sel.sum())}
 def flat(c, k=0.12):
     c = np.array(c, float); return {'cool': [[int(np.clip(v, 0, 255)) for v in c * (1 - k + 2 * k * i / 16)] for i in range(17)], 'warm': None, 'ws': 0}
+def lerp(a, b, t): return a + (b - a) * t
 def scaled(r, k, add=0): return {'cool': [[int(np.clip(v * k + add, 0, 255)) for v in c] for c in r['cool']], 'warm': None, 'ws': 0}
 
 # ---- the part map: which sheet pixels each group covers, as the game model is drawn from the sheet's three angles
@@ -90,14 +91,16 @@ if HARE:
     groups['iris'] = plain(E & (pH >= 5) & (pH <= 25) & (pS > 110) & (pV > 70) & (pV < 235), src=prgb) or flat([150, 92, 40])
     groups['pupil'] = plain(E & (pV < 40), src=prgb) or flat([22, 14, 12])
     groups['lash'] = flat([34, 22, 24], 0.2)
-    groups['nose'] = plain(pbox(960, 1030, 690, 750) & (pV < 110) & (pH < 30), src=prgb) or flat([84, 54, 58])
+    # the nose is rose-brown in the turnaround's front view (about 160, 100, 90 there), not the near-black of the portrait's shadowed tip
+    groups['nose'] = flat([156, 98, 90], 0.15)
     groups['mouth'] = flat([70, 46, 46], 0.2)
     groups['whisker'] = flat([236, 232, 226], 0.05)
     groups.setdefault('furWhite', plain(pbox(880, 1060, 740, 860) & (pS < 60) & (pV > 170), src=prgb))
     groups.setdefault('fur', plain(pbox(600, 900, 520, 640) & (pS < 80) & (pV > 80), src=prgb))
     groups.setdefault('mane', plain(pbox(400, 600, 450, 800) & (pV < 90), src=prgb))
-    groups.setdefault('earIn', plain(pbox(330, 560, 100, 400) & (pS < 90) & (pV > 130), src=prgb))
-    groups.setdefault('earOut', groups['fur'])
+    # the ears as the portrait paints them: a pale mauve-lavender hollow, the back a little deeper (the coordinator: paler, mauve-pink inside)
+    groups['earIn'] = plain(pbox(240, 420, 150, 400) & (pV > 110) & (pS < 120), src=prgb) or groups.get('earIn')
+    groups['earOut'] = scaled(groups['earIn'], 0.86) if groups.get('earIn') else groups.get('earOut', groups['fur'])
     groups.setdefault('tail', groups['furWhite'])
     groups.setdefault('silver', flat([196, 194, 200], 0.25))
 else:
@@ -109,6 +112,20 @@ else:
 for k in ('sleeveIn',):
     if k not in groups and 'sleeve' in groups: groups[k] = scaled(groups['sleeve'], 0.7)
 groups.setdefault('trousers', flat([70, 48, 46], 0.4))
+# the second round's own pieces (set here, not read from the part map)
+if not HARE:
+    # her eyes' strip as the turnaround and portrait show it: skin in the visor's shadow, flat
+    sk = groups.get('skin') or flat([214, 150, 112])
+    groups['face'] = scaled(sk, 0.68)
+    groups['face']['cool'] = [groups['face']['cool'][min(16, max(0, int(round(lerp(5, 12, i / 16)))))] for i in range(17)]
+    groups['sleeveGap'] = flat([30, 22, 22], 0.15)                     # the cut-work's dark openings
+    groups['glassTop'] = plain(bx('front', 82, 118, 455, 500) & (S < 70) & (Vv > 150)) or flat([228, 218, 196], 0.1)   # the lantern's cream glass
+groups['silver'] = flat([188, 188, 196], 0.25)
+if HARE:
+    tr = groups.get('trousers') or flat([70, 48, 46], 0.4)
+    # the print: the art's small flowers, a deeper red-brown than the cloth
+    groups['trouserPrint'] = plain(bx('front', -100, 100, 220, 440) & m & (Vv < 80) & (H <= 12) & (S > 80)) or scaled(tr, 0.62)
+    groups['lacing'] = flat([28, 22, 26], 0.2)
 groups = {k: v for k, v in groups.items() if v}
 groups['_default'] = groups['trousers']
 res = {'groups': groups, 'gold': ramp(GOLD & bx('front', -200, 200, 330, 960), 9), 'fromPartMap': used}

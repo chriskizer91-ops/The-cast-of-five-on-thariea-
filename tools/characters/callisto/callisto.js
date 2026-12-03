@@ -1,12 +1,14 @@
-// Callisto, the ranger: both her forms from one builder, on ONE skeleton (the same bones, at the same places, the same body).
+// Callisto, the ranger: both her forms from one builder, on ONE skeleton (the same 67 bones, the same names and hierarchy; the hare's
+// bones sit where her own art puts them, through FIT below, so each form matches its own drawing).
 //   studio.html?c=callisto        the masked witch  (assets/2d/turnarounds/Callisto-Witch-Turnaround.png)
 //   studio.html?c=callisto-hare   the hare          (assets/2d/turnarounds/Callisto-Hare-Turnaround.png; tools/characters/callisto-hare/ only holds its config)
 // Kore v4's method through the shared kit, with Io's woman's body and Pip's animal head, ears, tail and finger bones.
 // Every number is read off her sheets in their own pixels: x = column - centre (front view), y = 1002 - row (her soles are on row 1002
 // in both sheets), z = side centre - column (side view), x = back centre - column (back view). Her sheets are taller than the kit's frame,
-// so the finished figure is scaled by K = 0.85 at the end (prep.py writes the sheets at that scale; the GLB stays in the kit's units, like the others).
-// The two sheets agree on the legs (soles, knees, crotch) but the hare's shoulders are drawn about 30 px lower: the shared body takes the
-// middle, and each form keeps its own head, as drawn, on the shared neck and head bones.
+// so the finished figure is scaled by K = 0.85 at the end (prep.py writes the sheets at that scale). The kit builds and checks her in its
+// units against the sheets; afterwards scale_glb.py sets her height beside the others (her crown 2% over Europa's, per form).
+// The two sheets agree on the legs (soles, knees, crotch) but the hare is drawn with lower shoulders, a shorter torso, a longer neck and
+// a bigger head: FIT moves and sizes the hare's bones (never adds or renames one) so her body follows her own sheet.
 import * as THREE from 'three';
 import { Soup, V, lerp, clamp, sst, hash, pw, loft, fan, facetUV, mixSk, splitFaces, freshChart } from '../kit/kit.js';
 const FORM = (typeof location !== 'undefined' && /hare/.test(new URLSearchParams(location.search).get('c') || '')) ? 'hare' : 'witch';
@@ -17,8 +19,8 @@ export const K = 0.85;
 export const MAT = { gold: 2, skin: 3, eye: 6, corset: 8, peplum: 17, leather: 10, gem: 11, sleeve: 12, trousers: 13, boot: 14, hair: 15, mask: 16, glove: 18, wood: 19, fur: 20, band: 9, lace: 21 };
 // the sheets as prep.py wrote them (scale 0.85, soles on row 852): the motif regex says which parts take the art's gold strokes
 export const SHEET = HARE
-  ? { CX: { front: 286, side: 656, back: 1016 }, ground: 852, W: 1306, H: 880, motif: /^(corset|strap|headband|pouch|ribbon|sheath)/, spray: /^$/ }
-  : { CX: { front: 273, side: 666, back: 1031 }, ground: 852, W: 1306, H: 880, motif: /^(corset|strap|headband|pouch)/, spray: /^$/ };
+  ? { CX: { front: 293, side: 656, back: 1012 }, ground: 852, W: 1306, H: 880, motif: /^(corset|strap|headband|pouch|ribbon|sheath)/, spray: /^$/ }
+  : { CX: { front: 273, side: 666, back: 1031 }, ground: 852, W: 1306, H: 880, motif: /^(corset|strap|headband|pouch|leg$|pelvis)/, spray: /^$/ };
 const PI = Math.PI;
 const pos = x => Math.max(0, x);
 const one = b => () => [[b, 1]];
@@ -30,7 +32,8 @@ export const P0 = {
   // the torso's rings, bottom to top: [y, z centre, half width, half depth]
   torso: [[448, 9, 70, 45], [470, 6, 78, 52], [500, 5, 82, 57], [530, 8, 80, 59], [560, 15, 70, 58], [585, 22, 58, 55], [610, 28, 50, 52], [635, 31, 49, 53],
     [660, 31, 54, 57], [685, 31, 59, 60], [705, 29, 60, 56], [722, 25, 58, 45], [736, 21, 54, 33], [748, 18, 44, 25], [758, 16, 28, 20]],
-  corset: HARE ? { top: 664, bot: 566, point: 10, back: 566 } : { top: 716, bot: 598, point: 18, back: 594 },
+  corset: HARE ? { top: 693, bot: 576, point: 10, back: 576 }   // the hare's: before her fit moves the chest down (the art: 664 and 566)
+     : { top: 716, bot: 598, point: 18, back: 594 },
   arm: { sh: [84, 712, 12], el: [112, 604, 12], wr: [166, 506, 18], r0: 20, r1: 16.5, r2: 13 },
   hand: { len: 1.12, wid: 0.95, tilt: -0.1, roll: 0.55 },
   leg: { hip: [44, 470, 10], knee: [58, 280, 0], ank: [71, 112, 2], r: [[40, 46], [31, 35], [23, 27]] },
@@ -41,9 +44,9 @@ export const P0 = {
   hSkull: [[744,  18,  14,  16],  [754,  20,  30,  34],  [768,  14,  40,  51],  [786,  12,  43,  55],  [804,  10,  43,  56],  [822,  6,  40,  52],  [838,  2,  33,  44],  [851,  5,  19,  22],  [857,  5,  3,  4]],
   hMuzzle: [[0, 786, 38, 27, 28], [0, 782, 58, 25, 25], [0, 779, 75, 20, 20], [0, 777, 86, 12, 13], [0, 776, 90, 4, 5]],
   eye: { x: 23, y: 799, r: 9.5, rx: 15, iris: 8.4, pupil: 4.2, pupilW: 1, top: 0.86, bot: 0.8, tilt: 0.12 },
-  ear: { base: [22, 846, 0], mid: [70, 920, -42], tip: [124, 984, -76], w: 30, d: 7 },
-  tail: { c: [-8, 484, -40], r: 22 },
-  bow: { top: [-112, 885, -62], bot: [92, 449, -62] },
+  ear: { base: [22, 846, 0], mid: [70, 920, -42], tip: [124, 984, -76], w: 34, d: 7 },
+  tail: { c: [-8, 476, -48], r: 22, k: 1.35 },
+  bow: { top: [-118, 890, -78], bot: [96, 456, -36] },
   knives: { a: [60, 522, 56, 0.12], b: [87, 512, 20, 0.3] },
   pouch: HARE ? { c: [-62, 506, 58], ya: -0.3, w: 62, h: 62, d: 28 } : { c: [-78, 520, 44], ya: -0.45, w: 82, h: 86, d: 34 },
   charm: HARE ? { top: [-64, 474, 50], L: 62, gs: 1.1 } : { top: [-46, 485, 62], L: 14, gs: 1.45 },
@@ -55,7 +58,7 @@ export function params(over) { const P = JSON.parse(JSON.stringify(P0)); const d
 // Spring bones for the game: ears (3 each), tail (3), hair bun and curls, headband ribbons, sleeves, the front chain, the hip charms,
 // the pouch, the necklace. Weapons on their own bones: bow (on her back), sword (no sword is drawn; its bone waits at her left hip
 // for an item model, as Pip's weapons are held), knifeL and knifeR (sheathed on her left hip), and grip_L / grip_R in the palms.
-export function skeleton(P) {
+export function skeleton(P, rawOnly = false) {
   const A = P.arm, L = P.leg, zc = P.body.zc, hf = handFrame(P, true), E = P.ear;
   const at = (a, b, c) => hf.wr.clone().addScaledVector(hf.d, a * P.hand.len).addScaledVector(hf.w, b * P.hand.wid).addScaledVector(hf.n, c).toArray();
   const B = [
@@ -76,9 +79,37 @@ export function skeleton(P) {
     ['sword', 'hips', [78, 545, 10]], ['knifeL', 'hips', P.knives.a.slice(0, 3)], ['knifeR', 'hips', P.knives.b.slice(0, 3)],
     ['tail1', 'hips', [-4, 490, -28]], ['tail2', 'tail1', [-6, 486, -44]], ['tail3', 'tail2', [-8, 482, -60]],
   ];
-  const out = []; for (const [n, p, at_] of B) { const a = at_.map(v => v * K); out.push({ n, p, at: a }); if (/_L$/.test(n)) out.push({ n: n.replace(/_L$/, '_R'), p: p && /_L$/.test(p) ? p.replace(/_L$/, '_R') : p, at: [-a[0], a[1], a[2]] }); }
-  return out;
+  const raw = []; for (const [n, p, a] of B) { raw.push({ n, p, at: a }); if (/_L$/.test(n)) raw.push({ n: n.replace(/_L$/, '_R'), p: p && /_L$/.test(p) ? p.replace(/_L$/, '_R') : p, at: [-a[0], a[1], a[2]] }); }
+  if (rawOnly) return raw;
+  const F = fitOf(raw);
+  return raw.map(b => ({ n: b.n, p: b.p, at: F.bone(b.n).toArray().map(v => v * K) }));
 }
+// ------------------------------------------------------------------ each form's own body: the shared build moved, turned and scaled bone by bone
+// (forward kinematics from the root: d moves a bone's head, rz turns the bone and its children about its head, s scales only its own
+// skin about its head). The bone names and hierarchy stay the same; the hare's art draws her narrower and lower in the shoulders, her
+// arms closer in and hanging lower, her neck longer, her head a little bigger and her feet a little further apart.
+// Her right side mirrors the left. The witch is the shared build itself.
+const FIT = HARE ? {
+  spine: { d: [0, -16, 0], s: [0.86, 1, 0.95] }, chest: { d: [0, -16, 0], s: [0.9, 1, 0.97] }, neck: { d: [0, 32, 0] },
+  head: { s: [1.12, 1.12, 1.05] },
+  shoulder_L: { d: [-18, 0, 0] }, upperArm_L: { rz: 0.12 }, lowerArm_L: { rz: -0.03, s: [1, 1.17, 1] },
+  thigh_L: { rz: 0.017 },
+} : {};
+function fitOf(bones) {
+  const H = new Map(bones.map(b => [b.n, { p: b.p, h: V(...b.at) }]));
+  const tf = n => { const f = FIT[n.replace(/_R$/, '_L')]; if (!f || !/_R$/.test(n)) return f || null; return { d: f.d && [-f.d[0], f.d[1], f.d[2]], rz: f.rz && -f.rz, s: f.s }; };
+  const local = (n, p, withS, dirOnly) => { const b = H.get(n), f = tf(n); if (!f) return p.clone(); if (dirOnly) return f.rz ? p.clone().applyAxisAngle(V(0, 0, 1), f.rz) : p.clone();
+    const q = p.clone().sub(b.h); if (withS && f.s) q.multiply(V(...f.s)); if (f.rz) q.applyAxisAngle(V(0, 0, 1), f.rz); q.add(b.h); if (f.d) q.add(V(...f.d)); return q; };
+  const G = (n, p, dirOnly) => n == null ? p : G(H.get(n).p, local(n, p, false, dirOnly), dirOnly);
+  const none = !Object.keys(FIT).length;
+  return {
+    none,
+    bone: n => { const b = H.get(n), f = tf(n); return G(b.p, b.h.clone().add(V(...((f && f.d) || [0, 0, 0])))); },
+    pt: (n, p) => G(n, p.clone()), dir: (n, d) => G(n, d.clone(), true),
+    vert: (sk, p) => { if (!sk || !sk.length) return p.clone(); const o = V(); let ws = 0; for (const [n, w] of sk) { if (!H.has(n)) continue; const b = H.get(n); o.addScaledVector(G(b.p, local(n, p, true)), w); ws += w; } return ws > 0 ? o.multiplyScalar(1 / ws) : p.clone(); },
+  };
+}
+function rawBones(P) { const sk = skeleton(P, true); return sk; }
 const triN = (a, b, c) => V().subVectors(b, a).cross(V().subVectors(c, a));
 function flipFrom(S, i0) { for (let i = i0; i < S.T.length; i++) { const t = S.T[i]; t.v = [t.v[0], t.v[2], t.v[1]]; if (t.f.e) t.f.e = [t.f.e[0], t.f.e[2], t.f.e[1]]; } }
 function ray(tris, o, d) {
@@ -195,7 +226,7 @@ function torso(S, P) {
   const yb = P.corset.top - 8;
   surf(S, { rows: 10, n: 20, pt: (v, a) => torsoPt(P, lerp(756, yb, v), a), skin: v => torsoSkin(lerp(756, yb, v)), f: { e: [0.2, 0.2, 0.2] } });
   // both forms: a band of black lace just above the corset (bare skin above it, as drawn)
-  for (let i = i0; i < S.T.length; i++) { const t = S.T[i], y = (t.v[0].p.y + t.v[1].p.y + t.v[2].p.y) / 3; if (y < (HARE ? 690 : 740)) { t.f.mat = MAT.lace; t.f.grp = 'underTop'; } }
+  for (let i = i0; i < S.T.length; i++) { const t = S.T[i], y = (t.v[0].p.y + t.v[1].p.y + t.v[2].p.y) / 3; if (y < (HARE ? 720 : 740)) { t.f.mat = MAT.lace; t.f.grp = 'underTop'; } }
   if (S.hi) S.subdivide(i0, S.sub * 0.9, 0.08);
   // the corset: its top a gentle sweetheart (the witch) or straight (the hare), its foot pointed at the front
   const C = P.corset;
@@ -208,9 +239,21 @@ function torso(S, P) {
   surf(S, { rows: 2, n: 40, stagger: false, pt: (v, a, i, k) => { const aa = ((a + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI, y = topY(aa) + lerp(9, -1, v) + (i === 0 ? (k % 2 ? 3 : -1) : 0); return torsoPt(P, y, a, 3.4 + v * 0.6); }, f: { e: [0.4, 0.4, 0.4] }, skin: () => [['chest', 1]] });
   if (S.hi) S.subdivide(i0, S.sub * 0.8, 0.1);
   // the trousers over the hips, down into the legs
-  S.part('pelvis', { mat: MAT.trousers, grp: 'trousers', dens: 1.6, bone: 'hips' }); i0 = S.T.length;
+  S.part('pelvis', { mat: MAT.peplum, grp: 'trousers', dens: 1.6, bone: 'hips' }); i0 = S.T.length;
   surf(S, { rows: 8, n: 22, pt: (v, a) => torsoPt(P, lerp(606, 452, v), a, 0.5), skin: v => torsoSkin(lerp(606, 452, v)), cap: 'end' });
-  if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.3);
+  if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.12);
+  if (HARE) {
+    // the hare's corset is laced up the back (as drawn): a dark opening between two rows of eyelets, the cord crossing five times
+    const yT = P.corset.top - 5, n = 5, dy = 14, at = (x, y, g) => { const r = torsoAt(P, y)[1]; return torsoPt(P, y, PI - Math.asin(clamp(x / r, -1, 1)), g); };
+    S.part('lacing', { mat: MAT.leather, grp: 'lacing', dens: 3, bone: 'chest' }); i0 = S.T.length;
+    surf(S, { rows: 6, n: 4, a0: PI - 0.11, a1: PI + 0.11, stagger: false, pt: (v, a) => torsoPt(P, lerp(yT + 2, yT - n * dy - 4, v), a, 2.2), skin: v => torsoSkin(lerp(yT, yT - n * dy, v)), inside: () => V(0, yT - 40, 0) });
+    for (let k = 0; k < n; k++) for (const sgn of [1, -1]) { const y0 = yT - k * dy, y1 = y0 - dy;
+      loft(S, { spine: [at(sgn * 7, y0, 2.6).toArray(), at(0, (y0 + y1) / 2, 3.6).toArray(), at(-sgn * 7, y1, 2.6).toArray()], radius: [1.5, 1.7, 1.5], sides: 4, rings: 2, jitter: 0, stagger: false, cap: false, skin: () => torsoSkin(y0) }); }
+    facetUV(S, i0);
+    S.part('eyelets', { mat: MAT.gold, grp: 'silver', dens: 4, bone: 'chest' }); i0 = S.T.length;
+    for (let k = 0; k <= n; k++) for (const x of [-7, 7]) { const c = at(x, yT - k * dy, 2.4), nn = c.clone().sub(V(0, c.y, torsoAt(P, c.y)[0])).setY(0).normalize(); stud(S, c, nn, 1.8, () => torsoSkin(c.y), 6); }
+    facetUV(S, i0);
+  }
 }
 // the straps over the shoulders: blue, from the corset's top front to its top back
 function straps(S, P) {
@@ -252,6 +295,9 @@ function arm(S, P) {
     cutwork(S, { rows: 4, n: 16, cw: 16, ch: 16, pt: (v, a, i, k) => { const p = pt(lerp(0.02, 0.74, v), a, 3 * v), down = v >= 0.999 && k % 2 === 1 ? 14 : 0; return p.addScaledVector(d1, down); }, inside: (i, k) => armPt(P, 0.35), skin: v => sleeveSk(lerp(0.1, 0.9, v)), hole: (i, k) => i === 1 ? 0.82 : i === 2 ? 0.8 : i === 3 ? 0.5 * (k % 2) : 0.3 });
     S.lining(i0, 0.7, { grp: 'sleeveIn', dens: 0.8 });
     if (S.hi) S.subdivide(i0, S.sub * 0.8, 0.12);
+    S.part('sleeveGap', { mat: MAT.lace, grp: 'sleeveGap', dens: 0.8, bone: 'upperArm_L' }); i0 = S.T.length;
+    cutwork(S, { rows: 2, n: 14, cw: 16, ch: 16, pt: (v, a) => pt(lerp(-0.42, 0.02, v), a, -2.2), inside: (i, k) => armPt(P, 0).addScaledVector(d1, -20), skin: v => sleeveSk(v * 0.15), hole: () => 0 });
+    cutwork(S, { rows: 4, n: 16, cw: 16, ch: 16, pt: (v, a) => pt(lerp(0.02, 0.62, v), a, 3 * v - 2.2), inside: (i, k) => armPt(P, 0.35), skin: v => sleeveSk(lerp(0.1, 0.9, v)), hole: () => 0 });
     // the rolled seam between the tiers and at the top
     S.part('sleeveRoll', { mat: MAT.sleeve, grp: 'sleeve', dens: 2, bone: 'upperArm_L' }); i0 = S.T.length;
     for (const t of [-0.42, 0.02]) { const sp = []; for (let k = 0; k <= 20; k++) sp.push(pt(t, k / 20 * 2 * PI, 1.5).toArray()); loft(S, { spine: sp, radius: [3.2], sides: 5, rings: 20, jitter: 0.1, seed: 47, cap: false, skin: () => sleeveSk(t < 0 ? 0 : 0.2), up0: d1.toArray() }); }
@@ -294,7 +340,9 @@ export function handFrame(P, raw = false) {
   const d = V(Math.sin(tilt), -Math.cos(tilt), 0.03).normalize();
   const n = V(Math.cos(roll), 0, Math.sin(roll)); n.addScaledVector(d, -n.dot(d)).normalize();
   const w = V().crossVectors(d, n).normalize();
-  return { wr: raw ? wr : wr.multiplyScalar(K), d, w, n };
+  if (raw || !HARE) return { wr: raw ? wr : wr.multiplyScalar(K), d, w, n };
+  const F = fitOf(rawBones(P));   // the hare's hand where her fitted arm puts it
+  return { wr: F.pt('lowerArm_L', wr).multiplyScalar(K), d: F.dir('lowerArm_L', d), w: F.dir('lowerArm_L', w), n: F.dir('lowerArm_L', n) };
 }
 function hand(S, P) {
   const { wr, d, w, n } = handFrame(P, true), s = P.hand.len, sw = P.hand.wid, hs = one('hand_L');
@@ -319,13 +367,34 @@ function hand(S, P) {
 }
 
 // ------------------------------------------------------------------ legs and boots
+function legPrint(S, P) {
+  const L = P.leg, legT = S.T.filter(t => t.f.part === 'leg').map(t => t.v.map(v => v.p.clone()));
+  const axis = y => y > L.knee[1] ? V(...L.hip).lerp(V(...L.knee), (L.hip[1] - y) / (L.hip[1] - L.knee[1])) : V(...L.knee).lerp(V(...L.ank), (L.knee[1] - y) / (L.knee[1] - L.ank[1]));
+  S.part('print', { mat: MAT.trousers, grp: 'trouserPrint', dens: 3, bone: 'thigh_L' }); const i0 = S.T.length;
+  let row = 0;
+  for (let y = 200; y < 455; y += 25, row++) for (let k = 0; k < 8; k++) {
+    const a = (k + (row % 2) * 0.5) / 8 * 2 * PI + 0.3 * hash(row, k), c = axis(y), dir = V(Math.sin(a), 0, Math.cos(a)), h = ray(legT, c.clone().addScaledVector(dir, 200), dir.clone().negate()); if (!h) continue;
+    const n = h.n.clone(), ax = V().crossVectors(V(0, 1, 0), n).normalize(), ay = V().crossVectors(n, ax).normalize(), ctr = h.p.clone().addScaledVector(n, 0.7), r0 = 8.5 + 1.5 * hash(k, row, 3), rot = hash(row, k, 9) * PI;
+    const sk = y > L.knee[1] + 40 ? [['thigh_L', 1]] : y > L.knee[1] - 40 ? [['thigh_L', 0.5], ['shin_L', 0.5]] : [['shin_L', 1]];
+    const pts = Array.from({ length: 12 }, (_, q) => { const b = rot + q / 12 * 2 * PI, rr = q % 2 ? r0 * 0.42 : r0; return { p: ctr.clone().addScaledVector(ax, rr * Math.cos(b)).addScaledVector(ay, rr * Math.sin(b)), sk }; });
+    const cc = { p: ctr.clone().addScaledVector(n, 0.2), sk };
+    for (let q = 0; q < 12; q++) S.tri(cc, pts[q], pts[(q + 1) % 12], { out: n, e: [0, 0, 0] });
+  }
+  facetUV(S, i0);
+}
 function legsAndBoots(S, P) {
   const L = P.leg, B = P.boot, k = B.k, kx = B.kx;
-  S.part('leg', { mat: MAT.trousers, grp: 'trousers', dens: 1.5, bone: 'thigh_L' }); let i0 = S.T.length;
+  S.part('leg', { mat: MAT.peplum, grp: 'trousers', dens: 1.5, bone: 'thigh_L' }); let i0 = S.T.length;
   loft(S, { spine: [[L.hip[0] - 6, L.hip[1] + 14, L.hip[2] - 2], L.hip, [lerp(L.hip[0], L.knee[0], 0.5), lerp(L.hip[1], L.knee[1], 0.5), lerp(L.hip[2], L.knee[2], 0.5) + 4], L.knee, [lerp(L.knee[0], L.ank[0], 0.5), lerp(L.knee[1], L.ank[1], 0.5), lerp(L.knee[2], L.ank[2], 0.5)], L.ank],
     radius: [[L.r[0][0] + 6, L.r[0][1] + 6], [L.r[0][0] + 4, L.r[0][1] + 3], [L.r[0][0] - 4, L.r[0][1] - 4], L.r[1], [L.r[1][0] + 1, L.r[1][1] + 1], L.r[2]], sides: 12, rings: 12, jitter: 0.08, seed: 31, cap: false, up0: [1, 0, 0],
     skin: t => t < 0.12 ? mixSk([[[['hips', 1]], 1 - sst(0, 0.12, t)], [[['thigh_L', 1]], sst(0, 0.12, t)]]) : mixSk([[[['thigh_L', 1]], 1 - sst(0.5, 0.66, t)], [[['shin_L', 1]], sst(0.5, 0.66, t)]]) });
-  if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.35);
+  // the folds: a few long diagonal creases, deeper at the knee and where the cloth bunches over the boot
+  { const axis = y => y > L.knee[1] ? V(...L.hip).lerp(V(...L.knee), (L.hip[1] - y) / (L.hip[1] - L.knee[1])) : V(...L.knee).lerp(V(...L.ank), (L.knee[1] - y) / (L.knee[1] - L.ank[1]));
+    const done = new Set(); for (let i = i0; i < S.T.length; i++) for (const v of S.T[i].v) { if (done.has(v.p)) continue; done.add(v.p); const y = v.p.y; if (y > L.hip[1] - 6) continue;
+      const c = axis(y), r = v.p.clone().sub(c).setY(0), a = Math.atan2(r.x, r.z), k = (0.6 + 0.8 * Math.exp(-(((y - L.knee[1]) / 40) ** 2)) + 0.9 * sst(230, 170, y)) * sst(430, 380, y);
+      const d = k * (2.6 * Math.sin(0.055 * y + 2 * a) + 1.6 * Math.sin(0.11 * y - 3 * a + 1.3)); v.p.addScaledVector(r.normalize(), d); } }
+  if (S.hi) S.subdivide(i0, S.sub * 1.2, 0.12);
+  if (HARE) legPrint(S, P);
   const bx = B.x, bz = B.z, fs = one('foot_L'), sh = one('shin_L');
   const F3 = (x, y, z) => V(bx + x, y, bz + z);
   S.part('boot', { mat: MAT.boot, grp: 'boot', dens: 2.2, bone: 'foot_L' }); i0 = S.T.length;
@@ -393,7 +462,7 @@ function witchHead(S, P) {
   S.part('face', { mat: MAT.skin, grp: 'face', dens: 6, bone: 'head' }); i0 = S.T.length;
   surf(S, { rows: 6, n: 18, a0: -1.55, a1: 1.55, stagger: false, pt: (v, a) => head(lerp(880, 860, v), a, 1.2).add(V(0, 0, 2.5 * Math.cos(a) * (1 - Math.abs(v - 0.5)))), skin: () => [['head', 1]] });
   const core = snap(S, i0);
-  if (S.hi) S.subdivide(i0, S.sub * 0.4, 0.03);
+  if (S.hi) S.subdivide(i0, S.sub * 0.9, 0.0);
   return core;
 }
 function witchHeadRest(S, P) {
@@ -522,7 +591,7 @@ function hareEars(S, P) {
   // the ear: a long blade on three bones, grey-lavender behind with a dark rim, a paler lavender hollow in front
   const E = P.ear, base = V(...E.base), mid = V(...E.mid), tip = V(...E.tip);
   const spine = t => t < 0.5 ? base.clone().lerp(mid, t * 2) : mid.clone().lerp(tip, (t - 0.5) * 2);
-  const face = V(0.35, 0.15, 1).normalize(), es = t => t < 0.33 ? mixSk([[[['ear_L', 1]], 1 - sst(0.2, 0.33, t)], [[['earMid_L', 1]], sst(0.2, 0.33, t)]]) : mixSk([[[['earMid_L', 1]], 1 - sst(0.55, 0.7, t)], [[['earTip_L', 1]], sst(0.55, 0.7, t)]]);
+  const face = V(0.5, 0.15, 0.9).normalize(), es = t => t < 0.33 ? mixSk([[[['ear_L', 1]], 1 - sst(0.2, 0.33, t)], [[['earMid_L', 1]], sst(0.2, 0.33, t)]]) : mixSk([[[['earMid_L', 1]], 1 - sst(0.55, 0.7, t)], [[['earTip_L', 1]], sst(0.55, 0.7, t)]]);
   const wAt = t => E.w * (t < 0.12 ? lerp(0.55, 0.9, t / 0.12) : t < 0.5 ? lerp(0.9, 1, (t - 0.12) / 0.38) : lerp(1, 0.08, ((t - 0.5) / 0.5) ** 1.4));
   S.part('ear', { mat: MAT.fur, grp: 'earOut', dens: 2.4, bone: 'ear_L' }); let j0 = S.T.length;
   const lat = t => { const d = spine(Math.min(1, t + 0.02)).sub(spine(Math.max(0, t - 0.02))).normalize(); return V().crossVectors(d, face).normalize(); };
@@ -569,7 +638,7 @@ function hareCentre(S, P, core) {
   // the nose: a small dark rose-brown wedge at the muzzle's tip; the line down to the mouth and the mouth's two curves
   S.part('nose', { mat: MAT.eye, grp: 'nose', dens: 6, bone: 'head' }); let i0 = S.T.length;
   const tz = P.hMuzzle[P.hMuzzle.length - 1][2];
-  loft(S, { spine: [[-6, 778.5, tz - 4], [-3, 778, tz - 0.5], [0, 777.5, tz + 0.8], [3, 778, tz - 0.5], [6, 778.5, tz - 4]], radius: [[1.6, 1.6], [3.6, 3.2], [4.2, 3.6], [3.6, 3.2], [1.6, 1.6]], sides: 7, rings: 6, jitter: 0.04, seed: 331, cap: true, up0: [0, 1, 0], skin: hs });
+  loft(S, { spine: [[-6, 778.5, tz - 4], [-3, 778, tz - 0.5], [0, 777.5, tz + 0.8], [3, 778, tz - 0.5], [6, 778.5, tz - 4]], radius: [[2.2, 2.1], [4.9, 4.2], [5.6, 4.6], [4.9, 4.2], [2.2, 2.1]], sides: 7, rings: 6, jitter: 0.04, seed: 331, cap: true, up0: [0, 1, 0], skin: hs });
   facetUV(S, i0);
   S.part('mouth', { mat: MAT.eye, grp: 'mouth', dens: 7, bone: 'head' }); i0 = S.T.length;
   const on = (x, y) => { const h = ray(core, V(x, y, 400), V(0, 0, -1)); return h ? h.p.clone().addScaledVector(h.n, 0.7) : V(x, y, tz - 10); };
@@ -601,14 +670,26 @@ function hareCentre(S, P, core) {
   for (const [x, z, dir, len, w] of [[0, 46, [0, 0.8, 0.6], 26, 9], [12, 40, [0.4, 0.85, 0.3], 30, 9], [-12, 40, [-0.4, 0.85, 0.3], 30, 9], [22, 30, [0.7, 0.7, 0.1], 32, 10], [-22, 30, [-0.7, 0.7, 0.1], 32, 10],
     [8, 24, [0.2, 1, -0.2], 34, 11], [-8, 24, [-0.2, 1, -0.2], 34, 11], [0, 12, [0, 0.9, -0.5], 36, 12], [16, 14, [0.5, 0.8, -0.4], 32, 11], [-16, 14, [-0.5, 0.8, -0.4], 32, 11], [28, 40, [0.9, 0.4, 0.4], 26, 9], [-28, 40, [-0.9, 0.4, 0.4], 26, 9]]) {
     const h = onTop(x, z); if (h) spike(S, h.p.clone().addScaledVector(h.n, -3).toArray(), dir, len * 0.8, w * 1.7, h.n.toArray(), {}, hs); }
-  for (const s of [1, -1]) for (const [y, z, dir, len, w] of [[834, 28, [0.95, 0.35, -0.1], 34, 11], [818, 24, [1, 0.1, -0.2], 38, 12], [802, 22, [1, -0.15, -0.25], 40, 12], [786, 26, [0.95, -0.4, -0.2], 38, 11], [772, 30, [0.85, -0.6, -0.1], 32, 10], [760, 34, [0.7, -0.75, 0], 26, 9],
+  for (const s of [1, -1]) for (const [y, z, dir, len, w] of [[834, 28, [0.95, 0.35, -0.1], 34, 11], [818, 24, [1, 0.1, -0.2], 38, 12], [802, 22, [1, -0.15, -0.25], 40, 12], [786, 18, [0.9, -0.4, -0.45], 34, 11],
     [826, 0, [0.8, 0.2, -0.6], 36, 12], [800, 2, [0.8, -0.3, -0.6], 38, 12], [776, 10, [0.7, -0.6, -0.5], 34, 11]]) {
     const h = onSide(y, z, s); if (h) spike(S, h.p.clone().addScaledVector(h.n, -3).toArray(), [s * dir[0], dir[1], dir[2]], len * 0.85, w * 1.6, h.n.toArray(), {}, hs); }
-  for (const [x, y, dir, len, w] of [[0, 840, [0, 0.4, -1], 34, 13], [16, 820, [0.4, -0.3, -1], 36, 13], [-16, 820, [-0.4, -0.3, -1], 36, 13], [0, 800, [0, -0.6, -1], 40, 14], [20, 790, [0.5, -0.7, -0.8], 34, 12], [-20, 790, [-0.5, -0.7, -0.8], 34, 12], [8, 772, [0.2, -0.9, -0.6], 34, 12], [-8, 772, [-0.2, -0.9, -0.6], 34, 12]]) {
+  // the back of the head is all mane in the art (no bare skull shows): staggered rows of blades, pointing back and down, longer lower down,
+  // above and below the headband (which sits on the mane, its bow and tails on top); and a few over the top of the head, behind the ears
+  const backSp = [];
+  for (const [r, y] of [856, 840, 824, 808, 792, 776].entries()) for (let k = -2; k <= 2; k++) { const x = (k + (r % 2 ? 0.5 : 0)) * 15; if (Math.abs(x) > 34) continue;
+    if (y > 800 && y < 834) continue;
+    const ox = x / 34, d = lerp(0.35, -0.85, r / 5); backSp.push([x, y, [ox * 0.8, d, -1], 32 + r * 2 + 4 * hash(r * 7 + k), 12 + r * 0.4]); }
+  for (const [x, z] of [[0, -2], [14, -8], [-14, -8], [0, -20], [18, -22], [-18, -22]]) { const h = onTop(x, z); if (h) spike(S, h.p.clone().addScaledVector(h.n, -3).toArray(), [x / 30, 0.75, -0.7], 30, 17, h.n.toArray(), {}, hs); }
+  for (const [x, y, dir, len, w] of backSp) {
     const h = onBack(x, y); if (h) spike(S, h.p.clone().addScaledVector(h.n, -3).toArray(), dir, len * 0.85, w * 1.6, h.n.toArray(), {}, () => y < 790 ? mixSk([[[['head', 1]], 0.6], [[['neck', 1]], 0.4]]) : [['head', 1]]); }
   facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.9, 0.12);
+  // the cheek fluff: tufts out and down from the jaw, in her face's mauve-grey (the turnaround's cheeks are not white)
+  S.part('cheek', { mat: MAT.fur, grp: 'fur', dens: 2.4, bone: 'head' }); i0 = S.T.length;
+  for (const s of [1, -1]) for (const [y, z, dir, len, w] of [[782, 40, [0.95, -0.35, 0.15], 22, 10], [772, 42, [0.8, -0.6, 0.2], 20, 9], [764, 40, [0.5, -0.85, 0.2], 16, 8], [792, 34, [0.95, -0.1, -0.1], 18, 9]]) {
+    const h = onSide(y, z, s); if (h) spike(S, h.p.clone().addScaledVector(h.n, -2.5).toArray(), [s * dir[0], dir[1], dir[2]], len, w, h.n.toArray(), {}, hs); }
+  facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.9, 0.1);
   // the headband: blue with the art's gold vine, a round blue gem at the front, tied in a bow at the back with two long tails
-  const band = (th, dy = 0, dr = 0) => { const tilt = 10 * Math.cos(th); return V((41 + dr) * Math.sin(th), 830 + tilt + dy, 8 + (47 + dr) * Math.cos(th)); };
+  const band = (th, dy = 0, dr = 0) => { const tilt = 10 * Math.cos(th); dr += 7 * Math.max(0, -Math.cos(th)) ** 2; return V((41 + dr) * Math.sin(th), 830 + tilt + dy, 8 + (47 + dr) * Math.cos(th)); };
   S.part('headband', { mat: MAT.band, grp: 'headband', dens: 3, bone: 'head' }); i0 = S.T.length;
   surf(S, { rows: 2, n: 40, stagger: false, pt: (v, th) => band(th, lerp(9, -9, v), 2.5 + 1.2 * Math.sin(v * PI)), skin: () => [['head', 1]], inside: () => V(0, 830, 8) });
   for (const [dy, s] of [[9, 1], [-9, -1]]) surf(S, { rows: 1, n: 40, stagger: false, pt: (v, th) => band(th, dy, lerp(-3, 2.5, v)), skin: () => [['head', 1]], inside: () => V(0, 830 + s * 30, 8) });
@@ -616,11 +697,13 @@ function hareCentre(S, P, core) {
   S.part('ribbon', { mat: MAT.band, grp: 'headband', dens: 2.6, bone: 'ribbon_L' }); i0 = S.T.length;
   { const knot = band(PI, 0, 4); const rs = (t) => mixSk([[[['head', 1]], 1 - sst(0, 0.3, t)], [[['ribbon_L', 1]], sst(0, 0.3, t) * (1 - sst(0.5, 0.9, t))], [[['ribbonTip_L', 1]], sst(0.5, 0.9, t)]]);
     // two loops
-    for (const s of [1, -1]) { const pts = []; for (let k = 0; k <= 10; k++) { const a = k / 10 * 2 * PI; pts.push(knot.clone().add(V(s * (14 - 14 * Math.cos(a)) * 1.1, 9 * Math.sin(a), -3 - 4 * Math.sin(a / 2)))); }
-      ribbon(S, pts, 15, () => [['head', 1]], p => V(0, 0, -1)); }
-    // two tails down her neck, cut in a V at the ends
-    for (const s of [1, -1]) { const pts = []; for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push(knot.clone().add(V(s * (3 + 9 * t), -100 * t, -6 - 8 * t + 10 * t * t))); }
-      const L = pts.length; ribbon(S, pts, 19, p => rs((knot.y - p.y) / 100), p => V(0, 0.1, -1).normalize()); } }
+    for (const s of [1, -1]) { const pts = []; for (let k = 0; k <= 12; k++) { const a = k / 12 * 2 * PI; pts.push(knot.clone().add(V(s * (16 - 16 * Math.cos(a)) * 1.05, 13 * Math.sin(a) + 2 * (1 - Math.cos(a)), -4 - 6 * Math.sin(a / 2)))); }
+      ribbon(S, pts, 13, () => [['head', 1]], p => V(0, 0, -1)); }
+    // the knot between the loops
+    { const pts = [knot.clone().add(V(0, 7, -9)), knot.clone().add(V(0, 0, -11)), knot.clone().add(V(0, -7, -9))]; ribbon(S, pts, 13, () => [['head', 1]], p => V(0, 0, -1)); }
+    // two tails down her neck, spreading a little apart (a gap of neck between them, as drawn)
+    for (const s of [1, -1]) { const pts = []; for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push(knot.clone().add(V(s * (5 + 13 * t), -98 * t, -8 - 8 * t + 10 * t * t))); }
+      ribbon(S, pts, 17, p => rs((knot.y - p.y) / 100), p => V(0, 0.1, -1).normalize()); } }
   if (S.hi) S.subdivide(i0, S.sub * 0.8, 0.05);
   S.part('headGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'head' }); i0 = S.T.length;
   { const c = band(0, 0, 4); const sp = []; for (let k = 0; k <= 18; k++) { const a = k / 18 * 2 * PI; sp.push(c.clone().add(V(10 * Math.cos(a), 10 * Math.sin(a), 0)).toArray()); } loft(S, { spine: sp, radius: [2.2], sides: 6, rings: 18, jitter: 0, stagger: false, cap: false, skin: hs, up0: [0, 0, 1] });
@@ -635,20 +718,24 @@ function hareCentre(S, P, core) {
 function hipsGear(S, P) {
   const beltPt = (y, a, g) => torsoPt(P, y, a, g);
   // the belts: wide leather bands round her hips, a little tilted, with rows of studs (the witch wears three, crossing; the hare two)
-  const belts = HARE ? [[552, 538, 1, 18, 4], [532, 520, -1, 14, 7]] : [[580, 566, 1, 24, 4], [560, 545, -1, 20, 8], [548, 536, 1, 16, 12]];
+  const belts = HARE ? [[552, 538, 1, 18, 4], [532, 520, -1, 14, 7]] : [[552, 586, 1, 22, 4], [584, 550, -1, 20, 7], [540, 530, 1, 14, 11]];
   S.part('belt', { mat: MAT.leather, grp: 'belt', dens: 2.2, bone: 'hips' }); let i0 = S.T.length;
   belts.forEach(([yL, yR, s, w, g]) => surf(S, { rows: 2, n: 32, stagger: false, pt: (v, a) => { const yc = lerp(yR, yL, 0.5 + 0.5 * Math.sin(a)) + 6 * s * Math.cos(a) * 0; return beltPt(yc + lerp(w / 2, -w / 2, v), a, g + 1.5 * Math.sin(v * PI)); }, skin: () => [['hips', 1]], f: { e: [0.6, 0.6, 0.6] } }));
   if (S.hi) S.subdivide(i0, S.sub, 0.15);
   S.part('beltGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'hips' }); i0 = S.T.length;
-  { const [yL, yR, , w, g] = belts[0], a = HARE ? 0.1 : 0.2, yc = lerp(yR, yL, 0.5 + 0.5 * Math.sin(a)), p = beltPt(yc, a, g + 3), n = V(Math.sin(a), 0, Math.cos(a)), ax = V(Math.cos(a), 0, -Math.sin(a));
+  { const [yL, yR, , w, g] = belts[0], a = HARE ? 0.1 : 0.42, yc = lerp(yR, yL, 0.5 + 0.5 * Math.sin(a)), p = beltPt(yc, a, g + 3), n = V(Math.sin(a), 0, Math.cos(a)), ax = V(Math.cos(a), 0, -Math.sin(a));
+    if (!HARE) { facetUV(S, i0); S.part('buckleSilver', { mat: MAT.gold, grp: 'silver', dens: 4, bone: 'hips' }); i0 = S.T.length; }
     buckle(S, p, ax, V(0, 1, 0), n, HARE ? 11 : 15, w / 2 + 2, 2.6, one('belt'));
+    if (!HARE) { facetUV(S, i0); S.part('beltGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'hips' }); i0 = S.T.length; }
     for (const [bi, bl] of belts.entries()) { const [yL2, yR2, , w2, g2] = bl; for (let k = 0; k < 22; k++) { const aa = -PI + (k + 0.5) / 22 * 2 * PI; if (Math.abs(aa - a) < 0.35 && bi === 0) continue; const y = lerp(yR2, yL2, 0.5 + 0.5 * Math.sin(aa)); stud(S, beltPt(y, aa, g2 + 2.5), V(Math.sin(aa), 0, Math.cos(aa)), 1.7, one('hips'), 5); } } }
   facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.5, 0);
   // the pouch at her right hip: a leather block with a flap, gold rivets (the witch's: a gold star on the flap, drawn from the art)
   { const PP = P.pouch, c = V(...PP.c), ya = PP.ya, ax = V(Math.cos(ya), 0, -Math.sin(ya)), az = V(Math.sin(ya), 0, Math.cos(ya)), ay = V(0, 1, 0), sk = one('pouch');
     const at = (x, y, z) => c.clone().addScaledVector(ax, x).addScaledVector(ay, y).addScaledVector(az, z), w = PP.w, h = PP.h, d = PP.d;
     S.part('pouch', { mat: MAT.corset, grp: 'pouch', dens: 2.2, bone: 'pouch' }); i0 = S.T.length;
-    block(S, at, sk, w, h, d, 9, 0, 0, 0, {}, 0.25); block(S, at, sk, w * 1.04, h * 0.5, 6, 2.5, 0, h * 0.24, d / 2 + 1.5, {}, 0.35);
+    block(S, at, sk, w, h, d, 9, 0, 0, 0, {}, 0.25);
+    if (HARE) block(S, at, sk, w * 1.04, h * 0.5, 6, 2.5, 0, h * 0.24, d / 2 + 1.5, {}, 0.35);
+    else { block(S, at, sk, w * 1.05, h * 0.58, 6, 9, 0, h * 0.2, d / 2 + 1.5, {}, 0.35); block(S, at, sk, w * 0.16, h * 0.3, 4, 1.5, 0, -h * 0.12, d / 2 + 5, {}, 0.2); }
     facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.9, 0.05);
     S.part('pouchGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'pouch' }); i0 = S.T.length;
     if (HARE) ringLoop(S, at(0, -2, d / 2 + 6), ax, ay, 6, 1.4, sk, 12, 5); else { for (let k = 0; k < 8; k++) { const a2 = k / 8 * 2 * PI + PI / 2, L = k % 2 ? 5 : 11; const q = v => ({ p: v, sk: sk() }), dd = ax.clone().multiplyScalar(Math.cos(a2)).addScaledVector(ay, Math.sin(a2)), side = V().crossVectors(dd, az).normalize(), cc = at(0, h * 0.18, d / 2 + 5.5);
@@ -693,8 +780,11 @@ function witchHips(S, P) {
   loft(S, { spine: [c.clone().add(VL(0, -50, 0)).toArray(), c.clone().add(VL(0, -64, 0)).toArray()], radius: [1.5], sides: 4, rings: 2, jitter: 0, stagger: false, cap: false, skin: sk });
   loft(S, { spine: [c.clone().add(VL(0, -64, 0)).toArray(), c.clone().add(VL(0, -72, 0)).toArray(), c.clone().add(VL(0, -92, 0)).toArray(), c.clone().add(VL(0, -112, 0)).toArray()], radius: [2, 9, 6, 0.5], sides: 6, rings: 3, jitter: 0, stagger: false, cap: true, skin: skT, up0: [1, 0, 0] });
   facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.6, 0);
-  S.part('lanternGlass', { mat: MAT.gem, grp: 'glass', dens: 3, bone: 'lantern' }); i0 = S.T.length;
-  loft(S, { spine: [c.clone().add(VL(0, 26, 0)).toArray(), c.clone().add(VL(0, 0, 0)).toArray(), c.clone().add(VL(0, -38, 0)).toArray()], radius: [16, 17, 16], sides: 10, rings: 4, jitter: 0, stagger: false, cap: true, skin: sk, up0: [1, 0, 0] });
+  S.part('lanternGlass', { mat: MAT.gem, grp: 'glassTop', dens: 3, bone: 'lantern' }); i0 = S.T.length;
+  loft(S, { spine: [c.clone().add(VL(0, 26, 0)).toArray(), c.clone().add(VL(0, 7, 0)).toArray(), c.clone().add(VL(0, -12, 0)).toArray()], radius: [16, 17, 17], sides: 10, rings: 3, jitter: 0, stagger: false, cap: 'start', skin: sk, up0: [1, 0, 0] });
+  facetUV(S, i0);
+  S.part('lanternBlue', { mat: MAT.gem, grp: 'glass', dens: 3, bone: 'lantern' }); i0 = S.T.length;
+  loft(S, { spine: [c.clone().add(VL(0, -12, 0)).toArray(), c.clone().add(VL(0, -25, 0)).toArray(), c.clone().add(VL(0, -38, 0)).toArray()], radius: [17, 16.6, 16], sides: 10, rings: 2, jitter: 0, stagger: false, cap: 'end', skin: sk, up0: [1, 0, 0] });
   facetUV(S, i0);
   // its chain up to the belt
   S.part('lanternChain', { mat: MAT.gold, grp: 'gold', dens: 3, bone: 'lantern' }); i0 = S.T.length;
@@ -721,11 +811,11 @@ function hareHips(S, P) {
   }
   // the bow across her back: a recurve of red-brown wood, gold rings at the grip and the limbs, the string
   const B = P.bow, top = V(...B.top), bot = V(...B.bot), bs = one('bow');
-  const dir = bot.clone().sub(top).normalize(), out = V(-dir.y, dir.x, 0).normalize().multiplyScalar(-Math.sign(dir.x) * 0.75).add(V(0, 0, -0.66)).normalize(), side = V().crossVectors(dir, out).normalize(), L = top.distanceTo(bot);
-  const bp = t => top.clone().lerp(bot, t).addScaledVector(out, 42 * Math.sin(t * PI) - 14 * (Math.exp(-((t / 0.07) ** 2)) + Math.exp(-(((1 - t) / 0.07) ** 2))));
+  const dir = bot.clone().sub(top).normalize(), out = V(-dir.y, dir.x, 0).normalize().multiplyScalar(-Math.sign(dir.x)).normalize(), side = V().crossVectors(dir, out).normalize(), L = top.distanceTo(bot);
+  const bp = t => top.clone().lerp(bot, t).addScaledVector(out, 58 * Math.sin(t * PI) ** 0.9 - 16 * (Math.exp(-((t / 0.07) ** 2)) + Math.exp(-(((1 - t) / 0.07) ** 2))));
   S.part('bow', { mat: MAT.wood, grp: 'bow', dens: 2, bone: 'bow' }); let i0 = S.T.length;
   const T = Array.from({ length: 23 }, (_, k) => k / 22);
-  loft(S, { spine: T.map(t => bp(t).toArray()), radius: T.map(t => { const g = Math.exp(-(((t - 0.5) / 0.07) ** 2)); return [lerp(4.5, 10.5, Math.sin(t * PI) ** 0.6) + 2 * g, lerp(4, 8, Math.sin(t * PI) ** 0.6) + 2 * g]; }), sides: 6, rings: 44, jitter: 0, stagger: true, cap: true, up0: out.toArray(), skin: bs });
+  loft(S, { spine: T.map(t => bp(t).toArray()), radius: T.map(t => { const g = Math.exp(-(((t - 0.5) / 0.07) ** 2)); return [lerp(5, 12.5, Math.sin(t * PI) ** 0.6) + 2 * g, lerp(4.5, 9.5, Math.sin(t * PI) ** 0.6) + 2 * g]; }), sides: 6, rings: 44, jitter: 0, stagger: true, cap: true, up0: out.toArray(), skin: bs });
   facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.8, 0.05);
   S.part('bowGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'bow' }); i0 = S.T.length;
   for (const t of [0.12, 0.17, 0.44, 0.56, 0.83, 0.88]) { const c = bp(t), d = bp(t + 0.01).sub(bp(t - 0.01)).normalize(); loft(S, { spine: [c.clone().addScaledVector(d, -2.5).toArray(), c.clone().addScaledVector(d, 2.5).toArray()], radius: [8.2], sides: 8, rings: 1, jitter: 0, stagger: false, cap: false, skin: bs, up0: out.toArray() }); }
@@ -734,8 +824,9 @@ function hareHips(S, P) {
   // the cotton tail: a round white puff of fur blades
   const C = V(...P.tail.c), ts = t => mixSk([[[['tail1', 1]], 1 - t], [[['tail2', 1]], t * 0.6], [[['tail3', 1]], t * 0.4]]);
   S.part('tail', { mat: MAT.fur, grp: 'tail', dens: 2, bone: 'tail1' }); i0 = S.T.length;
-  loft(S, { spine: [C.clone().add(V(0, 4, 18)).toArray(), C.clone().add(V(0, 2, 4)).toArray(), C.clone().add(V(0, -2, -14)).toArray(), C.clone().add(V(0, -6, -26)).toArray()], radius: [[12, 14], [24, 26], [24, 27], [8, 9]], sides: 10, rings: 5, jitter: 0.12, seed: 391, cap: true, up0: [1, 0, 0], skin: t => ts(t) });
-  for (let k = 0; k < 14; k++) { const a = k / 14 * 2 * PI, e = hash(k, 7) - 0.5; const n = V(Math.cos(a), Math.sin(a) * 1.05, -0.5 - 0.3 * e).normalize(); spike(S, C.clone().add(V(n.x * 18, n.y * 20, -6)).toArray(), n.clone().add(V(0, -0.3, -0.4)).toArray(), 20 + 6 * e, 9, n.toArray(), {}, () => ts(0.6)); }
+  const tk = P.tail.k ?? 1, TV = (x, y, z) => C.clone().add(V(x * tk, y * tk, z * tk));
+  loft(S, { spine: [TV(0, 4, 18).toArray(), TV(0, 2, 4).toArray(), TV(0, -2, -14).toArray(), TV(0, -6, -26).toArray()], radius: [[12 * tk, 14 * tk], [24 * tk, 26 * tk], [24 * tk, 27 * tk], [8 * tk, 9 * tk]], sides: 10, rings: 5, jitter: 0.12, seed: 391, cap: true, up0: [1, 0, 0], skin: t => ts(t) });
+  for (let k = 0; k < 14; k++) { const a = k / 14 * 2 * PI, e = hash(k, 7) - 0.5; const n = V(Math.cos(a), Math.sin(a) * 1.05, -0.5 - 0.3 * e).normalize(); spike(S, TV(n.x * 18, n.y * 20, -6).toArray(), n.clone().add(V(0, -0.3, -0.4)).toArray(), (20 + 6 * e) * tk, 9 * tk, n.toArray(), {}, () => ts(0.6)); }
   facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.8, 0.15);
 }
 function necklaces(S, P) {
@@ -788,7 +879,9 @@ export function build(opt = {}) {
   if (want('head')) { if (HARE) hareCentre(S, P, core); else witchHeadRest(S, P); }
   if (want('body')) { torso(S, P); straps(S, P); necklaces(S, P); }
   if (want('hips')) hipsGear(S, P);
-  if (!S.hi) loSplit(S, opt.loSize ?? (HARE ? 11.4 : 13.6), 0.5);
+  if (!S.hi) loSplit(S, opt.loSize ?? (HARE ? 11.9 : 13.6), 0.5);
+  // each form's own body (the hare's fit), by the skin weights
+  { const F = fitOf(rawBones(P)); if (!F.none) { const done = new Set(); for (const t of S.T) for (const v of t.v) if (!done.has(v.p)) { done.add(v.p); v.p.copy(F.vert(v.sk, v.p)); } } }
   // to the kit's frame: one model pixel is 1 / 0.85 sheet pixels
   const seen = new Set(); for (const t of S.T) for (const v of t.v) if (!seen.has(v.p)) { seen.add(v.p); v.p.multiplyScalar(K); }
   return S;
@@ -804,7 +897,8 @@ export function tone(f, N, c, i) {
   const tk = f.triK ?? 0.85, j = f.col == null ? ji : (hash(f.col * 7.13, pc, 1.7) - 0.5) * (1.2 - tk) + jt * tk;
   let t = 0.5, w = 0; const Fz = Math.max(Math.abs(N.z), Math.abs(N.x) * 0.85);
   const micro = (k = 1.1) => { if (!f.micro) return; const d = N.x * 0.45 + N.y * 0.7 + Fz * 0.3 - (f.qn.x * 0.45 + f.qn.y * 0.7 + f.qn.z * 0.3), jm = hash(f.mi * 0.73, (f.col || 0) * 1.9, (f.row || 0) * 3.1) - 0.5; t += k * d + jm * 0.03 + (f.ridge ? 0.16 : 0); w += jm * 0.25 + (f.ridge ? 0.2 : 0); };
-  switch (f.mat) {
+  const M = (part === 'leg' || part === 'pelvis' || part === 'print') ? MAT.trousers : part === 'face' && !HARE ? -1 : f.mat;
+  switch (M) {
     case MAT.fur: t = 0.5 + 0.26 * up + 0.12 * Fz + 0.06 * N.x + j * 0.42; w = 0.4 + 0.3 * up + j * 0.3; micro(0.06); break;
     case MAT.hair: t = 0.46 + 0.32 * up + 0.12 * Fz + j * 0.42; w = 0.45 + 0.35 * sst(0, 1, up) + j * 0.3; micro(0.3); break;
     case MAT.corset: case MAT.band: t = 0.47 + 0.22 * up + 0.16 * Fz + j * 0.22; w = 0.4 + j * 0.3; micro(0.12); break;
@@ -818,7 +912,8 @@ export function tone(f, N, c, i) {
       t = 0.44 + 0.24 * up + 0.28 * Fz + j * 0.1; micro(0.3); break;
     case MAT.boot:
       t = 0.42 + 0.40 * up + 0.14 * Fz - 0.06 * N.x + j * 0.44 - (part === 'boot' ? 0.12 * sst(40, 75, c.y) : 0) + (part === 'sole' ? (up > 0.7 ? 0.05 : -0.2) : 0); w = 0.4 + j * 0.4 + 0.3 * sst(0.1, 0.9, up); micro(0.08); break;
-    case MAT.trousers: t = 0.42 + 0.22 * up + 0.18 * Fz + 0.06 * N.x + j * 0.28; w = 0.5 + j * 0.35; micro(0.3); break;
+    case MAT.trousers: t = 0.42 + 0.24 * up + 0.2 * Fz + 0.06 * N.x + j * 0.1; w = 0.5 + j * 0.2; micro(0.16); break;
+    case -1: t = 0.45 + 0.12 * up + 0.08 * Fz; w = 0.4; break;   // the witch's eyes' strip: flat, in the visor's shadow
     case MAT.sleeve: case MAT.lace: t = 0.48 + 0.22 * up + 0.14 * Fz + j * 0.35; w = 0.4 + j * 0.4; micro(0.3); break;
     case MAT.leather: case MAT.glove: case MAT.wood:
       t = 0.5 + 0.22 * up + 0.14 * Fz + j * 0.3; w = 0.4 + j * 0.4 + 0.3 * sst(0.2, 1, -up); micro(0.4); break;

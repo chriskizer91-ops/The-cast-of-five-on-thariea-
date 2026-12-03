@@ -4,9 +4,9 @@
  "turnaround": "../../tools/characters/callisto-hare/out/sheet.png",
  "portrait": "portraits/Callisto-Hare-Portrait.png",
  "CX": {
-  "front": 286,
+  "front": 293,
   "side": 656,
-  "back": 1016
+  "back": 1012
  },
  "ground": 852,
  "W": 1306,

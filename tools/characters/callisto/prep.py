@@ -2,9 +2,8 @@
 Her sheets are 1536 x 1024 and she stands 985 px tall in them (the bun and the ears reach the top), taller than the kit's
 860 px frame (Kore's, Io's and Pip's sheets are 887 px high). So each sheet is scaled by K = 0.85 with its soles (row 1002)
 landing on row 852: one model pixel is 1 / 0.85 sheet pixels, and the builder works in the sheet's own pixels and scales at the end.
-The finished GLBs stay in the kit's units, like Kore's, Io's and Pip's (842 frame px = 1): the top of her bun is at 0.99,
-her eyes at 0.88. Each turnaround fills its own picture, so the sheets do not say who is taller; if Chris wants her taller
-or shorter beside the others, it is one scale on the model.
+The kit builds and checks her in its own units (842 frame px = 1). Each turnaround fills its own picture, so the sheets do not say
+who is taller: scale_glb.py then sets her height beside the others (the top of her head 2% over Europa's, in each form).
 Writes out/sheet.png (the witch) and ../callisto-hare/out/sheet.png (the hare).
 """
 import os, cv2, numpy as np

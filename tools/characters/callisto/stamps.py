@@ -67,11 +67,34 @@ else:
            ('front', -14, 14, 820, 856), ('side', -100, -76, 815, 856),   # the headband's gem
            ('front', -70, -30, 680, 720), ('front', 35, 80, 680, 720), ('back', -70, -30, 680, 720), ('back', 30, 75, 680, 720)]   # strap rings
 stroke = np.where(blue, np.maximum(stroke, warmOnBlue), stroke)
+if HARE:   # the bow across her back is modelled: its wood, gold fittings and string are not paint
+    wood = ((Hh <= 20) & (hsv[..., 1] > 110) & (L < 150) & bx('back', -120, 120, 450, 900)).astype(np.uint8)
+    wood = cv2.morphologyEx(wood, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    bowcut = cv2.dilate(wood, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))) > 0
+    stroke[bowcut] = 0
 stroke = np.where(pouch, np.maximum(stroke, bright), stroke)
 keep |= blue | pouch
 for c in cut: keep &= ~bx(*c)
 stroke[~keep] = 0
 st = clean(stroke, k=4, thr=0.4, min_area=4)
+# painted motifs that are not gold, laid in at part strength (the shader mixes the cloth towards gold by the stencil's value):
+soft = np.zeros_like(stroke)
+if not HARE:
+    # the sun-and-arcs motif on her right thigh (front view): light tan lines on the dark trousers -> 0.45 of the way to gold
+    thigh = bx('front', -105, -12, 290, 440) & (cv2.erode(m.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0)
+    refL = cv2.GaussianBlur(L, (0, 0), 5)
+    soft = np.where(thigh, np.clip((L - refL - 4) / 8, 0, 1) * np.clip((B - 4) / 6, 0, 1), 0) * 0.45
+else:
+    # the pale fleur motifs on the blue corset (front, side, back): anything not blue and lighter than the cloth -> 0.7 of the way to gold
+    cors = (bx('front', -48, 66, 560, 676) | bx('back', -48, 66, 560, 690) | bx('side', -100, -30, 550, 676)) & inner
+    for c in cut: cors &= ~bx(*c)
+    notBlue = 1 - np.clip((hsv[..., 1] - 70) / 40, 0, 1) * ((Hh >= 95) & (Hh <= 128))
+    refL = cv2.GaussianBlur(L, (0, 0), 6)
+    pale = np.clip((115 - hsv[..., 1]) / 30, 0, 1)                   # the flowers are pale; the bow's wood and the gold are not
+    soft = np.clip(np.where(cors, notBlue * pale * np.clip((L - refL + 2) / 10, 0, 1) * np.clip((L - 70) / 20, 0, 1), 0) * 2.4, 0, 1) * 0.72
+if HARE: soft[bowcut] = 0
+soft = cv2.resize(cv2.GaussianBlur(soft.astype(np.float32), (0, 0), 0.6), (st.shape[1], st.shape[0]), interpolation=cv2.INTER_CUBIC)
+st = np.maximum(st, np.clip(soft, 0, 1))
 cv2.imwrite(out('gold_stencil4x.png'), (np.clip(st, 0, 1) * 255).astype(np.uint8))
 small = cv2.resize(st, (im.shape[1], im.shape[0]), interpolation=cv2.INTER_AREA)
 y0, y1 = 0, 520
