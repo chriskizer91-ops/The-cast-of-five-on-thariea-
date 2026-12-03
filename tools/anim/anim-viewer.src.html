@@ -74,7 +74,7 @@ const HEROES = {
     foe: [2.6, 0.7, 0], others: [[3.6, -1.4], [1.8, -2.0]],
     cams: { wide: [[-1.4, 2.2, 8.6, 1.3, 1.2, -0.3], [-3.6, 2.8, 12.0, 1.2, 1.2, -0.3]], foe: [[-0.9, 1.6, 6.2, 1.25, 0.95, 0], [-2.6, 2.0, 8.4, 1.05, 0.95, 0]] } },
   io: { name: 'Io', glb: '../../assets/3d/characters/Io.glb', anims: '../../assets/3d/anims/Io.anims.json', springs: IO_SPRINGS, fx: makeIoFx, sounds: IO_SOUNDS, first: 'crescent',
-    foe: [0, 0.7, 2.4], others: [[-1.3, 3.3], [1.4, 3.1]], self: ['win', 'item', 'faint', 'hurt'],
+    foe: [0, 0.7, 2.4], others: [[-1.3, 3.3], [1.4, 3.1]], self: ['win', 'item', 'faint', 'hurt', 'garden', 'revive', 'cradle', 'lunara', 'envoi'],
     cams: { wide: [[5.2, 2.4, 2.4, 0, 1.1, 1.3], [4.6, 2.9, 8.6, 0, 1.1, 1.2]], foe: [[4.0, 1.7, 2.6, 0, 0.95, 1.1], [3.0, 1.9, 5.9, 0, 0.95, 1.0]] } }
 };
 let heroKey = (q.get('hero') || 'kore').toLowerCase(); if (!HEROES[heroKey]) heroKey = 'kore';
@@ -96,7 +96,7 @@ const cv = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: !!q.get('still') });
 renderer.setPixelRatio(Math.min(LITE ? 1.5 : 2, window.devicePixelRatio || 1)); renderer.outputColorSpace = THREE.SRGBColorSpace;
 const BG = new THREE.Color('#15111c'), FLOOR = new THREE.Color('#2a2236'), FOE = new THREE.Color('#8a8494');
-const scene = new THREE.Scene(); scene.background = BG.clone();
+const scene = new THREE.Scene(); scene.background = BG.clone(); window.__scene = scene;
 scene.add(new THREE.HemisphereLight('#cfc4ff', '#2a2030', 2.2));
 const key = new THREE.DirectionalLight('#fff0dd', 2.4); key.position.set(2, 4, 3); scene.add(key);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 64), new THREE.MeshStandardMaterial({ color: FLOOR, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);

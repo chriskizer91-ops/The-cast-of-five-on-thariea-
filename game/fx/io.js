@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { textures, makePoints, makeSprite, show, heroGlow, makeTrance, TAU, cl, sm, lerp, rs } from './kit.js';
 import { makeBattleFX } from './battle.js';
 import { makeIoSpells } from './io-spells.js';
+import { makeIoWood } from './io-wood.js';
 
 const PI = Math.PI;
 // her colours (Moon Faire's FXC): soft gold, a green edge, pearl at the brightest
@@ -35,6 +36,14 @@ export const IO_SOUNDS = {
   moonsteel: [[0.05, 'blessCast'], [1.5, 'moonsteel']], harvest: [[0.05, 'blessCast'], [1.6, 'harvestMoon']],
   waxing: [[0.05, 'waxingLight']],
   moonlight: [[0.05, 'moonlight'], [2.0, 'moonlightHit', 1.1], [2.3, 'moonlightHit', 1.0], [2.6, 'moonlightHit', 0.9]],
+  salve: [[0.05, 'salveOpen'], [5.4, 'salve']],
+  garden: [[0.05, 'seedSow'], [7.5, 'gardenBloom']],
+  garden_moon: [[0.05, 'seedSow'], [7.5, 'gardenBloom'], [12.45, 'moonlight'], [14.4, 'moonlightHit', 1.1], [14.7, 'moonlightHit', 1.0], [15.0, 'moonlightHit', 0.9]],
+  guardian: [[0.05, 'prayer', 'guardian'], [7.0, 'guardianGrow'], [11.6, 'guardianCharge'], [13.02, 'guardianBurst', 1.3]],
+  thorn: [[0.05, 'thornwakeCast'], [1.8, 'briarsRise'], [2.62, 'thornHit', 1.1]],
+  revive: [[0.05, 'rootCall'], [6.4, 'rootboundReturn']],
+  cradle: [[0.05, 'brambleCradle']],
+  lunara: [[0.05, 'prayer', 'lunara']], envoi: [[0.05, 'prayer', 'envoi']],
   twin_moons: [[0.05, 'tranceBegin'], [0.6, 'lunarTrance'], [2.85, 'moonlight'], [4.45, 'tranceBurst', 0.7], [4.5, 'tranceShine', 'io'], [4.8, 'moonlightHit', 1.1], [5.1, 'moonlightHit', 1.0], [5.4, 'moonlightHit', 0.9]]
 };
 
@@ -404,6 +413,180 @@ export function makeIoFx(opts) {
   const MOON_TEX = moonTex();
   const trance = makeTrance(scene, hero, { color: 0xcfeedd, colors: [0xe8eeff, 0xb8ffc8, 0xdfe8ff, 0x8fe0a0, 0xffffff] });
 
+  // ================= her big spells (Moon Faire's own: io_lod.js, stages twelve and thirteen) =================
+  // The things of these spells are built in io-wood.js (her living wood, the moonflowers, her dagger, the crack and the briar, the
+  // cradle, the fallen friend). What each spell does with them, frame by frame, is ported here from Moon Faire's afterHands code;
+  // her hands are read from our bones (handFrame), and her foe stands at DZ instead of Moon Faire's 1.40 m.
+  const ALLY_BARE = ALLY.clone(); ALLY_BARE.remove(ALLY_BARE.children[ALLY.children.indexOf(SWORD)]);
+  const ALLY2 = ALLY_BARE.clone(); ALLY2.visible = false; fxL.add(ALLY2);
+  const WD = makeIoWood({ fxG: fxL, ribMat, FXC, frnd, frs, ALLY: ALLY_BARE, inv: _inv });
+  const { LEAF, leafSet, SEED, seedMat, SHOOT, ROOTS, sapSet, STAG, VINES, GARDEN, DAGGER, daggerMat, CRACK, BRIAR, CRADLE, FALLEN, TRACE, VIO, MAG, PINK, witch } = WD;
+  const RIB_SALVE = makeRibbon(96, 1.25, [1.0, 0.93, 0.62], [0.50, 0.92, 0.36]), RIB_SALVE2 = makeRibbon(96, 1.25, FXC.gold, [0.50, 0.92, 0.36]);
+  const UP = new THREE.Vector3(0, 1, 0), sp1 = V(), sp2 = V(), sp3 = V(), sp4 = V(), sp5 = V();
+  // her hand, as Moon Faire's handFrame gives it: rdW the wrist, rdF the way her fingers point, rdN the way her palm faces (her frame)
+  const rdW = V(), rdF = V(), rdN = V(), _hq = Qt(), _lq = Qt();
+  function handFrame(S) {
+    const b = S === 'L' ? B.hand_L : B.hand_R; hero.updateMatrixWorld(true);
+    rdW.setFromMatrixPosition(b.matrixWorld).applyMatrix4(_inv); anchorL(S === 'L' ? 'handL' : 'handR', rdF).sub(rdW).normalize();
+    b.getWorldQuaternion(_hq); fxL.getWorldQuaternion(_lq).invert(); _hq.premultiply(_lq);
+    rdN.set(S === 'L' ? -1 : 1, 0, 0).applyQuaternion(_hq); rdN.addScaledVector(rdF, -rdN.dot(rdF)).normalize();       // at rest her palms face her legs
+  }
+  // a point on her book (ours stays closed: its middle, raised a little)
+  const bookPt = (x, y, z, out) => anchorL('book', out).add(sp5.set(0, z, 0));
+  // her dagger in her closed right hand, the blade out of the little-finger side; returns the way its grip points (her frame)
+  const DG = { tip: V() }, _db = new THREE.Matrix4();
+  function daggerInHand(sc) { handFrame('R'); const az = V().crossVectors(rdF, rdN).normalize(), ax = rdF.clone(), ay = V().crossVectors(az, ax);
+    DAGGER.visible = sc > 0.01; DAGGER.position.copy(rdW).addScaledVector(rdF, 0.062).addScaledVector(rdN, 0.018); DAGGER.quaternion.setFromRotationMatrix(_db.makeBasis(ax, ay, az)); DAGGER.scale.setScalar(Math.max(0.001, sc));
+    DG.tip.copy(DAGGER.position).addScaledVector(az, -0.298 * sc); return az; }
+  const once = (a, t, dt) => a.t >= t && a.t - dt < t;
+
+  // ----- Silverleaf Salve: she lifts a pressed leaf from the page; it turns fresh and silver-green, floats over her palm, and breaks
+  // into a ribbon of light and leaves that winds once round her friend -----
+  const SALVE_A = V();
+  function salvePath(u, out) { const AX = ALLY.position.x, AZ = ALLY.position.z, th0 = -PI / 2 - 0.55;
+    if (u < 0.36) { const t = u / 0.36, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t; sp4.set(AX + 0.30 * Math.cos(th0), 0.12, AZ + 0.30 * Math.sin(th0)); return out.set(0, 0, 0).addScaledVector(SALVE_A, a).addScaledVector(sp5.copy(SALVE_A).add(sp3.set(0.16, 0.20, 0.50)), b).addScaledVector(sp4, c); }
+    const v = (u - 0.36) / 0.64, th = th0 + TAU * 1.22 * v, r = lerp(0.30, 0.215, v); return out.set(AX + r * Math.cos(th), lerp(0.12, 1.44, Math.pow(v, 0.9)), AZ + r * Math.sin(th)); }
+  MOVES.salve = (a, dt) => {
+    const T = a.t, open = sm(2.4, 3.0, T), fresh = sm(1.55, 2.5, T), lit = sm(2.3, 3.0, T) * (1 - sm(4.0, 4.3, T)), head = cl((T - 4.15) / 1.35, 0, 1);
+    a.ally = T < 6.85;
+    handFrame('R'); const page = bookPt(0.058, -0.012, 0.002, V()), tip = rdW.clone().addScaledVector(rdF, 0.10);
+    const palm = rdW.clone().addScaledVector(rdF, 0.062).addScaledVector(rdN, 0.02), flt = palm.clone().add(V().set(0, 0.105 + 0.006 * Math.sin(T * 2.2), 0)).addScaledVector(V().set(0, 0.05, 0.16), sm(3.9, 4.25, T));
+    const qUp = new THREE.Quaternion().setFromAxisAngle(UP, T * 1.5), lp = page.clone().lerp(tip, sm(1.45, 1.7, T)).lerp(flt, open), lq = new THREE.Quaternion().setFromAxisAngle(sp1.set(1, 0, 0), -PI / 2).slerp(qUp, sm(1.8, 2.7, T));
+    const gone = sm(4.02, 4.28, T), show = sm(0.9, 1.2, T); leafSet(lp, lq, fresh, lit, show * (1 - gone)); SALVE_A.copy(flt);
+    if (lit > 0.02) { glw(lp, 0.26 * lit, FXC.gold, 0.55 * lit); glw(sp1.copy(lp).add(sp2.set(0, -0.05, 0)), 0.16 * lit, FXC.pearl, 0.5 * lit); if (frnd() < 0.35 * lit) emit(palm.x + frs(0.03), palm.y + 0.02, palm.z + frs(0.03), frs(0.03), 0.10 + frnd() * 0.12, frs(0.03), 0.9, 0.016, mote(), 0, 0.6, -0.02); }
+    const pg = sm(2.1, 2.8, T) * (1 - sm(5.6, 6.2, T)); if (pg > 0.02) { const c = bookPt(0, 0, 0.03, sp2); glw(c, 0.34 * pg, FXC.gold, 0.22 * pg); if (frnd() < 0.5 * pg) emit(c.x + frs(0.08), c.y, c.z + frs(0.06), frs(0.02), 0.10 + frnd() * 0.14, frs(0.02), 1.1 + frnd() * 0.6, 0.014 + frnd() * 0.01, mote(), 0, 0.4, -0.03); }
+    if (once(a, 4.02, dt)) for (let i = 0; i < 26; i++) emit(flt.x + frs(0.03), flt.y + frs(0.04), flt.z + frs(0.03), frs(0.35), frs(0.35), frs(0.35) + 0.15, 0.5 + frnd() * 0.5, 0.022 + frnd() * 0.02, mote(), i % 3 === 0 ? 2 : i % 3 === 1 ? 1 : 0, 2.2, 0);
+    if (T > 4.15 && head < 1) { for (let sub = 0; sub < 2; sub++) { const u = cl(head - (1 - sub) * dt / 1.35 * 0.5, 0, 1), p = salvePath(u, sp1), tg = salvePath(Math.min(1, u + 0.01), sp2).sub(p).normalize(), sd = sp3.crossVectors(tg, UP).normalize(), w = 0.042 + 0.014 * Math.sin(u * 40), up2 = sp4.crossVectors(sd, tg);
+        RIB_SALVE.push(sp5.copy(p).addScaledVector(sd, w), V().copy(p).addScaledVector(sd, -w), 1); RIB_SALVE2.push(sp5.copy(p).addScaledVector(up2, w), V().copy(p).addScaledVector(up2, -w), 0.8);
+        for (let i = 0; i < 2; i++) emit(p.x + frs(0.03), p.y + frs(0.03), p.z + frs(0.03), frs(0.10), 0.04 + frnd() * 0.22 * (u > 0.36 ? 1 : 0.3), frs(0.10), 0.7 + frnd() * 0.8, 0.018 + frnd() * 0.016, mote(), 0, 1.0, -0.04);
+        if (frnd() < 0.55) emit(p.x + frs(0.04), p.y + frs(0.04), p.z + frs(0.04), frs(0.16), frs(0.10), frs(0.16), 0.9 + frnd() * 0.7, 0.045 + frnd() * 0.02, FXC.leaf, 2, 0.9, 0.12, frs(3)); if (frnd() < 0.3) emit(p.x, p.y, p.z, frs(0.2), frs(0.2), frs(0.2), 0.5, 0.03, FXC.gold, 1, 1.5, 0); }
+      glw(salvePath(head, sp1), 0.20, FXC.pearl, 0.9); glw(sp1, 0.42, FXC.green, 0.35); }
+    const heal = pulse(T, 5.2, 5.6, 6.0, 6.7); if (heal > 0.02) { const AX = ALLY.position.x, AZ = ALLY.position.z; glw(sp1.set(AX, 1.05, AZ), 1.5 * heal, FXC.gold, 0.30 * heal); glw(sp1.set(AX, 1.25, AZ), 0.7 * heal, FXC.pearl, 0.35 * heal);
+      for (let i = 0; i < 3; i++) if (frnd() < heal) { const an = frnd() * TAU, r = 0.16 + frnd() * 0.16; emit(AX + r * Math.cos(an), 0.1 + frnd() * 1.4, AZ + r * Math.sin(an), 0, 0.28 + frnd() * 0.3, 0, 0.9 + frnd() * 0.6, 0.016 + frnd() * 0.014, mote(), frnd() < 0.15 ? 1 : 0, 0.3, -0.05); } }
+  };
+
+  // ----- Prayer: the Elderwood Guardian. A seed from her pouch glows like a lantern and sinks into the ground; roots of light; a
+  // sapling grows under her hand, twists into a fawn, and the fawn stands up as a stag of living wood. It charges the foe and
+  // bursts into vines round it -----
+  const GRD = { S0: V().set(-0.52, 0, -0.20), F0: V().set(-0.62, 0, -0.42), ST: V().set(-0.82, 0, -1.20), DUM: V(), rel: V(), hit: 13.02, yaw: 0, h: V(), end: V() };
+  MOVES.guardian = (a, dt) => {
+    const T = a.t, S0 = GRD.S0, grow = sm(4.9, 7.0, T), tw = sm(7.0, 8.0, T), rise = sm(9.0, 10.8, T), pt = sm(11.6, 12.1, T), end = sm(13.4, 14.3, T), lookSt = pulse(T, 9.3, 10.3, 11.45, 11.95);
+    GRD.DUM.set(0, 0, DZ); GRD.h.copy(GRD.DUM).sub(GRD.ST).setY(0).normalize(); GRD.yaw = Math.atan2(GRD.h.x, GRD.h.z); GRD.end.copy(GRD.DUM).addScaledVector(GRD.h, -1.42);
+    handFrame('R'); const palm = rdW.clone().addScaledVector(rdF, 0.072).addScaledVector(rdN, 0.034), tips = rdW.clone().addScaledVector(rdF, 0.118).addScaledVector(rdN, 0.030);
+    const held = palm.lerp(tips, sm(2.9, 3.6, T)); if (T < 4.0) GRD.rel.copy(held); const sink = sm(4.0, 4.8, T), sd = sp1.copy(GRD.rel).lerp(sp2.set(S0.x, -0.03, S0.z), sink), show = sm(0.62, 0.80, T) * (1 - sm(0.6, 1, sink)), lit = 0.22 + 0.78 * sm(1.4, 2.3, T);
+    SEED.visible = show > 0.01; if (SEED.visible) { SEED.position.copy(sd); SEED.rotation.set(0.10 * Math.sin(T * 1.3), T * 0.5, 0.10 * Math.cos(T * 1.1)); SEED.scale.setScalar(show); seedMat.emissiveIntensity = 0.9 * lit; SHOOT.scale.setScalar(Math.max(0.001, sm(1.9, 2.7, T)));
+      glw(sd, 0.30 * lit * show, FXC.gold, 0.55 * lit * show); glw(sd, 0.11 * show, FXC.pearl, 0.55 * lit * show); if (lit > 0.5 && frnd() < 0.30) emit(sd.x + frs(0.03), sd.y + frs(0.03), sd.z + frs(0.03), frs(0.04), 0.03 + frnd() * 0.10, frs(0.04), 0.8 + frnd() * 0.5, 0.013 + frnd() * 0.008, mote(), 0, 0.6, -0.02); }
+    if (once(a, 0.66, dt)) for (let i = 0; i < 8; i++) emit(sd.x, sd.y, sd.z, frs(0.2), frs(0.2), frs(0.2), 0.4, 0.02, FXC.gold, 1, 2, 0);
+    ROOTS.position.set(S0.x, 0, S0.z); ROOTS.userData.set(sm(4.45, 5.6, T), 1 - sm(6.3, 7.5, T)); const gl = pulse(T, 4.3, 4.9, 6.9, 7.6); if (gl > 0.02) glw(sp2.set(S0.x, 0.04, S0.z), 0.55 * gl, FXC.gold, 0.35 * gl);
+    sapSet(S0, grow, tw); if (grow > 0.02 && tw < 0.9) { const h = Math.pow(grow, 0.85) * (1 - 0.7 * tw); glw(sp2.set(S0.x + 0.02, 0.58 * h, S0.z), 0.34 * sm(0.45, 1, grow), FXC.green, 0.40 * sm(0.45, 1, grow) * (1 - tw)); glw(sp2, 0.12, FXC.pearl, 0.45 * sm(0.45, 1, grow) * (1 - tw));
+      if (frnd() < 0.55 * (grow < 1 ? 1 : 0.4)) { const an = frnd() * TAU, r = 0.05 + frnd() * 0.10; emit(S0.x + r * Math.cos(an), frnd() * h, S0.z + r * Math.sin(an), 0, 0.12 + frnd() * 0.2, 0, 0.9 + frnd() * 0.6, 0.014 + frnd() * 0.010, mote(), 0, 0.4, -0.04); } }
+    const fl = pulse(T, 7.25, 7.7, 7.9, 8.5); if (fl > 0.01) { glw(sp2.set(S0.x, 0.30, S0.z), 1.0 * fl, FXC.gold, 0.50 * fl); glw(sp2, 0.45 * fl, FXC.pearl, 0.8 * fl, 1, T); }
+    if (once(a, 7.55, dt)) for (let i = 0; i < 44; i++) { const an = frnd() * TAU, v = 0.2 + frnd() * 0.7; emit(S0.x + frs(0.08), 0.10 + frnd() * 0.5, S0.z + frs(0.08), Math.cos(an) * v, 0.1 + frnd() * 0.7, Math.sin(an) * v, 0.6 + frnd() * 0.7, 0.020 + frnd() * 0.02, i % 4 === 0 ? FXC.leaf : mote(), i % 4 === 0 ? 2 : i % 3 === 0 ? 1 : 0, 1.8, 0.3, frs(4)); }
+    const here = T >= 7.45 && T < GRD.hit; STAG.G.visible = here;
+    if (here) { const riseP = sm(9.0, 10.5, T), ap = sm(7.45, 8.2, T), lift = sm(8.05, 8.9, T), gat = sm(11.72, 12.22, T), u = cl((T - 12.3) / (GRD.hit - 12.3), 0, 1), sc = lerp(lerp(0.20, 0.55, ap), 1, rise), brth = 0.006 * Math.sin(T * 2.1);
+      if (T < 12.3) { if (gat > 0) STAG.pose('stand', 'gather', gat, { by: brth }); else STAG.pose('lie', 'stand', riseP, { nk: lerp(0.62, -0.26, lift) * (1 - riseP) + 0.26 * lookSt, hd: lerp(0.25, -0.30, lift) * (1 - riseP) - 0.06 * lookSt, hy: 0.42 * lookSt, ny: 0.22 * lift * (1 - riseP) + 0.20 * lookSt, by: brth * riseP, fd: 0.04 * Math.sin(PI * riseP) }); }
+      else { const ka = sm(0, 0.24, u), kb = sm(0.66, 1, u); if (kb > 0) STAG.pose('leap', 'land', kb, { bp: -0.20 * Math.cos(PI * u) }); else STAG.pose('gather', 'leap', ka, { bp: -0.20 * Math.cos(PI * u) * ka }); }
+      const e = lerp(u, sm(0, 1, u), 0.35); sp2.copy(GRD.F0).lerp(GRD.ST, rise).lerp(GRD.end, e); sp2.y += 0.50 * Math.sin(PI * Math.pow(u, 0.92)) * (1 - 0.15 * u);
+      STAG.set(sp2, (1 - ap) * 3.2 + lerp(0.75, GRD.yaw, riseP), sc, lerp(0.30, 1, sm(9.3, 10.9, T))); const ur = sm(0.10, 0.94, u), zc = STAG.unravel(ur);
+      for (const eye of STAG.eyeP) { STAG.pt(eye, sp3); glw(sp3, 0.085 * sc, [0.75, 1.0, 0.35], 0.9 * ap); }
+      if (rise > 0.02 && rise < 0.98 && frnd() < 0.7) { const an = frnd() * TAU; emit(sp2.x + 0.3 * sc * Math.cos(an), frnd() * 1.2 * sc, sp2.z + 0.5 * sc * Math.sin(an), 0, 0.15 + frnd() * 0.25, 0, 0.9 + frnd() * 0.5, 0.016 + frnd() * 0.012, mote(), frnd() < 0.2 ? 2 : 0, 0.4, -0.04, frs(3)); }
+      if (ur > 0.01) { const rear = STAG.local(0, 1.06, zc, sp3), ph = T * 13, cy = Math.cos(GRD.yaw), sy = Math.sin(GRD.yaw);
+        VINES.forEach((v, j) => { const an = ph * (j % 2 ? 1 : -0.8) + j * TAU / 5, r = 0.13 + 0.07 * Math.sin(T * 9 + j * 2); sp4.set(Math.cos(an) * cy, Math.sin(an), -Math.cos(an) * sy); sp5.set(-Math.sin(an) * cy, Math.cos(an), Math.sin(an) * sy); v.push(V().set(rear.x + sp4.x * r, rear.y + sp4.y * r, rear.z + sp4.z * r), sp4, sp5); });
+        for (const [R, k] of [[RIB_SALVE, 0], [RIB_SALVE2, PI]]) { const an = ph * 0.6 + k, r = 0.22; sp4.set(Math.cos(an) * cy, Math.sin(an), -Math.cos(an) * sy); R.push(V().set(rear.x + sp4.x * (r + 0.05), rear.y + sp4.y * (r + 0.05), rear.z + sp4.z * (r + 0.05)), V().set(rear.x + sp4.x * (r - 0.05), rear.y + sp4.y * (r - 0.05), rear.z + sp4.z * (r - 0.05)), 0.9); }
+        for (let i = 0; i < 4; i++) emit(rear.x + frs(0.2), rear.y + frs(0.2), rear.z + frs(0.1), frs(0.3) - 0.15 * GRD.h.x, frs(0.3), -0.2 - frnd() * 0.8, 0.5 + frnd() * 0.7, 0.020 + frnd() * 0.03, i === 0 ? FXC.leaf : mote(), i === 0 ? 2 : i === 1 ? 1 : 0, 1.4, 0.15, frs(4)); glw(rear, 0.7, FXC.green, 0.30); glw(rear, 0.3, FXC.pearl, 0.5); } }
+    const DX = GRD.DUM.x, DZf = GRD.DUM.z, w = (T - GRD.hit) / 0.6;
+    if (once(a, GRD.hit, dt)) { for (let i = 0; i < 90; i++) { const an = frnd() * TAU, v = 0.4 + frnd() * 1.8; emit(DX - 0.25 * GRD.h.x + frs(0.2), 0.7 + frnd() * 1.1, DZf - 0.25 + frs(0.15), Math.cos(an) * v, frs(1) * v * 0.7 + 0.35, Math.sin(an) * v * 0.7 - 0.2, 0.5 + frnd() * 0.9, 0.024 + frnd() * 0.035, i % 3 === 0 ? FXC.leaf : mote(), i % 3 === 0 ? 2 : i % 3 === 1 ? 1 : 0, 2.0, 1.0, frs(5)); } a.shake = 1; }
+    if (w >= 0 && w < 1) VINES.forEach((v, j) => { const an = j * TAU / 5 + w * TAU * 1.25 + 2.6, r = 0.26 - 0.05 * w, y = lerp(1.15, j % 2 ? 0.45 : 1.55, w); sp4.set(Math.cos(an), 0, Math.sin(an)); v.push(V().set(DX + sp4.x * r, y, DZf + sp4.z * r), sp4, UP); });
+    const hf = pulse(T, GRD.hit - 0.01, GRD.hit + 0.04, GRD.hit + 0.10, GRD.hit + 0.55); if (hf > 0.01) { sp2.set(DX, 1.1, DZf - 0.2); glw(sp2, 1.5 * hf, FXC.green, 0.45 * hf); glw(sp2, 0.6 * hf, FXC.pearl, hf, 1, 0.3); lightAt(foeChest(), 0.8 * hf, 0xb8ffb0); }
+    const ptg = pt * (1 - end); if (ptg > 0.05 && T < GRD.hit) { handFrame('R'); glw(sp2.copy(rdW).addScaledVector(rdF, 0.10), 0.16 * ptg, FXC.gold, 0.5 * ptg); }
+    for (const v of VINES) v.tick(dt);
+  };
+
+  // ----- Moonflower Garden: seeds from her cupped hands fly out in a ring; shoots rise, a vine creeps round, twelve white flowers open and
+  // glow like small moons; light rises round her friends. Then the garden sinks away. Garden Beneath the Moon ends with her Moonlight -----
+  const GDN = { from: [], fly: [], shoot: [], open: [] }; for (let i = 0; i < GARDEN.NF; i++) { GDN.from.push(V()); GDN.fly.push(-1); GDN.shoot.push(0); GDN.open.push(0); }
+  const FXVIEW = V().set(0, 0.2, 1);
+  function gardenAt(a, dt) {
+    const T = a.t, bloom = sm(7.4, 8.6, T) * (1 - sm(10.5, 11.2, T)), lit = sm(7.2, 8.6, T) * (1 - sm(10.3, 11.1, T)), gone = sm(11.0, 11.9, T);
+    a.ally = a.ally2 = T > 0.15 && T < 11.85; a.allyP = [-0.90, 0.02, 0];
+    const hand = {}; for (const S of ['R', 'L']) { handFrame(S); hand[S] = rdW.clone().addScaledVector(rdF, 0.075).addScaledVector(rdN, 0.03); } const mid = hand.R.clone().lerp(hand.L, 0.5);
+    const cupG = sm(0.9, 1.7, T) * (1 - sm(2.2, 2.5, T)); if (cupG > 0.02) { glw(mid, 0.34 * cupG, FXC.gold, 0.6 * cupG); for (let i = 0; i < 9; i++) glw(sp1.set(mid.x + 0.045 * Math.sin(i * 2.4 + T * 0.7), mid.y + 0.012 * Math.sin(i * 1.3 + T * 1.9), mid.z + 0.03 * Math.cos(i * 2.4 + T * 0.5)), 0.035, FXC.pearl, 0.8 * cupG);
+      if (frnd() < 0.4 * cupG) emit(mid.x + frs(0.05), mid.y + 0.02, mid.z + frs(0.03), frs(0.02), 0.08 + frnd() * 0.12, frs(0.02), 0.8 + frnd() * 0.4, 0.013 + frnd() * 0.008, mote(), 0, 0.5, -0.02); }
+    const F = GARDEN.flowers, shoot = GDN.shoot, opn = GDN.open;
+    for (let i = 0; i < GARDEN.NF; i++) { const f = F[i], t0 = 2.24 + 0.022 * ((i * 5) % GARDEN.NF), dur = 0.95 + 0.25 * WD.wHash(i * 3.1), u = (T - t0) / dur; if (T <= t0) GDN.from[i].copy(f.p.x < 0 ? hand.R : hand.L); GDN.fly[i] = u;
+      if (u > 0 && u < 1) { GARDEN.seedAt(f, GDN.from[i], u, sp1); glw(sp1, 0.075, FXC.gold, 1); glw(sp1, 0.03, FXC.pearl, 1); }
+      const tl = t0 + dur; if (once(a, tl, dt)) for (let k = 0; k < 7; k++) emit(f.p.x + frs(0.03), 0.04, f.p.z + frs(0.03), frs(0.25), 0.15 + frnd() * 0.35, frs(0.25), 0.5 + frnd() * 0.4, 0.018 + frnd() * 0.012, k % 2 ? FXC.gold : FXC.pearl, k % 3 === 0 ? 1 : 0, 2, 0.5);
+      const lf = pulse(T, tl - 0.02, tl + 0.05, tl + 0.2, tl + 0.9); if (lf > 0.02) glw(sp1.set(f.p.x, 0.05, f.p.z), 0.26 * lf, FXC.gold, 0.6 * lf);
+      shoot[i] = cl((T - tl - 0.05) / 1.5, 0, 1); let d = Math.abs(f.a - 0.2) % TAU; if (d > PI) d = TAU - d; opn[i] = cl((T - 6.0 - 0.42 * d) / 1.15, 0, 1); }
+    GARDEN.setThreads(GDN.fly, GDN.from, FXVIEW); GARDEN.set(shoot, opn, sm(4.2, 6.7, T), lit, gone); if (gone >= 0.999) GARDEN.hide();
+    for (let i = 0; i < GARDEN.NF; i++) { const o = sm(0.5, 1, opn[i]) * (1 - gone); if (o < 0.02) continue; GARDEN.face(i, sp1); glw(sp1, 0.40 * o * (0.55 + 0.45 * lit), FXC.pearl, 0.26 * o * (0.25 + 0.75 * lit)); glw(sp1, 0.09 * o, FXC.pearl, 0.45 * o * lit);
+      if (frnd() < 0.20 * o * (0.3 + lit)) emit(sp1.x + frs(0.06), sp1.y + frs(0.03), sp1.z + frs(0.06), frs(0.03), 0.10 + frnd() * 0.20, frs(0.03), 1.3 + frnd() * 0.9, 0.014 + frnd() * 0.012, mote(), frnd() < 0.1 ? 1 : 0, 0.3, -0.03); }
+    if (bloom > 0.02) for (const A of [ALLY, ALLY2]) { glw(sp1.set(A.position.x, 1.0, A.position.z), 1.4 * bloom, FXC.gold, 0.22 * bloom); glw(sp1.set(A.position.x, 1.25, A.position.z), 0.6 * bloom, FXC.pearl, 0.28 * bloom);
+      for (let i = 0; i < 2; i++) if (frnd() < bloom) { const an = frnd() * TAU, r = 0.16 + frnd() * 0.16; emit(A.position.x + r * Math.cos(an), 0.1 + frnd() * 1.4, A.position.z + r * Math.sin(an), 0, 0.26 + frnd() * 0.3, 0, 0.9 + frnd() * 0.6, 0.016 + frnd() * 0.014, mote(), frnd() < 0.15 ? 1 : 0, 0.3, -0.05); } }
+    const bk = sm(0.6, 1.6, T) * (1 - sm(10.6, 11.4, T)); if (bk > 0.02) { const c = bookPt(0, 0, 0.05, sp2); glw(c, 0.42 * bk, FXC.gold, 0.30 * bk); if (frnd() < 0.5 * bk) emit(c.x + frs(0.08), c.y, c.z + frs(0.06), frs(0.02), 0.12 + frnd() * 0.16, frs(0.02), 1.1 + frnd() * 0.6, 0.014 + frnd() * 0.01, mote(), 0, 0.4, -0.03); }
+    if (gone > 0.02 && gone < 0.98) for (let k = 0; k < 3; k++) { GARDEN.ringP(frnd() * TAU, sp1); emit(sp1.x + frs(0.08), 0.04 + frnd() * 0.16, sp1.z + frs(0.08), frs(0.1), 0.15 + frnd() * 0.3, frs(0.1), 0.6 + frnd() * 0.6, 0.018 + frnd() * 0.016, k ? mote() : FXC.pearl, k === 0 ? 1 : 0, 1, 0); }
+  }
+  MOVES.garden = (a, dt) => gardenAt(a, dt);
+  MOVES.garden_moon = (a, dt) => { gardenAt(a, dt); if (a.t > 12.4) { castGlow('e_moon', a.t - 12.4); moonlightAt(a, 12.4); } };
+
+  // ----- Thornwake: the closed book hugged to her chest, she draws her dagger; violet witchfire wakes on the blade; she drives it into
+  // the ground. A crack of violet light runs to the foe, small thorned roots push up along it, and a briar bursts out under the foe
+  // and closes on it like a hand. Roses open on it. (Her witchfire is her one harmful magic, and the one fire she has.) -----
+  const THN = { from: V() };
+  MOVES.thorn = (a, dt) => {
+    const T = a.t, crack = cl((T - 2.62) / 0.6, 0, 1.3), g = sm(3.15, 4.4, T) * (1 - sm(5.9, 6.9, T)), fire = sm(1.0, 1.8, T) * (1 - sm(6.5, 7.0, T));
+    const sc = sm(0.72, 0.86, T) * (1 - sm(6.85, 7.0, T)), az = daggerInHand(sc); daggerMat.emissiveIntensity = 0.85 * fire;
+    if (once(a, 0.74, dt)) for (let i = 0; i < 10; i++) emit(DAGGER.position.x, DAGGER.position.y, DAGGER.position.z, frs(0.25), frs(0.25), frs(0.25), 0.4, 0.022, witch(), 1, 2, 0);
+    if (fire > 0.02 && sc > 0.5) for (let i = 0; i < 4; i++) { const u = 0.15 + 0.85 * frnd(); sp1.copy(DAGGER.position).addScaledVector(az, -0.298 * u); if (sp1.y < 0.01) continue; if (i === 0) glw(sp1, 0.10 * fire, VIO, 0.7 * fire); if (frnd() < 0.8 * fire) emit(sp1.x + frs(0.008), sp1.y, sp1.z + frs(0.008), frs(0.05), 0.18 + frnd() * 0.25, frs(0.05), 0.28 + frnd() * 0.25, 0.022 + frnd() * 0.018, witch(), frnd() < 0.5 ? 2 : 0, 1.0, -0.3, frs(2)); }
+    if (fire > 0.02 && sc > 0.5) { glw(sp1.copy(DAGGER.position).addScaledVector(az, -0.16), 0.30 * fire, VIO, 0.35 * fire); lightAt(sp2.copy(sp1).applyMatrix4(fxL.matrixWorld), 0.25 * fire, 0xb455ff); }
+    if (T < 2.75) THN.from.set(DG.tip.x, 0, DG.tip.z); const len = Math.max(0.2, DZ - 0.32 - THN.from.z), ca = (T > 2.6 ? 1 : 0) * (1 - sm(5.7, 6.6, T));
+    CRACK.set(THN.from, len, crack, ca, sm(2.95, 3.7, T) * (1 - sm(5.9, 6.8, T)));
+    if (once(a, 2.62, dt)) { for (let i = 0; i < 26; i++) { const an = frnd() * TAU, v = 0.3 + frnd() * 1.0; emit(THN.from.x, 0.03, THN.from.z, Math.cos(an) * v, 0.2 + frnd() * 0.9, Math.sin(an) * v, 0.35 + frnd() * 0.4, 0.022 + frnd() * 0.02, witch(), i % 2, 2.2, 1.2); } a.shake = 1; }
+    const sf = pulse(T, 2.60, 2.66, 2.72, 3.1); if (sf > 0.01) { glw(sp1.set(THN.from.x, 0.05, THN.from.z), 0.8 * sf, VIO, 0.6 * sf); glw(sp1, 0.3 * sf, PINK, sf, 1, 0.5); }
+    if (ca > 0.05 && crack > 0.02) for (let i = 0; i < 3; i++) { const u = frnd() * Math.min(1, crack); sp1.set(THN.from.x + frs(0.05), 0.02, THN.from.z + u * len); if (i === 0) glw(sp2.set(THN.from.x, 0.03, THN.from.z + Math.min(1, crack) * len), 0.30 * ca * (crack < 1.05 ? 1 : 0.3), MAG, 0.7 * ca); if (frnd() < 0.7 * ca) emit(sp1.x, sp1.y, sp1.z, frs(0.03), 0.15 + frnd() * 0.3, frs(0.03), 0.3 + frnd() * 0.3, 0.02 + frnd() * 0.02, witch(), frnd() < 0.5 ? 2 : 0, 1, -0.2, frs(2)); }
+    // the briar is made wider than Moon Faire's, to close round a foe bigger than her training dummy
+    BRIAR.G.position.set(0, 0, DZ); BRIAR.G.scale.set(1.5, 1, 1.5); BRIAR.set(g, sm(4.3, 5.5, T) * (1 - sm(5.9, 6.5, T)));
+    if (once(a, 3.18, dt)) { for (let i = 0; i < 40; i++) { const an = frnd() * TAU, v = 0.4 + frnd() * 1.2; emit(Math.cos(an) * 0.3, 0.03, DZ + Math.sin(an) * 0.3, Math.cos(an) * v, 0.5 + frnd() * 1.6, Math.sin(an) * v, 0.4 + frnd() * 0.5, 0.022 + frnd() * 0.025, witch(), i % 2, 2.0, 2.2); } a.shake = 1; a.flash = T; }
+    if (a.flash != null) { const k = Math.max(0, 1 - (T - a.flash) / 0.4); if (k > 0) lightAt(foeChest(), 0.8 * k, 0xb455ff); }
+    if (g > 0.05) { for (let i = 0; i < 6; i++) { const f = (i + Math.floor(T * 7)) % 6, t = frnd() * g, p = BRIAR.lines[f](t); sp1.set(p.x * 1.5, p.y, DZ + p.z * 1.5); glw(sp1, 0.10 + 0.06 * Math.sin(T * 17 + i), VIO, 0.55 * g); if (frnd() < 0.35) emit(sp1.x, sp1.y, sp1.z, frs(0.04), 0.12 + frnd() * 0.25, frs(0.04), 0.3 + frnd() * 0.35, 0.02 + frnd() * 0.02, witch(), frnd() < 0.5 ? 2 : 0, 1, -0.25, frs(2)); }
+      glw(sp1.set(0, 0.5, DZ), 1.3 * g, VIO, 0.16 * g); }
+  };
+
+  // ----- Rootbound Return: she kneels by a fallen friend (the grey stand-in, lying beside her on her right, head toward the foe), a
+  // glowing seed on her palm over their chest. It falls; roots of light trace their outline and small white flowers open along them;
+  // the friend sits up and she takes their hand -----
+  const RVV = { x: -0.60, z0: -0.95 };
+  MOVES.revive = (a, dt) => {
+    const T = a.t, take = sm(5.5, 6.3, T) * (1 - sm(8.3, 8.8, T)), sit = sm(5.9, 7.3, T) * (1 - sm(9.0, 9.5, T)), grow = sm(3.75, 5.6, T), bloom = sm(4.6, 6.4, T), end = sm(8.6, 9.5, T);
+    handFrame('R'); const palm = rdW.clone().addScaledVector(rdF, 0.075).addScaledVector(rdN, 0.036), chest = sp5.set(RVV.x, 0.235, RVV.z0 + 1.20).clone(), fall = sm(3.38, 3.72, T), sink = sm(3.72, 3.95, T), sd = palm.lerp(chest, fall * fall), show = sm(1.0, 1.4, T) * (1 - sink);
+    FALLEN.set(RVV.x, RVV.z0, sm(0.15, 0.8, T) * (1 - sm(9.0, 9.6, T)), sit, take); TRACE.set(RVV.x, RVV.z0, grow, 1 - sm(8.2, 9.2, T), bloom);
+    SEED.visible = show > 0.01; if (SEED.visible) { SEED.position.copy(sd); SEED.rotation.set(0, T * 0.6, 0); SEED.scale.setScalar(show); seedMat.emissiveIntensity = 0.9; SHOOT.scale.setScalar(0.001); glw(sd, 0.30 * show, FXC.gold, 0.55 * show); glw(sd, 0.11 * show, FXC.pearl, 0.6 * show); if (frnd() < 0.3) emit(sd.x + frs(0.03), sd.y + frs(0.02), sd.z + frs(0.03), frs(0.03), 0.05 + frnd() * 0.1, frs(0.03), 0.8, 0.014, mote(), 0, 0.6, -0.02); }
+    const fl = pulse(T, 3.70, 3.78, 3.9, 4.6); if (fl > 0.01) { glw(chest, 0.9 * fl, FXC.gold, 0.5 * fl); glw(chest, 0.35 * fl, FXC.pearl, 0.9 * fl, 1, 0.3); }
+    if (once(a, 3.74, dt)) for (let i = 0; i < 24; i++) { const an = frnd() * TAU, v = 0.2 + frnd() * 0.6; emit(chest.x, chest.y, chest.z, Math.cos(an) * v, 0.1 + frnd() * 0.5, Math.sin(an) * v, 0.5 + frnd() * 0.5, 0.02 + frnd() * 0.015, mote(), i % 3 === 0 ? 1 : 0, 2, 0.3); }
+    const lit = grow * (1 - sm(8.2, 9.0, T)); if (lit > 0.05) { for (let i = 0; i < 3; i++) if (frnd() < 0.8 * lit) { const s = TRACE.stars[Math.floor(frnd() * TRACE.stars.length)]; if (s.userData.k > grow * 1.05) continue; emit(RVV.x + s.position.x + frs(0.03), 0.02, RVV.z0 + s.position.z + frs(0.03), frs(0.02), 0.10 + frnd() * 0.22, frs(0.02), 0.9 + frnd() * 0.7, 0.014 + frnd() * 0.012, mote(), frnd() < 0.12 ? 1 : 0, 0.3, -0.03); }
+      glw(sp1.set(RVV.x, 0.3 + 0.4 * sit, RVV.z0 + 0.95), 1.3 * lit, FXC.gold, 0.16 * lit + 0.12 * pulse(T, 5.9, 6.6, 7.6, 8.4)); }
+    const bk = sm(0.8, 1.6, T) * (1 - end); if (bk > 0.02) { const c = bookPt(0, 0, 0.05, sp2); glw(c, 0.42 * bk, FXC.gold, 0.30 * bk); if (frnd() < 0.5 * bk) emit(c.x + frs(0.08), c.y, c.z + frs(0.06), frs(0.02), 0.12 + frnd() * 0.16, frs(0.02), 1.1 + frnd() * 0.6, 0.014 + frnd() * 0.01, mote(), 0, 0.4, -0.03); }
+  };
+
+  // ----- Bramble Cradle: her guard. A dome of woven living branches grows up round her, taller than her hat, leaves all over it,
+  // thorns pointing out; what strikes it bounces off as sparks -----
+  MOVES.cradle = (a, dt) => {
+    const T = a.t, g = sm(0.6, 2.2, T) * (1 - sm(4.7, 5.9, T)); let shake = 0;
+    for (const [t0, an, u] of [[2.9, 1.25, 0.55], [3.5, 1.9, 0.38], [4.1, 1.5, 0.66]]) { const d = T - t0; if (d >= 0 && d < 0.5) shake += Math.sin(d * 50) * Math.exp(-d * 9);
+      if (once(a, t0, dt)) { const p = CRADLE.userData.at(an, u), o = V().set(p.x, 0.2, p.z).normalize(); for (let i = 0; i < 22; i++) emit(p.x, p.y, p.z, o.x * (0.6 + frnd() * 1.4) + frs(0.8), frs(0.9) + 0.3, o.z * (0.6 + frnd() * 1.4) + frs(0.8), 0.35 + frnd() * 0.45, 0.024 + frnd() * 0.025, i % 3 ? FXC.gold : FXC.pearl, 1, 2.0, 1.6); }
+      const f = pulse(T, t0 - 0.01, t0 + 0.03, t0 + 0.08, t0 + 0.4); if (f > 0.01) { const p = CRADLE.userData.at(an, u); glw(p, 0.7 * f, FXC.gold, 0.6 * f); glw(p, 0.28 * f, FXC.pearl, f, 1, 0.4); } }
+    CRADLE.userData.set(g, shake);
+    if (g > 0.02 && g < 0.98 && T < 3) for (let i = 0; i < 3; i++) { const p = CRADLE.userData.at(frnd() * TAU, Math.min(0.99, g * (0.9 + 0.1 * frnd()))); emit(p.x, p.y, p.z, frs(0.05), 0.1 + frnd() * 0.2, frs(0.05), 0.6 + frnd() * 0.5, 0.014 + frnd() * 0.012, mote(), 0, 0.5, -0.03); }
+  };
+
+  // ----- Prayer: Lunara and Prayer: Envoi: their summons (Coven's lunara.js and envoi.js) are big ports left for later. For now she
+  // prays with her sky cast and a soft column of light comes down on her: silver-blue for Lunara, warm gold for Envoi -----
+  const prayer = (col, hex) => (a) => { castGlow('e_sky', a.t, col); const k = pulse(a.t, 0.6, 1.2, 2.2, 2.8);
+    if (cue(a, 0.75)) BF.beam(anchor('feet', V()), hex, 0.55, 6, 2.0);
+    if (k > 0.02) { const c = anchorL('head', V()); glw(c.add(sp1.set(0, 0.25, 0)), 0.6 * k, col, 0.35 * k); for (let i = 0; i < 2; i++) if (frnd() < k) { const an = frnd() * TAU, r = 0.2 + frnd() * 0.3; emit(Math.cos(an) * r, 0.1 + frnd() * 1.8, Math.sin(an) * r, 0, -0.2 - frnd() * 0.3, 0, 1.0 + frnd() * 0.6, 0.02, frnd() < 0.5 ? col : FXC.pearl, frnd() < 0.2 ? 1 : 0, 0.3, 0.05); } lightAt(anchor('head', V()), 0.4 * k, hex); } };
+  MOVES.lunara = prayer([0.80, 0.88, 1.0], 0xdfe8ff);
+  MOVES.envoi = prayer([1.0, 0.82, 0.50], 0xffe0a8);
+
   let act = null, time = 0, bt = 0, darkNow = 0, shakeNow = 0;
   function update(dt) {
     time += dt; bt += dt;
@@ -414,8 +597,10 @@ export function makeIoFx(opts) {
     fxL.position.copy(_rp); fxL.quaternion.copy(_rq); fxL.updateMatrixWorld(true); _inv.copy(fxL.matrixWorld).invert();
     WAVE.visible = false; sickleSet(0);
     MOONS.forEach((m) => { m.visible = false; });
+    ALLY.position.set(0, 0, 1.30); ALLY.rotation.y = PI;
     if (act) { act.t += dt; act.shake = 0; if (act.fn) act.fn(act, dt); shieldWant = !!act.shield; }
     allyTick(dt, !!(act && act.ally)); SWORD.visible = !!(act && act.sword);
+    if (act && act.allyP) { ALLY.position.set(act.allyP[0], 0, act.allyP[1]); ALLY.rotation.y = act.allyP[2]; ALLY2.position.set(0.93, 0, 0.02); ALLY2.rotation.y = 0; } ALLY2.visible = !!(act && act.ally2);
     trance.set(act && act.trance ? 1 : 0); trance.update(dt, time);
     darkNow += ((act && act.dark || 0) - darkNow) * Math.min(1, dt * 8 + (dt === 0 ? 1 : 0)); shakeNow = act && act.shake ? 1 : 0;
     for (const r of RIBS) r.tick(dt); fxParticles(dt);
@@ -426,13 +611,13 @@ export function makeIoFx(opts) {
   }
   return {
     fx, anchor, update, state: {},
-    play(name) { act = { name, t: 0, fired: {}, fn: MOVES[name] || null }; return !!MOVES[name]; },
+    play(name) { act = { name, t: 0, fired: {}, fn: MOVES[name] || null }; WD.clear(); for (const v of VINES) v.pts.length = 0; RIB_SALVE.pts.length = RIB_SALVE2.pts.length = 0; return !!MOVES[name]; },
     stop() { act = null; },
     has: (name) => !!MOVES[name],
     moves: Object.keys(MOVES),
     get dark() { return darkNow; }, get shake() { return shakeNow; },
     set trance(v) { if (act) act.trance = !!v; },
-    reset() { act = null; P.clear(); glow.clear(); BF.shield(false); hatFall(0); PT.n = 0; IM.length = 0; for (const r of RIBS) r.pts.length = 0; WAVE.visible = false; sickleSet(0); fxSeed = 20261114; allyW = 0; allyTick(0, false); trance.reset(); darkNow = 0; BF.clear && BF.clear(); },
+    reset() { act = null; P.clear(); glow.clear(); BF.shield(false); hatFall(0); PT.n = 0; IM.length = 0; for (const r of RIBS) r.pts.length = 0; WAVE.visible = false; sickleSet(0); fxSeed = 20261114; allyW = 0; allyTick(0, false); WD.clear(); ALLY2.visible = false; trance.reset(); darkNow = 0; BF.clear && BF.clear(); },
     set targetDist(v) { DZ = v > 0 ? v : 2.4; }, get targetDist() { return DZ; },
     dispose() { this.reset(); trance.dispose(); scene.remove(fx); if (hatProp) hero.remove(hatProp.g); if (SICK.G.parent) SICK.G.parent.remove(SICK.G); }
   };

@@ -110,6 +110,8 @@
   };
   // Twin Moons: her sky cast, then her moon cast (the Moonlight row's effects 2.8 s later)
   stagers.twin = (t, fx, at, IOS, m) => stagers.moonlight(t - 2.8, fx, (s) => at(s + 2.8), IOS, m);
+  // Garden Beneath the Moon: her garden, then her moon cast (the Moonlight row's effects 12.4 s later)
+  stagers.gardenmoon = (t, fx, at, IOS, m) => stagers.moonlight(t - 12.4, fx, (s) => at(s + 12.4), IOS, m);
   window.renderRow = function (job) {
     stage(); W = job.w || 620; H = job.h || 540; R.setSize(W, H);
     const ranger = job.kind === 'ranger', m = ranger ? makeR() : makeI(), k = ranger ? IO_HIPS / m.SK.hips.userData.home.y : 1;
