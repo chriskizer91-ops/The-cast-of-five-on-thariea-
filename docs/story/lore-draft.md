@@ -2,7 +2,8 @@
 
 Dec 3, 2026 · Claude, for Chris
 
-This is a proposal. Only the parts marked **(yours)** are already your word. They come from your art in this repo, the
+This is a proposal: ideas to react to, not canon. Only the parts marked **(yours)** are already your word, and your
+game plan's rule stands: the lore is yours to decide. Your decisions go in `docs/decisions.md`. They come from your art in this repo, the
 gear doc, the old Grimoire in Io & Kore, the Eleven Altars lore, and Pip's own game. The choices only you can make are
 listed at the bottom. Final Fantasy 9 is used as a reference for feel only: no names, lore or look are copied from it.
 
@@ -15,7 +16,7 @@ listed at the bottom. Final Fantasy 9 is used as a reference for feel only: no n
 2. A place that is **charted and remembered** holds firm. A place everyone forgets starts to come loose.
 3. At the far edges of the world, places are going **blank**. They fade off maps and out of people's memories, and
    beasts caught in the loose threads come back knotted and wild.
-4. **Pip** is a young mapmaker in the harbour town of Lantern Quay. His mother sailed off to chart the edge of the world,
+4. **Pip** is a mapmaker and swordsman in the harbour town of Lantern Quay. His mother sailed off to chart the edge of the world,
    and now the pages of her journal are going blank.
 5. Across the bay, on the witches' island, the coven of four feels a thread snap. **Io** and **Kore** cross over to find
    out why, and their road meets Pip's.
@@ -74,7 +75,8 @@ the face you see is the beast's, and that is allowed. As in Eleven Altars, nobod
 ## The five
 
 ### Pip, the mapmaker (leader)
-- **Who:** a young fox from Lantern Quay, apprenticed to the trade his mother taught him. He has the scarf, the satchel,
+- **Who:** a grown fox from Lantern Quay (the sword-carrying Pip, not the round mascot), a mapmaker by the trade his
+  mother taught him. He has the scarf, the satchel,
   the Wayfinder's Shortsword and an unfinished map.
 - **Why he goes:** his mother, a ship's navigator, sailed off to chart the edge of the world. Her **Tide Journal** came
   back without her. Its last pages are fading, and he is the only person in town who still remembers her name clearly.
@@ -108,8 +110,9 @@ the face you see is the beast's, and that is allowed. As in Eleven Altars, nobod
 ### Europa, the Fox (chaos, threads)
 - **Who (yours):** chaos and the fabric of reality. She wears a patchwork dress and carries shears, a needle and a
   spindle. She has two shapes: a witch in a fox mask, and a fox.
-- **Her two shapes:** the fox is not a disguise; it is just as much her as the witch. In fox form she passes for a
-  fox-folk traveller, which is how Pip first meets her without knowing what she is.
+- **Her two shapes:** she fights as the masked witch, and when her Hour fills the mask comes off and she is the fox
+  (your game plan's idea). The fox is not a disguise; it is just as much her as the witch. Pip first meets her as the
+  fox, without knowing what she is.
 - **What her magic means:** she is the only one of the five who can see the threads. **Unravel** snips one from a foe
   and keeps it, so she learns its skill. Reweaving is her trade: she can sew two old things into one new one anywhere.
 - **The hook:** she is the one who notices that the Weaver's Altar on the island has **five** bobbins and only four
@@ -119,8 +122,9 @@ the face you see is the beast's, and that is allowed. As in Eleven Altars, nobod
 ### Callisto, the Ranger (the moment)
 - **Who (yours):** the moment. She uses a bow and knives. She has two shapes: a witch with a blue veil over her eyes and
   mouth, and a hare.
-- **Her two shapes:** her patron is the star hare (`assets/2d/creatures/star-hare-spirit.png`), the hare people see in
-  the moon. In witch form she hunts by ear, which is why the veil covers her eyes and why she can't be ambushed
+- **Her two shapes:** like Europa, she fights as the masked witch and becomes the hare when her Hour fills. One idea
+  (only a guess, since you haven't said whose spirit it is): her patron is the star hare
+  (`assets/2d/creatures/star-hare-spirit.png`), the hare people see in the moon. In witch form she hunts by ear, which is why the veil covers her eyes and why she can't be ambushed
   (**Hare's Ear**).
 - **What her magic means:** a thread is only ever being woven at one point, *now*. Callisto lives right at that point.
   **The Long Second** is her stretching it.
@@ -174,7 +178,7 @@ Fate's Spindle. The last fight uses all five:
 
 | Part | Place | What happens | Your art |
 | --- | --- | --- | --- |
-| Prologue | **Lantern Quay**, the harbour town | Pip's map starts showing blank patches. A fox steals his map and leads him on a chase through town (it is Europa, testing him). Io and Kore come over from the island. The three of them set out. | Harbour plaza, inn, weaver, forge, shop counter, blacksmith, magpie clerk |
+| Prologue | **Lantern Quay**, the harbour town | It opens on a show: Kore performing in the harbour square. Pip's map has started showing blank patches, and mid-show a fox steals it and leads him on a chase through town (it is Europa, testing him). Io and Kore come over from the island. The three of them set out. | Harbour plaza, inn, weaver, forge, shop counter, blacksmith, magpie clerk |
 | Chapter 1 | **The Sundial Road**: forest, then red sand | The first corrupted beasts. **Callisto** is already tracking the great stag that wears a dead forest as a crown, and she joins for the hunt. Freeing it gives Io the **Elderwood Stag**. | Forest path with red sand, orchard sundial, the five foes |
 | Chapter 2 | **The Reed Fen** (Bogmire) | A town on boardwalks whose lamps keep forgetting how to stay lit. A bellmaker forges Kore's second sickle. The fox who stole Pip's map turns out to be **Europa**, and she joins for good. The first sight of the Unwriter. | Reed fen boardwalk |
 | Chapter 3 | **The Red Mesas** and the **Waterworks** | Rope bridges over canyons. The shipwrights at the Waterworks give the party the **Shipwright's Seal**, and with it an airship. Pip is the navigator, so his map becomes the world map. | Red mesa rope bridge, waterworks gate, airship deck |

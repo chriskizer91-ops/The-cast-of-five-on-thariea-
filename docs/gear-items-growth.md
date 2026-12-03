@@ -248,7 +248,12 @@ You can carry up to 99 of each item, and the money is coin. Shops in each town s
 
 ## Reweaving
 
-Reweaving turns two old pieces of gear plus some coin into one new piece. Weavers in towns do it, and once Europa joins she can do it at any save spot with her needle. Each town's weaver knows different recipes, which gives you a reason to visit every town.
+Reweaving turns two old pieces of gear plus some coin into one new piece. This is how gear gets stronger: you never upgrade a piece you already own; you combine old pieces into a new, better one (Chris, Dec 3).
+
+- **The blacksmith combines weapons** (the forge).
+- **The weaver combines clothes, hats and charms** (the weaver's shop).
+- Once Europa joins, she can do the weaver's recipes at any save spot with her needle.
+- Each town's blacksmith and weaver know different recipes, which gives you a reason to visit every town.
 
 **The one safety rule:** before it uses up any gear, the game warns you if a hero hasn't finished learning something from it. "Io hasn't learned Regrow yet (31 of 45). Reweave anyway?"
 
@@ -260,6 +265,8 @@ Reweaving turns two old pieces of gear plus some coin into one new piece. Weaver
 | Hunter's Bow + Hawk Feather | 400 | Hawkstring | Callisto | First Strike, Long Shot |
 | Compass Blade + Rusted Sickle | 500 | Crescent Compass | Pip | Ember Edge, Moon Edge |
 | Patchwork Dress + Motley Robe | 600 | Harlequin Patchwork | Europa, Kore | Lucky Stitch, Stand Fast, Second Wind |
+
+The Sapwood Staff, the Hawkstring and the Crescent Compass are weapons, so the blacksmith makes them. The weaver makes the other three.
 
 The last recipe stitches Europa's and Kore's outfits together. Small touches like that make the world feel woven together too.
 
@@ -284,9 +291,10 @@ After all 10 pass, show it with screenshots and simple numbers: one hero, one fi
 
 ## Open calls for Chris
 
-- [ ] **Real time or turns?** You said Kore charges up over "a couple turns." FF9 used turns on a timer, but Eleven Altars is real time. Everything above works either way, because Applause fills from hits, not from time.
-- [ ] **How many fight at once?** FF9 put 4 of its 8 heroes in each fight. With 5 heroes: all 5, or pick 4?
-- [ ] **Two things to earn, or one?** This doc keeps experience and Lore separate, like FF9. Eleven Altars uses Lore alone.
+- [x] **Real time or turns?** Turns on a timer, like FF9: each hero's bar fills, then you pick a command (Chris, Dec 3). The Hour lasts a number of turns rather than 20 seconds; the exact number is still a proposal.
+- [x] **How many fight at once?** Pick 4 of the 5 (Chris, Dec 3).
+- [x] **Two things to earn, or one?** Both, like FF9: experience for levels, Lore for gear abilities (Chris, Dec 3).
+- [x] **Making gear stronger:** combine old into new. The blacksmith does weapons and the weaver does the rest (Chris, Dec 3).
 - [ ] **Where Europa and Callisto join** the story.
 - [ ] **One name for the power-up**, "the Hour" for everyone, or a different name for each hero?
 - [ ] **The game's name.**
