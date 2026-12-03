@@ -85,19 +85,24 @@ async function buildCmd(args) {
   save('atlas.png', await p.evaluate(() => atlasPNG(2048)));
   fs.mkdirSync(path.join(CH, 'old'), { recursive: true });
   const files = {};
-  for (const [name, chin, size] of [[`${F}.glb`, false, 2048], [`${F}-cutscene.glb`, true, 4096]]) {
+  const CUT = CFG.cutscene !== false;   // a character whose face is shown (Pip) needs no separate cut-scene file
+  for (const [name, chin, size] of [[`${F}.glb`, false, 2048], [`${F}-cutscene.glb`, true, 4096]].filter(e => CUT || !e[1])) {
     const r = await p.evaluate(o => exportGLB(o), { chin, size, q: 0.9 });
     fs.writeFileSync(path.join(CH, name), Buffer.from(r.b64, 'base64'));
     files[name] = { tris: r.tris, verts: r.verts, bones: r.bones, kb: Math.round(fs.statSync(path.join(CH, name)).size / 1024) }; lap(name + ' ' + JSON.stringify(files[name]));
   }
   // proofs from the written files
-  for (const [name, pre] of [[`${F}.glb`, 'g'], [`${F}-cutscene.glb`, 'gc']]) {
+  for (const [name, pre] of [[`${F}.glb`, 'g'], [`${F}-cutscene.glb`, 'gc']].filter(e => CUT || e[1] === 'g')) {
     lap('reload ' + name + ' ' + JSON.stringify(await p.evaluate(u => loadGLB(u), `${HOST}/assets/3d/characters/${name}`)));
     await views3(p, pre, { scene: 'glb', k: 2 });
     if (pre === 'g') {
       await views3(p, 'gm', { scene: 'glb', mode: 2 });
       for (const [nm, o] of [['q1', { yaw: 0.7, pitch: 0.1 }], ['q2', { yaw: 2.4, pitch: 0.12 }], ['q3', { yaw: -0.8, pitch: 0.05 }], ['q4', { yaw: -2.3, pitch: 0.1 }]]) save(`g_${nm}.png`, await p.evaluate(o => shotPNG(o), persp(o)));
-      for (const [nm, list, o] of CFG.poses) { await p.evaluate(l => { pose(l.map(([n]) => [n, 0, 0, 0])); return pose(l); }, list); save(`g_${nm}.png`, await p.evaluate(o => shotPNG(o), persp(o))); await p.evaluate(l => pose(l.map(([n]) => [n, 0, 0, 0])), list); }
+      for (const [nm, list, o, hold] of CFG.poses) { await p.evaluate(l => { pose(l.map(([n]) => [n, 0, 0, 0])); return pose(l); }, list);
+        if (hold) lap('holds ' + nm + ' ' + await p.evaluate(h => attach({ ...h, url: `${location.origin}/${h.url}` }), hold));
+        save(`g_${nm}.png`, await p.evaluate(o => shotPNG(o), persp(o)));
+        if (hold) { save(`g_${nm}_close.png`, await p.evaluate(o => shotPNG(o), persp({ ...o, ...(hold.shot || {}) }, 700, 700))); await p.evaluate(() => attach(null)); }
+        await p.evaluate(l => pose(l.map(([n]) => [n, 0, 0, 0])), list); }
     } else {
       save('gc_face.png', await p.evaluate(o => shotPNG(o), { scene: 'glb', persp: CFG.faceTurned, w: 700, h: 700 }));
       save('gc_faceF.png', await p.evaluate(o => shotPNG(o), { scene: 'glb', view: 'front', ...CFG.faceBox, k: 4 }));
@@ -109,6 +114,8 @@ async function buildCmd(args) {
     for (const [nm, yaw, pitch] of [['handP1', 0.25, 0.05], ['handP2', 1.2, 0.1], ['handP3', -0.5, 0.2]]) save(`g_${nm}.png`, await p.evaluate(([t, yaw, pitch]) => shotPNG({ scene: 'glb', persp: { yaw, pitch, target: t, dist: 520, fov: 15 }, w: 600, h: 600 }), [t, yaw, pitch])); }
   for (const [nm, yaw, pitch] of [['bootP1', 0.7, 0.25], ['bootP2', -0.6, 0.35], ['bootP3', 2.5, 0.25]]) save(`g_${nm}.png`, await p.evaluate(([o, yaw, pitch]) => shotPNG({ scene: 'glb', persp: { ...o, yaw, pitch }, w: 600, h: 600 }), [CFG.bootShot, yaw, pitch]));
   for (const [nm, yaw, pitch] of [['headP1', 0.45, 0.12], ['headP2', -0.9, 0.25], ['headP3', 2.7, 0.2]]) save(`g_${nm}.png`, await p.evaluate(([o, yaw, pitch]) => shotPNG({ scene: 'glb', persp: { ...o, yaw, pitch }, w: 700, h: 600 }), [CFG.headShot, yaw, pitch]));
+  if (CFG.tailShot) for (const [nm, yaw, pitch] of [['tailP1', 2.4, 0.15], ['tailP2', -2.2, 0.2], ['tailP3', -1.3, 0.1]]) save(`g_${nm}.png`, await p.evaluate(([o, yaw, pitch]) => shotPNG({ scene: 'glb', persp: { ...o, yaw, pitch }, w: 600, h: 700 }), [CFG.tailShot, yaw, pitch]));
+  if (CFG.cutscene === false) for (const [nm, yaw, pitch] of [['faceP1', 0, 0.05], ['faceP2', 0.55, 0.08], ['faceP3', 1.45, 0.05]]) save(`g_${nm}.png`, await p.evaluate(([o, yaw, pitch]) => shotPNG({ scene: 'glb', persp: { ...o, yaw, pitch, dist: 700 }, w: 600, h: 600 }), [CFG.headShot, yaw, pitch]));
   for (const [nm, view, x0, x1, y0, y1] of CFG.close) save(`gclose_${nm}.png`, await p.evaluate(o => shotPNG(o), { scene: 'glb', view, x0, x1, y0, y1, k: 4 }));
   fs.writeFileSync(path.join(OUT, 'files.json'), JSON.stringify(files, null, 1));
   // the viewer's list: triangles of the game file, of the detailed model, and the file size (added at the end if new)

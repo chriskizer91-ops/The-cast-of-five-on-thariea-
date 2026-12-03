@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../../../lib/three/jsm/loaders/GLTFLoader.js';
 // the character: tools/characters/<name>/<name>.js gives build, tone, MAT, params, skeleton, handFrame and SHEET (its turnaround's layout and paint rules)
 const CNAME = new URLSearchParams(location.search).get('c') || 'io', CDIR = `../${CNAME}/`;
-let buildKore, tone, MAT, params, skeleton, handFrame, SHEET;
+let buildKore, tone, MAT, params, skeleton, handFrame, SHEET, prepare;
 import { layoutAtlas } from './atlas.js';
 import { writeGLB } from './glb.js';
 export const PX = 842;
@@ -38,7 +38,7 @@ void main(){
   // 1. the small triangles painted inside every facet
   vec2 q = vUV / 17.0; q = vec2(q.x - q.y * 0.57735, q.y * 1.1547); vec2 c = floor(q), fr = fract(q); float tri = h21(c + (fr.x + fr.y > 1.0 ? 7.31 : 0.0));
   float tri2 = h21(floor(q * 0.5) + 3.1);
-  float mk = (cloth || mat == 1) ? uMottle : (mat == 4 || mat >= 10) ? uMottle * 0.6 : mat == 3 ? uMottle * 0.15 : 0.0;
+  float mk = (cloth || mat == 1) ? uMottle : (mat == 4 || (mat >= 10 && mat < 20)) ? uMottle * 0.6 : mat == 3 ? uMottle * 0.15 : 0.0;
   t += (tri - 0.5) * mk + (tri2 - 0.5) * mk * 0.6; w += (h21(c * 1.7 + 2.0) - 0.5) * mk * 0.9;
   // 2. a light line on every ridge, a faint one on the other facet edges
   vec3 d = vBary * vAlt; float ln = 0.0;
@@ -130,7 +130,8 @@ let meshLo = null, meshHi = null, meshTex = null;
 function setMesh(which, geo) { const s = scenes[which]; s.clear(); const m = new THREE.Mesh(geo, mkMat(false)); m.frustumCulled = false; s.add(m); return m; }
 
 window.init = async (o = {}) => {
-  ({ build: buildKore, tone, MAT, params, skeleton, handFrame, SHEET } = await import(`${CDIR}${CNAME}.js`));
+  ({ build: buildKore, tone, MAT, params, skeleton, handFrame, SHEET, prepare } = await import(`${CDIR}${CNAME}.js`));
+  if (prepare) await prepare(CDIR);   // a character may read its own extra files first (Pip: the art's fur colours)
   U.tGold.value = await loadTex(CDIR + 'out/gold_stencil4x.png'); U.tVine.value = await loadTex(CDIR + 'out/vine_stamp.png', { repeat: true }); U.tCross.value = await loadTex(CDIR + 'out/cross_stamp.png', { repeat: true }); U.tSpray.value = await loadTex(CDIR + 'out/spray_stamp.png');
   ST.ramps = await (await fetch(CDIR + 'out/ramps.json', { cache: 'no-store' })).json();
   let meas = null; try { meas = await (await fetch(CDIR + 'measure.json', { cache: 'no-store' })).json(); } catch (e) {}
@@ -316,7 +317,28 @@ window.loadGLB = async (url) => {
   ST.glb = root; return { tris, skinned, bones, unlit: (() => { let u = false; root.traverse(o => { if (o.isMesh && o.material.isMeshBasicMaterial) u = true; }); return u; })() };
 };
 // pose a bone of the loaded GLB (for the rig proof): rotations in radians about x, y, z
-window.pose = (list) => { const byName = {}; ST.glb.traverse(o => { if (o.isBone) byName[o.name] = o; }); for (const [n, rx, ry, rz] of list) { const b = byName[n]; if (b) b.rotation.set(rx, ry, rz); } ST.glb.updateMatrixWorld(true); return Object.keys(byName).length; };
+// an entry [name, 'w', angle] turns the bone about the hand's own width axis (a finger curl); on the right hand the axis is mirrored and the angle reversed
+window.pose = (list) => { const byName = {}; ST.glb.traverse(o => { if (o.isBone) byName[o.name] = o; });
+  for (const e of list) { const b = byName[e[0]]; if (!b) continue;
+    if (e[1] === 'w') { const w = handFrame(ST.P).w.clone(), R = /_R$/.test(e[0]); if (R) w.x = -w.x; b.quaternion.setFromAxisAngle(w.normalize(), R ? -e[2] : e[2]); }
+    else b.rotation.set(e[1], e[2], e[3]); }
+  ST.glb.updateMatrixWorld(true); return Object.keys(byName).length; };
+// hold a weapon: its file is a flat picture of the weapon (x, y in the picture's plane, blade toward +x +y); o.grip = the handle's middle and o.axis = the blade's direction in the picture's
+// own units. The handle goes through the grip bone across the palm, the blade out past the thumb, the flat of the blade facing the palm.
+let held = null;
+window.attach = async (o) => {
+  if (held) { held.parent && held.parent.remove(held); held = null; } if (!o) return 0;
+  const g = await new GLTFLoader().loadAsync(o.url + '?' + Date.now()); const bone = (() => { let b = null; ST.glb.traverse(x => { if (x.isBone && x.name === o.bone) b = x; }); return b; })(); if (!bone) return -1;
+  const f = handFrame(ST.P), R = /_R$/.test(o.bone), mir = v => R ? new THREE.Vector3(-v.x, v.y, v.z) : v.clone();
+  const w = mir(f.w).normalize(), n = mir(f.n).normalize(), bw = new THREE.Vector3().crossVectors(n, w).normalize();
+  const a = new THREE.Vector3(o.axis[0], o.axis[1], 0).normalize(), b2 = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 0, 1), a);
+  const Mw = new THREE.Matrix4().makeBasis(a, b2, new THREE.Vector3(0, 0, 1)), Mt = new THREE.Matrix4().makeBasis(w, bw, n), Rm = Mt.multiply(Mw.invert());
+  const root = g.scene; root.traverse(x => { if (x.isMesh) x.frustumCulled = false; });
+  const holder = new THREE.Group(); holder.add(root); root.scale.setScalar(o.scale); root.position.set(-o.grip[0] * o.scale, -o.grip[1] * o.scale, 0);
+  const pivot = new THREE.Group(); pivot.quaternion.setFromRotationMatrix(Rm); pivot.add(holder);
+  // the bone's own scale is the figure's (the root is scaled to sheet pixels); a weapon's numbers are in the figure's units
+  bone.add(pivot); held = pivot; ST.glb.updateMatrixWorld(true); return 1;
+};
 window.handInfo = () => { const f = handFrame(ST.P); return { wr: f.wr.toArray(), d: f.d.toArray() }; };
 window.READY = true;
 

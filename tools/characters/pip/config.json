@@ -1,0 +1,407 @@
+{
+ "name": "Pip",
+ "file": "Pip",
+ "turnaround": "turnarounds/Pip-Turnaround.png",
+ "portrait": "portraits/Pip-Portrait.png",
+ "CX": {
+  "front": 366,
+  "side": 868,
+  "back": 1405
+ },
+ "ground": 847,
+ "W": 1774,
+ "H": 887,
+ "docs": "docs/pip/v2",
+ "viewerIndex": 1,
+ "cutscene": false,
+ "close": [
+  [
+   "head",
+   "front",
+   -135,
+   135,
+   590,
+   850
+  ],
+  [
+   "headS",
+   "side",
+   -140,
+   140,
+   590,
+   850
+  ],
+  [
+   "headB",
+   "back",
+   -135,
+   135,
+   590,
+   850
+  ],
+  [
+   "handF",
+   "front",
+   140,
+   235,
+   290,
+   430
+  ],
+  [
+   "handS",
+   "side",
+   -60,
+   70,
+   260,
+   430
+  ],
+  [
+   "handB",
+   "back",
+   140,
+   235,
+   290,
+   430
+  ],
+  [
+   "boot",
+   "front",
+   -30,
+   160,
+   0,
+   190
+  ],
+  [
+   "bootS",
+   "side",
+   -140,
+   70,
+   0,
+   190
+  ],
+  [
+   "bootsF",
+   "front",
+   -160,
+   160,
+   -6,
+   190
+  ],
+  [
+   "bootsS",
+   "side",
+   -150,
+   150,
+   -6,
+   190
+  ],
+  [
+   "bootsB",
+   "back",
+   -160,
+   160,
+   -6,
+   190
+  ],
+  [
+   "tailF",
+   "front",
+   -240,
+   -40,
+   120,
+   420
+  ],
+  [
+   "tailS",
+   "side",
+   20,
+   240,
+   120,
+   440
+  ],
+  [
+   "tailB",
+   "back",
+   -130,
+   130,
+   90,
+   420
+  ],
+  [
+   "chest",
+   "front",
+   -150,
+   150,
+   300,
+   640
+  ],
+  [
+   "face",
+   "front",
+   -60,
+   60,
+   630,
+   730
+  ]
+ ],
+ "versions": [
+  [
+   "v1",
+   "old/Pip-v1.glb"
+  ],
+  [
+   "v2",
+   "Pip.glb"
+  ]
+ ],
+ "faceBox": {
+  "x0": -110,
+  "x1": 110,
+  "y0": 620,
+  "y1": 760
+ },
+ "bootShot": {
+  "target": [
+   -68,
+   80,
+   20
+  ],
+  "dist": 1000,
+  "fov": 15
+ },
+ "headShot": {
+  "target": [
+   0,
+   715,
+   0
+  ],
+  "dist": 1150,
+  "fov": 15
+ },
+ "tailShot": {
+  "target": [
+   -60,
+   270,
+   -130
+  ],
+  "dist": 1500,
+  "fov": 15
+ },
+ "turnTarget": [
+  0,
+  430,
+  0
+ ],
+ "poses": [
+  [
+   "pose1",
+   [
+    [
+     "upperArm_L",
+     0,
+     0,
+     0.8
+    ],
+    [
+     "upperArm_R",
+     0,
+     0,
+     -0.8
+    ],
+    [
+     "lowerArm_L",
+     0,
+     0,
+     0.5
+    ],
+    [
+     "head",
+     0,
+     0.45,
+     0
+    ],
+    [
+     "ear_L",
+     -0.3,
+     0,
+     0
+    ],
+    [
+     "capeBack",
+     -0.15,
+     0,
+     0
+    ],
+    [
+     "coatBack",
+     -0.25,
+     0,
+     0
+    ],
+    [
+     "tail1",
+     0.25,
+     0.5,
+     0
+    ],
+    [
+     "tail2",
+     0.25,
+     0.4,
+     0
+    ],
+    [
+     "tail3",
+     0.2,
+     0.35,
+     0
+    ],
+    [
+     "thigh_R",
+     -0.5,
+     0,
+     0
+    ],
+    [
+     "shin_R",
+     0.6,
+     0,
+     0
+    ]
+   ],
+   {
+    "yaw": 0.6,
+    "pitch": 0.1
+   }
+  ],
+  [
+   "pose2",
+   [
+    [
+     "upperArm_R",
+     -1.1,
+     0,
+     -0.35
+    ],
+    [
+     "lowerArm_R",
+     -0.5,
+     0,
+     0
+    ],
+    [
+     "fingers_R",
+     "w",
+     -1.25
+    ],
+    [
+     "fingersTip_R",
+     "w",
+     -1.1
+    ],
+    [
+     "thumb_R",
+     "w",
+     -0.6
+    ],
+    [
+     "head",
+     0,
+     -0.3,
+     0
+    ],
+    [
+     "tail1",
+     0,
+     -0.4,
+     0
+    ],
+    [
+     "tail2",
+     0,
+     -0.3,
+     0
+    ],
+    [
+     "thigh_L",
+     -0.35,
+     0,
+     0
+    ],
+    [
+     "shin_L",
+     0.3,
+     0,
+     0
+    ]
+   ],
+   {
+    "yaw": -0.9,
+    "pitch": 0.1
+   },
+   {
+    "url": "assets/3d/items/weapons/Wayfinders-Shortsword.glb",
+    "bone": "grip_R",
+    "scale": 0.38,
+    "grip": [
+     -0.294,
+     -0.341
+    ],
+    "axis": [
+     0.635,
+     0.773
+    ],
+    "shot": {
+     "target": [
+      -150,
+      470,
+      120
+     ],
+     "dist": 1700
+    }
+   }
+  ]
+ ],
+ "portraitCrop": [
+  0,
+  1254,
+  0,
+  1254
+ ],
+ "weapons": {
+  "note": "where each sword's handle is in its own file (the picture's plane, 1 unit tall): the handle's middle and the blade's direction; the hand holds it at grip_L or grip_R",
+  "Wayfinders-Shortsword.glb": {
+   "grip": [
+    -0.294,
+    -0.341
+   ],
+   "axis": [
+    0.635,
+    0.773
+   ],
+   "scale": 0.38
+  },
+  "Compass-Blade.glb": {
+   "grip": [
+    -0.321,
+    -0.353
+   ],
+   "axis": [
+    0.671,
+    0.741
+   ],
+   "scale": 0.38
+  },
+  "Meridian.glb": {
+   "grip": [
+    -0.302,
+    -0.338
+   ],
+   "axis": [
+    0.647,
+    0.762
+   ],
+   "scale": 0.38
+  }
+ }
+}
