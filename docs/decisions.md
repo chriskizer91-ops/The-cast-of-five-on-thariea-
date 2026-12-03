@@ -4,6 +4,12 @@ Newest first. Chris's own answers, dated. A decision here beats anything older, 
 proposal.
 
 ## December 4, 2026
+- **Pip v4: one tiny pass on his eyes** (Chris): "can we do one tiny pass on Pip's face making his eyes look not
+  aggressive but less circular. He looks kind of terrified... I think we need to give his eyes a little more of a like
+  predator touch, and if that's easy to do without messing anything else up then we can continue on to the rest of the
+  party." Done: almond eyes tilted up at the outer corner, a lowered upper lid, a narrow fox pupil. Nothing else changed
+  (same rig, same 46,398 triangles, same moves). Proofs in `docs/pip/v4/`; v3 kept as `old/Pip-v3.glb`.
+- **Next: the rest of the party** (Europa and Callisto), per the same message.
 - **Pip v3 is approved for now** (Chris): "Yeah, Pip is good enough for now." `assets/3d/characters/Pip.glb`, 46,398
   triangles, proofs in `docs/pip/v3/`. Known: the front face reads as a small cream snout, the back of the head is
   spiky, the satchel is boxy; a later pass can fix these.

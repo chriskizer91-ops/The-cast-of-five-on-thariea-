@@ -19,7 +19,7 @@ export async function prepare(dir) { FUR = await (await fetch(dir + 'out/furmap.
 export const P0 = {
   skull: [[640, 14, 28, 28], [650, 12, 44, 42], [664, 8, 64, 52], [680, 5, 75, 56], [696, 2, 71, 58], [714, 0, 64, 56], [732, -4, 58, 52], [748, -8, 46, 44], [760, -10, 28, 30], [766, -10, 6, 8]],
   muzzle: [[0, 664, 22, 34, 26], [0, 669, 48, 29, 23], [0, 672, 76, 22, 19], [0, 675, 96, 14, 15], [0, 677, 106, 6, 8]],
-  eye: { x: 31, y: 693, r: 16, rx: 21, iris: 12.6, pupil: 7 },
+  eye: { x: 31, y: 693, r: 16, rx: 22, iris: 12.2, pupil: 7, pupilW: 0.6, top: 0.72, bot: 0.92, tilt: 0.16 },   // v4: almond and hooded (v3 was round: r 16, rx 21)
   ear: { base: [63, 752, -20], tip: [68, 837, -27], w: 34, d: 12 },
   cape: { n: 'A', b: 'cape', zc: -2, Rx: 152, Rzb: 98, Rzf: 74, op: 3.02, opT: 2.98, top: [600, 64, 52], pw: 34, dp: 8, zig: 0.1, hemW: 16, fl: 6, arm: 0.8,
     hem: [[0, 478], [0.5, 488], [1.2, 502], [PI / 2, 510], [2.0, 516], [2.4, 528], [2.8, 548], [3.02, 560]] },
@@ -133,23 +133,31 @@ function headLeft(S, P, core) {
     // dropped along the eye's facing; where that ray slips through a seam between skull and muzzle, dropped straight back instead, then the plane itself
     const h = ray(core, q.clone().addScaledVector(nE, 40), nE.clone().negate()) || ray(core, V(q.x, q.y, 400), V(0, 0, -1));
     return (h ? h.p : q).addScaledVector(nE, 2.2 + lift); };
+  // v4: an almond eye, not a circle: the outer corner pointed and tilted up, the upper lid lowered over the iris (a fox's
+  // calm, sly look), the lower lid a gentle curve. Every inner layer is kept inside this outline, so the lid cuts the iris.
+  const TILT = E.tilt || 0, edge = (u) => { const x = u / E.rx, out = Math.max(0, x), inn = Math.max(0, -x), s = Math.sqrt(Math.max(0, 1 - x * x));
+    return { top: E.r * (E.top || 1) * (1 - 0.5 * out * out) * (1 - 0.15 * inn * inn) * s + TILT * u,
+             bot: -E.r * (E.bot || 1) * (1 - 0.3 * out * out) * s + TILT * u }; };
+  const keep = (u, v, m) => { u = Math.max(-E.rx + m, Math.min(E.rx - m, u)); const e = edge(u); return [u, Math.max(e.bot + m, Math.min(e.top - m, v))]; };
+  const at = (part, cu, cv, rx, ry, a, f) => { if (part === 'eyeWhite') { const U = rx * Math.cos(a), e = edge(U); return [f * U, f * (Math.sin(a) >= 0 ? e.top : e.bot)]; }
+    return keep(cu + rx * f * Math.cos(a), cv + ry * f * Math.sin(a), part === 'iris' ? 0.6 : 1.4); };
   const disc = (part, grp, cu, cv, rx, ry, lift, n = 18, dens = 8) => { S.part(part, { mat: MAT.eye, grp, dens, bone: 'head' }); const i0 = S.T.length;
     // concentric rings, every point dropped onto the face, so each layer follows the face's folds and the layers never cross
-    const M = 4, c = { p: dome(cu, cv, lift + 0.15), sk: hs() };
-    const rings = Array.from({ length: M }, (_, m) => Array.from({ length: n }, (_, k) => { const a = k / n * 2 * PI, f = (m + 1) / M; return { p: dome(cu + rx * f * Math.cos(a), cv + ry * f * Math.sin(a), lift + 0.15 * (1 - f)), sk: hs() }; }));
+    const M = 4, c0 = part === 'eyeWhite' ? [0, 0] : keep(cu, cv, 0.6), c = { p: dome(c0[0], c0[1], lift + 0.15), sk: hs() };
+    const rings = Array.from({ length: M }, (_, m) => Array.from({ length: n }, (_, k) => { const a = k / n * 2 * PI, f = (m + 1) / M, [u, v] = at(part, cu, cv, rx, ry, a, f); return { p: dome(u, v, lift + 0.15 * (1 - f)), sk: hs() }; }));
     for (let k = 0; k < n; k++) S.tri(c, rings[0][k], rings[0][(k + 1) % n], { out: nE, e: [0, 0, 0] });
     for (let m = 1; m < M; m++) for (let k = 0; k < n; k++) { const k1 = (k + 1) % n; S.quad(rings[m - 1][k], rings[m][k], rings[m][k1], rings[m - 1][k1], { out: nE, E: [0, 0, 0, 0] }); }
     facetUV(S, i0, 1); return i0; };
   const i0 = S.T.length;
   disc('eyeWhite', 'eyeWhite', 0, 0, E.rx, E.r, 0, 24);
-  disc('iris', 'iris', -1.2, -0.6, E.iris, E.iris * 1.08, 0.5, 20);
-  disc('pupil', 'pupil', -1.4, -0.4, E.pupil, E.pupil * 1.15, 0.9, 14);
-  disc('eyeHi', 'eyeHi', 2, 4.4, 2.9, 3.1, 1.3, 10);
+  disc('iris', 'iris', -1.6, -1.2, E.iris, E.iris * 1.1, 0.5, 20);
+  disc('pupil', 'pupil', -1.8, -1.0, E.pupil * E.pupilW, E.pupil * 1.3, 0.9, 14);
+  disc('eyeHi', 'eyeHi', 1.4, 2.6, 2.2, 2.3, 1.3, 10);
   // the upper lid: a dark arc along the top of the eye, thick at the outer corner
   S.part('lid', { mat: MAT.eye, grp: 'pupil', dens: 6, bone: 'head' }); let j0 = S.T.length;
   { const n = 14, A0 = 0.05 * PI, A1 = 1.02 * PI, pts = [];
     for (let k = 0; k <= n; k++) { const a = lerp(A0, A1, k / n), th = 1.6 + 1.6 * Math.sin(a * 0.5 + 0.2) * (1 - k / n * 0.6);
-      pts.push([{ p: dome((E.rx + th) * Math.cos(a), (E.r + th) * Math.sin(a), 1.6), sk: hs() }, { p: dome((E.rx - 1.2) * Math.cos(a), (E.r - 1.2) * Math.sin(a), 1.6), sk: hs() }]); }
+      const u = E.rx * Math.cos(a), t = edge(u).top; pts.push([{ p: dome((E.rx + th * 0.6) * Math.cos(a), t + th, 1.6), sk: hs() }, { p: dome((E.rx - 1.2) * Math.cos(a), t - 1.4, 1.6), sk: hs() }]); }
     for (let k = 0; k < n; k++) S.quad(pts[k][0], pts[k + 1][0], pts[k + 1][1], pts[k][1], { out: nE, E: [0, 0, 0, 0] }); facetUV(S, j0, 1); }
   if (S.hi) S.subdivide(i0, S.sub * 0.35, 0);
   // the brow: a thick dark wedge above the eye, lower at the inner end (the art's determined look)

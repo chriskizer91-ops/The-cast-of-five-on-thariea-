@@ -11,7 +11,7 @@
  "ground": 847,
  "W": 1774,
  "H": 887,
- "docs": "docs/pip/v3",
+ "docs": "docs/pip/v4",
  "viewerIndex": 1,
  "cutscene": false,
  "close": [
@@ -155,6 +155,10 @@
   ],
   [
    "v3",
+   "old/Pip-v3.glb"
+  ],
+  [
+   "v4",
    "Pip.glb"
   ]
  ],
