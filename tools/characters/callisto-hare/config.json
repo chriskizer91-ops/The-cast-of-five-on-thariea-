@@ -1,0 +1,381 @@
+{
+ "name": "Callisto-Hare",
+ "file": "Callisto-Hare",
+ "turnaround": "../../tools/characters/callisto-hare/out/sheet.png",
+ "portrait": "portraits/Callisto-Hare-Portrait.png",
+ "CX": {
+  "front": 286,
+  "side": 656,
+  "back": 1016
+ },
+ "ground": 852,
+ "W": 1306,
+ "H": 880,
+ "docs": "docs/callisto-hare/v1",
+ "viewerIndex": 4,
+ "cutscene": false,
+ "close": [
+  [
+   "head",
+   "front",
+   -145,
+   145,
+   600,
+   850
+  ],
+  [
+   "headS",
+   "side",
+   -145,
+   145,
+   600,
+   850
+  ],
+  [
+   "headB",
+   "back",
+   -145,
+   145,
+   600,
+   850
+  ],
+  [
+   "handF",
+   "front",
+   95,
+   185,
+   360,
+   455
+  ],
+  [
+   "handS",
+   "side",
+   -70,
+   50,
+   360,
+   455
+  ],
+  [
+   "handB",
+   "back",
+   95,
+   185,
+   360,
+   455
+  ],
+  [
+   "boot",
+   "front",
+   -10,
+   115,
+   -6,
+   185
+  ],
+  [
+   "bootS",
+   "side",
+   -125,
+   60,
+   -6,
+   185
+  ],
+  [
+   "bootsF",
+   "front",
+   -150,
+   150,
+   -6,
+   185
+  ],
+  [
+   "bootsS",
+   "side",
+   -150,
+   150,
+   -6,
+   185
+  ],
+  [
+   "bootsB",
+   "back",
+   -150,
+   150,
+   -6,
+   185
+  ],
+  [
+   "chest",
+   "front",
+   -150,
+   150,
+   380,
+   650
+  ],
+  [
+   "hips",
+   "front",
+   -150,
+   150,
+   300,
+   520
+  ],
+  [
+   "tailB",
+   "back",
+   -90,
+   90,
+   340,
+   500
+  ],
+  [
+   "tailS",
+   "side",
+   -10,
+   140,
+   340,
+   500
+  ],
+  [
+   "bowB",
+   "back",
+   -170,
+   170,
+   330,
+   800
+  ],
+  [
+   "face",
+   "front",
+   -60,
+   60,
+   630,
+   705
+  ]
+ ],
+ "versions": [
+  [
+   "v1",
+   "Callisto-Hare.glb"
+  ]
+ ],
+ "faceBox": {
+  "x0": -110,
+  "x1": 110,
+  "y0": 615,
+  "y1": 735
+ },
+ "bootShot": {
+  "target": [
+   53,
+   60,
+   20
+  ],
+  "dist": 900,
+  "fov": 15
+ },
+ "headShot": {
+  "target": [
+   0,
+   700,
+   30
+  ],
+  "dist": 1150,
+  "fov": 15
+ },
+ "turnTarget": [
+  0,
+  430,
+  0
+ ],
+ "tailShot": {
+  "target": [
+   -8,
+   418,
+   -55
+  ],
+  "dist": 1100,
+  "fov": 15
+ },
+ "poses": [
+  [
+   "pose1",
+   [
+    [
+     "upperArm_L",
+     0,
+     0,
+     0.8
+    ],
+    [
+     "upperArm_R",
+     0,
+     0,
+     -0.8
+    ],
+    [
+     "lowerArm_L",
+     0,
+     0,
+     0.5
+    ],
+    [
+     "head",
+     0,
+     0.45,
+     0
+    ],
+    [
+     "ear_L",
+     -0.3,
+     0,
+     0
+    ],
+    [
+     "earMid_L",
+     -0.2,
+     0,
+     0
+    ],
+    [
+     "tail1",
+     0.25,
+     0.5,
+     0
+    ],
+    [
+     "hairBun",
+     0,
+     0,
+     0.15
+    ],
+    [
+     "curl_L",
+     0.3,
+     0,
+     0
+    ],
+    [
+     "thigh_R",
+     -0.5,
+     0,
+     0
+    ],
+    [
+     "shin_R",
+     0.6,
+     0,
+     0
+    ]
+   ],
+   {
+    "yaw": 0.6,
+    "pitch": 0.1
+   }
+  ],
+  [
+   "pose2",
+   [
+    [
+     "upperArm_R",
+     -1.1,
+     0,
+     -0.35
+    ],
+    [
+     "lowerArm_R",
+     -0.5,
+     0,
+     0
+    ],
+    [
+     "fingers_R",
+     "w",
+     -1.25
+    ],
+    [
+     "fingersTip_R",
+     "w",
+     -1.1
+    ],
+    [
+     "thumb_R",
+     "w",
+     -0.6
+    ],
+    [
+     "head",
+     0,
+     -0.3,
+     0
+    ],
+    [
+     "ear_R",
+     0.3,
+     0,
+     0.2
+    ],
+    [
+     "sleeve_R",
+     0.2,
+     0,
+     0
+    ],
+    [
+     "thigh_L",
+     -0.35,
+     0,
+     0
+    ],
+    [
+     "shin_L",
+     0.3,
+     0,
+     0
+    ]
+   ],
+   {
+    "yaw": -0.9,
+    "pitch": 0.1
+   }
+  ],
+  [
+   "pose3",
+   [
+    [
+     "bow",
+     0,
+     0,
+     0.5
+    ],
+    [
+     "knifeL",
+     0.5,
+     0,
+     0
+    ],
+    [
+     "ear_L",
+     0.4,
+     0,
+     -0.3
+    ],
+    [
+     "earTip_L",
+     0.4,
+     0,
+     0
+    ]
+   ],
+   {
+    "yaw": 2.6,
+    "pitch": 0.1
+   }
+  ]
+ ],
+ "portraitCrop": [
+  300,
+  950,
+  100,
+  750
+ ]
+}
