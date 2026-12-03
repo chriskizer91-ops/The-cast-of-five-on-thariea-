@@ -1,6 +1,14 @@
 [
  {
   "group": "characters",
+  "name": "Kore",
+  "file": "Kore.glb",
+  "triangles": 5144,
+  "dense": 4445228,
+  "kb": 1882
+ },
+ {
+  "group": "characters",
   "name": "Pip",
   "file": "Pip.glb",
   "triangles": 5100,

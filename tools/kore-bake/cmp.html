@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Kore compare render</title>
+<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js"}}</script></head>
+<body style="margin:0;background:#d6d4d4">
+<canvas id="c"></canvas>
+<script type="module">
+// Renders the game model orthographically at the turnaround's scale (842 px per unit, soles on row 858), one view per call.
+import * as THREE from 'three';
+import { GLTFLoader } from '../../lib/three/jsm/loaders/GLTFLoader.js';
+const S = 842, BY0 = 858, W = 520, H = 887;
+const cv = document.getElementById('c');
+const r = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(W, H, false); r.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const cam = new THREE.OrthographicCamera(-W / 2 / S, W / 2 / S, BY0 / S, (BY0 - H) / S, .1, 20);
+const hemi = new THREE.HemisphereLight('#fff3e0', '#3a2a4a', 1.6), key = new THREE.DirectionalLight('#ffe2b0', 2.2), rim = new THREE.DirectionalLight('#9fb6ff', 1.1);
+scene.add(hemi, key, rim);
+let model;
+window.load = async (url) => { model = (await new GLTFLoader().loadAsync(url)).scene; scene.add(model);
+  let tris = 0; model.traverse(o => { if (o.isMesh) { tris += o.geometry.index.count / 3; o.material.flatShading = true; o.material.needsUpdate = true; o.userData.lit = o.material; } }); return tris; };
+window.shot = (view, mode) => {
+  const d = { front: [0, 0, 5], side: [5, 0, 0], back: [0, 0, -5] }[view];
+  cam.position.set(d[0], 0, d[2]); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+  // the lights keep the viewer's placing relative to the camera (key light from the upper right, in front)
+  const m = new THREE.Matrix4().makeRotationY(Math.atan2(d[0], d[2]));
+  key.position.set(1.5, 2, 2.5).applyMatrix4(m); rim.position.set(-2, 1, -2).applyMatrix4(m);
+  const flat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  model.traverse(o => { if (o.isMesh) o.material = mode === 'mask' ? flat : (mode === 'unlit' ? (o.userData.ul ||= new THREE.MeshBasicMaterial({ map: o.userData.lit.map, side: THREE.DoubleSide })) : o.userData.lit); });
+  scene.background = new THREE.Color(mode === 'mask' ? '#000000' : '#d6d4d4');
+  r.render(scene, cam); return cv.toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>
