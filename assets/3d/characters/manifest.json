@@ -14,5 +14,13 @@
   "triangles": 5100,
   "dense": 1011948,
   "kb": 1556
+ },
+ {
+  "group": "characters",
+  "name": "Io",
+  "file": "Io.glb",
+  "triangles": 43742,
+  "dense": 293226,
+  "kb": 1847
  }
 ]
