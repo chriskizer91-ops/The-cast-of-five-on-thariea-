@@ -12,6 +12,8 @@ proposal.
   forgot lore and the way those does were 3d modeled and know that was all made by Opus and I want you to carry the
   lore the rest of the way following what pulls you to write." So the story from here is Claude's to write, built on
   his decisions above; he can still change any of it with a word.
+- **The story is written: `docs/story/story-bible.md`** (Claude, Dec 3). It replaces the Ganymede-era story calls
+  further down (the heroes' questions, Kore's cost, the opening and the shape). Every line in it is Chris's to change.
 
 ## December 3, 2026 (the great threat)
 - **The big bad is cosmic horror: the End** (Chris, after reading four story ideas from an Opus 4.6 helper,

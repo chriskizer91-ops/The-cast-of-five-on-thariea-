@@ -7,6 +7,9 @@ game plan's rule stands: the lore is yours to decide. Your decisions go in `docs
 gear doc, the old Grimoire in Io & Kore, the Eleven Altars lore, and Pip's own game. The choices only you can make are
 listed at the bottom. Final Fantasy 9 is used as a reference for feel only: no names, lore or look are copied from it.
 
+> **Replaced, Dec 3 (later).** The story is now `docs/story/story-bible.md`. Chris turned down Ganymede as the
+> villain and this opening. Keep this file only as a record.
+>
 > **Update, Dec 3.** Chris asked Claude to make the story calls, and they are in `docs/decisions.md`. Most of this
 > draft now stands as the story. Where the two differ, `docs/decisions.md` wins:
 > - The coven travels with the Moon Faire, which has come to Lantern Quay. They don't live on the island.
