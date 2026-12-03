@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#120e1a">
+<title>Lantern Quay · The Cast of Five</title>
+<style>
+/* VOICE: you are standing in the painting; the page itself says nothing
+   PICTURE: the harbour painting edge to edge, Pip walking in it
+   COLOUR and TYPE: night plum, parchment words, gold for what you can do (the same as the move viewers)
+   LAYOUT: nothing on screen but the stick (where the thumb lands, lower left) and the one button (lower right) */
+html,body{margin:0;height:100%;background:#120e1a;overflow:hidden;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#bfae99;font:15px Georgia,serif;pointer-events:none;z-index:20}
+#err{position:fixed;left:8px;right:8px;top:calc(60px + env(safe-area-inset-top,0px));margin:0;color:#ff9a8a;font:12px system-ui,sans-serif;text-align:center;pointer-events:none;z-index:30;text-shadow:0 1px 2px #000}
+</style>
+<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js","gltf":"../../lib/three/jsm/loaders/GLTFLoader.js","five/clips":"../../game/anim/clips.js","five/springs":"../../game/anim/springs.js","five/room/runner":"../../game/room/runner.js","five/rooms/harbor-plaza":"../../game/rooms/harbor-plaza/room.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="msg">Walking down to the harbour…</div>
+<p id="err" hidden></p>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'gltf';
+import { clipsFromFile } from 'five/clips';
+import { makeSprings, PIP_SPRINGS } from 'five/springs';
+import { runRoom } from 'five/room/runner';
+import room from 'five/rooms/harbor-plaza';
+
+// a small line on screen for anything that goes wrong, so a failure shows instead of a blank page
+const errEl = document.getElementById('err'); let errN = 0;
+function oops(where, e) { errN++; if (errN > 30) return; console.error(where, e); errEl.hidden = false; errEl.textContent = 'Something went wrong (' + where + '): ' + String(e && e.message || e).slice(0, 160); }
+addEventListener('error', (e) => oops('page', e.error || e.message));
+addEventListener('unhandledrejection', (e) => oops('page', e.reason));
+
+let q; try { q = new URLSearchParams(location.search); } catch (e) { q = new URLSearchParams(''); }      // a file opened from a phone's Downloads (content://) may not show its address
+const D = window.__ROOM || null;                     // the packed page carries everything inside (tools/rooms/build_room.py)
+const DIR = '../../game/rooms/harbor-plaza/';
+function bytes(b64) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+try {
+  const assets = D ? { painting: D.painting, people: D.people, glb: bytes(D.glb), anims: D.anims } : {
+    painting: DIR + room.painting,
+    people: Object.fromEntries(room.people.map((p) => [p.key, DIR + p.picture])),
+    glb: await (await fetch('../../assets/3d/characters/Pip.glb')).arrayBuffer(),
+    anims: await (await fetch('../../assets/3d/anims/Pip.anims.json')).json()
+  };
+  const api = await runRoom(THREE, { GLTFLoader, clipsFromFile, makeSprings, springs: PIP_SPRINGS }, room, assets, {
+    canvas: document.getElementById('c'), ui: document.body, wire: q.get('wire') === '1', fixed: q.get('fixed') === '1',
+    keep: q.get('keep') === '1', onError: (e) => oops('frame', e)
+  });
+  window.__room = api;
+  document.getElementById('msg').remove();
+} catch (e) { oops('loading', e); document.getElementById('msg').textContent = ''; }
+</script>
+</body>
+</html>
