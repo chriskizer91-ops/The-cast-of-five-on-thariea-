@@ -30,7 +30,7 @@ export const P0 = {
   hand: { len: 1.22, wid: 1.2, tilt: -0.2, roll: 0.6 },
   leg: { hip: [58, 440, 12], knee: [70, 245, 15], ank: [72, 110, 10], r: [[38, 46], [34, 42], [33, 38]] },
   boot: { x: 72, z: 8, cuffY: [124, 174], cuffR: [43, 49], yaw: 0.28, k: 1.17 },
-  tail: { sp: [[-2, 392, -44], [-20, 372, -80], [-50, 338, -116], [-82, 292, -140], [-104, 240, -150], [-118, 190, -146], [-128, 150, -134]], r: [14, 34, 56, 66, 60, 42, 4], white: 0.56 },
+  tail: { sp: [[-2, 392, -44], [-20, 372, -80], [-50, 338, -116], [-82, 292, -140], [-104, 240, -150], [-118, 190, -146], [-131, 140, -130]], r: [14, 34, 56, 66, 58, 34, 2], white: 0.56 },
   satchel: { c: [-108, 352, 50], w: 86, h: 92, d: 42, yaw: 0.6 },
   sword: { pommel: [55, 486, 78], guard: [64, 424, 78], tip: [90, 250, 84] },
   brooch: { c: [5, 568, 78], r: 21 },
@@ -348,7 +348,7 @@ function satchel(S, P) {
   block(13, B.h * 0.62, 3, 1, -B.w * 0.26, B.h * 0.06, B.d / 2 + 5.5);
   block(13, B.h * 0.4, 3, 1, B.w * 0.3, B.h * 0.17, B.d / 2 + 5.5);
   block(B.w * 0.3, B.h * 0.82, B.d * 0.7, 5, B.w * 0.62, -B.h * 0.05, -B.d * 0.1, {}, 0.1);
-  facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.9, 0.2);
+  facetUV(S, i0); if (S.hi) S.subdivide(i0, S.sub * 0.9, 0.05);
   S.part('satchelGold', { mat: MAT.gold, grp: 'gold', dens: 4, bone: 'satchel' }); i0 = S.T.length;
   for (const [x, y, hw, hh] of [[-B.w * 0.26, -B.h * 0.1, 7, 9], [B.w * 0.3, B.h * 0.0, 5, 6.5]]) { const z = B.d / 2 + 8, fr = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]], th = 1.8;
     for (let k = 0; k < 4; k++) { const a = fr[k], b = fr[(k + 1) % 4]; loft(S, { spine: [at(x + a[0], y + a[1], z).toArray(), at(x + b[0], y + b[1], z).toArray()], radius: [th, th], sides: 4, rings: 1, jitter: 0, stagger: false, cap: true, skin: sk }); }
@@ -520,10 +520,10 @@ function tail(S, P) {
   const T = P.tail; S.part('tail', { mat: MAT.fur, grp: 'fur', dens: 1.8, bone: 'tail1' }); const i0 = S.T.length;
   const bones = ['tail1', 'tail2', 'tail3', 'tail4'], at = [0, 0.33, 0.5, 0.83];
   const sk = t => { let k = 0; while (k < 3 && at[k + 1] <= t) k++; if (k === 3) return [[bones[3], 1]]; const u = sst(0, 1, (t - at[k]) / (at[k + 1] - at[k])); return mixSk([[[[bones[k], 1]], 1 - u], [[[bones[k + 1], 1]], u]]); };
-  const r = loft(S, { spine: T.sp, radius: T.r.map(x => [x, x * 0.86]), sides: 13, rings: 36, jitter: 0.1, seed: 391, cap: true, up0: [1, 0, 0], skin: sk });
+  const r = loft(S, { spine: T.sp, radius: T.r.map(x => [x, x * 0.86]), sides: 10, rings: 22, jitter: 0.07, seed: 391, cap: true, up0: [1, 0, 0], skin: sk });
   // the white tip: every facet past the line, the line itself zigzagging round the tail as in the art
   const P0_ = r.P, along = p => { let best = 0, bd = 1e9; P0_.forEach((q, i) => { const dd = q.distanceTo(p); if (dd < bd) { bd = dd; best = i / (P0_.length - 1); } }); return best; };
-  for (let i = i0; i < S.T.length; i++) { const t = S.T[i], c = t.v.reduce((a, v) => a.add(v.p), V()).multiplyScalar(1 / 3), u = along(c), zz = 0.025 * ((t.f.col ?? 0) % 2 ? 1 : -1);
+  for (let i = i0; i < S.T.length; i++) { const t = S.T[i], c = t.v.reduce((a, v) => a.add(v.p), V()).multiplyScalar(1 / 3), u = along(c), zz = 0;
     if (u > T.white + zz) t.f.grp = 'furWhite'; }
   if (S.hi) S.subdivide(i0, S.sub * 1.1, 0.2);
 }
@@ -562,7 +562,9 @@ export function build(opt = {}) {
 // ------------------------------------------------------------------ the painter's first pass: one flat tone per facet. t = how light (0..1 along the ramp), w = how warm.
 export function tone(f, N, c, i) {
   if (f.sn) N = f.sn;
-  const ji = hash(i * 1.37, c.x * 0.11, c.y * 0.07) - 0.5, up = N.y, part = f.part || '';
+  // fur: the detailed model's small facets take their big facet's tone (its normal and its own random step), so the fur reads as the art's big clean facets
+  const furBig = f.mat === MAT.fur && f.micro && f.qn, pid = furBig ? Math.floor(f.mi / 97) : i; if (furBig) N = f.qn;
+  const ji = (furBig ? hash(pid * 1.37, pid * 0.013, 0.5) : hash(i * 1.37, c.x * 0.11, c.y * 0.07)) - 0.5, up = N.y, part = f.part || '';
   const pc = part.charCodeAt(part.length - 1) + (f.side === 'R' ? 17 : 0);
   const jt = hash((f.col ?? 0) * 7.13 + (f.ci ?? 0) * 1.71, (f.row ?? 0) * 5.7 + (f.lt ?? 0) * 2.31, pc * 0.37 + 0.5) - 0.5;
   const tk = f.triK ?? 0.85, j = f.col == null ? ji : (hash(f.col * 7.13, pc, 1.7) - 0.5) * (1.2 - tk) + jt * tk;
@@ -573,7 +575,7 @@ export function tone(f, N, c, i) {
     case MAT.fur: // the art's fur: big flat facets, light on top and toward the front-left, every facet its own step
       t = 0.5 + 0.26 * up + 0.12 * N.z + 0.06 * N.x + j * 0.42; w = 0.4 + 0.3 * up + j * 0.3;
       if (f.grp === 'brow') t = 0.4 + 0.3 * up + j * 0.2;
-      micro(0.25); break;
+      micro(0.06); break;   // the art paints its fur in big clean facets: the detailed model's small facets barely shade
     case MAT.cloth: case MAT.tunic:
       t = 0.50 + 0.14 * up + key + j * 0.26 + (f.pleat > 0 ? 0.08 : f.pleat < 0 ? -0.10 : 0.08) + (f.panel ? 0.04 : 0);
       w = 0.3 + sst(0.3, 1, -up) * 0.4 + j * 0.5 + (f.pleat < 0 ? -0.15 : 0.0);
