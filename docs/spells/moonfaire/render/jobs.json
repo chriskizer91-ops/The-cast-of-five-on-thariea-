@@ -1,0 +1,12 @@
+[
+ {"who":"kore","move":"gravity","times":[0.5,0.95,1.2,1.46],"label":"Kore - Gravity: a black well flung at the foe (1.7 s)","file":"kore-gravity.png"},
+ {"who":"kore","move":"g_rebuke","times":[0.6,0.9,1.0,1.25],"label":"Kore - Gilded Rebuke: her bell chain as a flail (2.0 s)","file":"kore-gilded-rebuke.png"},
+ {"who":"kore","move":"g_seal","times":[1.2,2.6,3.4,4.4],"label":"Kore - Sealed Fate: the seal thrown, the rings shut (5.4 s)","file":"kore-sealed-fate.png"},
+ {"who":"kore","move":"curtain_call","times":[1.0,3.2,4.3,5.5],"label":"Kore - Curtain Call (flipbook version, 8.0 s)","file":"kore-curtain-call.png"},
+ {"who":"kore","move":"taunt_attack","times":[1.2,2.6,3.3,3.7],"label":"Kore - Attack Taunt: jig, twirl, black hole pressed down (6.0 s)","file":"kore-attack-taunt.png"},
+ {"who":"io","move":"crescent","times":[1.0,1.9,2.3,2.6],"cam":{"pos":[3.0,1.45,3.4],"look":[0.1,0.95,0.6]},"label":"Io - Harvest Crescent: the pendant becomes a sickle (4.7 s)","file":"io-harvest-crescent.png"},
+ {"who":"io","move":"thorn","times":[1.5,2.5,3.2,4.5],"cam":{"pos":[3.2,1.6,3.8],"look":[0.2,0.8,1.0]},"label":"Io - Thornwake: a crack runs out, a briar closes (7.6 s)","file":"io-thornwake.png"},
+ {"who":"io","move":"garden","times":[2.5,4.5,7.5,9.5],"cam":{"pos":[0.6,2.4,5.2],"look":[0,0.6,0.6]},"label":"Io - Moonflower Garden: seeds flung, flowers open (12.4 s)","file":"io-moonflower-garden.png"},
+ {"who":"europa","move":"hemline_fangs","times":[0.6,1.1,1.5,1.9],"label":"Europa - Hemline Fangs: the shears split into two daggers (2.4 s)","file":"europa-hemline-fangs.png"},
+ {"who":"callisto","move":"shots","times":[2.0,4.2,5.6,7.4],"label":"Callisto - The Gem: two arrows (9.6 s)","file":"callisto-the-gem.png"}
+]
