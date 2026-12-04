@@ -1,0 +1,330 @@
+{
+ "_about": "The prop kit: faceted props, one painted tone per facet, matched to the paintings. Sizes in metres (width x, height y, depth z). Origin: the middle of the base on the floor (\"floor\"), the wall plate (\"wall\"), or the hanging point (\"hang\"). Props with a light have an empty node named \"light\" on the flame. Built by tools/props/build_props.py.",
+ "props": [
+  {
+   "name": "crate",
+   "file": "crate.glb",
+   "triangles": 1124,
+   "kb": 49.2,
+   "size_m": [
+    0.93,
+    0.816,
+    0.787
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "harbor-compass-plaza",
+    "Airship-Deck",
+    "General-Shop-Counter",
+    "Inn-Room",
+    "Weavers-Shop",
+    "Reed-Fen-Boardwalk",
+    "Blacksmiths-Forge"
+   ],
+   "rooms": 7
+  },
+  {
+   "name": "crate-braced",
+   "file": "crate-braced.glb",
+   "triangles": 1120,
+   "kb": 49.0,
+   "size_m": [
+    0.824,
+    0.736,
+    0.744
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "harbor-compass-plaza",
+    "General-Shop-Counter",
+    "Reed-Fen-Boardwalk",
+    "Airship-Deck"
+   ],
+   "rooms": 4
+  },
+  {
+   "name": "barrel",
+   "file": "barrel.glb",
+   "triangles": 1298,
+   "kb": 61.2,
+   "size_m": [
+    0.62,
+    0.86,
+    0.62
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "harbor-compass-plaza",
+    "Airship-Deck",
+    "General-Shop-Counter",
+    "Reed-Fen-Boardwalk",
+    "Blacksmiths-Forge"
+   ],
+   "rooms": 5
+  },
+  {
+   "name": "keg",
+   "file": "keg.glb",
+   "triangles": 810,
+   "kb": 38.5,
+   "size_m": [
+    0.42,
+    0.52,
+    0.42
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "harbor-compass-plaza",
+    "Blacksmiths-Forge",
+    "General-Shop-Counter"
+   ],
+   "rooms": 3
+  },
+  {
+   "name": "lantern",
+   "file": "lantern.glb",
+   "triangles": 928,
+   "kb": 42.1,
+   "size_m": [
+    0.2,
+    0.5,
+    0.2
+   ],
+   "mount": "floor",
+   "light": true,
+   "paintings": [
+    "harbor-compass-plaza",
+    "Airship-Deck",
+    "General-Shop-Counter",
+    "Inn-Room",
+    "Weavers-Shop",
+    "Reed-Fen-Boardwalk",
+    "Blacksmiths-Forge",
+    "willow-falls-terrace"
+   ],
+   "rooms": 8
+  },
+  {
+   "name": "paper-lantern",
+   "file": "paper-lantern.glb",
+   "triangles": 534,
+   "kb": 24.8,
+   "size_m": [
+    0.405,
+    0.84,
+    0.405
+   ],
+   "mount": "hang",
+   "light": true,
+   "paintings": [
+    "Forest-Path-Red-Sand",
+    "orchard-sundial-sunset",
+    "Red-Mesa-Rope-Bridge",
+    "Airship-Deck"
+   ],
+   "rooms": 4
+  },
+  {
+   "name": "mooring-post",
+   "file": "mooring-post.glb",
+   "triangles": 1718,
+   "kb": 78.1,
+   "size_m": [
+    0.413,
+    0.66,
+    0.379
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "harbor-compass-plaza",
+    "Reed-Fen-Boardwalk"
+   ],
+   "rooms": 2
+  },
+  {
+   "name": "rope-coil",
+   "file": "rope-coil.glb",
+   "triangles": 2628,
+   "kb": 119.0,
+   "size_m": [
+    0.773,
+    0.277,
+    0.705
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "harbor-compass-plaza",
+    "Airship-Deck",
+    "General-Shop-Counter",
+    "Reed-Fen-Boardwalk"
+   ],
+   "rooms": 4
+  },
+  {
+   "name": "bollard",
+   "file": "bollard.glb",
+   "triangles": 1786,
+   "kb": 81.5,
+   "size_m": [
+    0.566,
+    0.512,
+    0.547
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "harbor-compass-plaza",
+    "Reed-Fen-Boardwalk"
+   ],
+   "rooms": 2
+  },
+  {
+   "name": "scroll-bucket",
+   "file": "scroll-bucket.glb",
+   "triangles": 560,
+   "kb": 26.3,
+   "size_m": [
+    0.343,
+    0.761,
+    0.364
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "harbor-compass-plaza",
+    "Airship-Deck",
+    "General-Shop-Counter",
+    "Reed-Fen-Boardwalk",
+    "Weavers-Shop"
+   ],
+   "rooms": 5
+  },
+  {
+   "name": "chest",
+   "file": "chest.glb",
+   "triangles": 402,
+   "kb": 19.1,
+   "size_m": [
+    0.752,
+    0.518,
+    0.489
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "harbor-compass-plaza",
+    "Inn-Room",
+    "Weavers-Shop",
+    "Reed-Fen-Boardwalk",
+    "General-Shop-Counter"
+   ],
+   "rooms": 5
+  },
+  {
+   "name": "sack",
+   "file": "sack.glb",
+   "triangles": 382,
+   "kb": 21.8,
+   "size_m": [
+    0.49,
+    0.539,
+    0.465
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "General-Shop-Counter"
+   ],
+   "rooms": 1
+  },
+  {
+   "name": "basket",
+   "file": "basket.glb",
+   "triangles": 908,
+   "kb": 41.6,
+   "size_m": [
+    0.503,
+    0.379,
+    0.506
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "Inn-Room",
+    "Weavers-Shop",
+    "General-Shop-Counter"
+   ],
+   "rooms": 3
+  },
+  {
+   "name": "rock",
+   "file": "rock.glb",
+   "triangles": 102,
+   "kb": 7.5,
+   "size_m": [
+    0.938,
+    0.53,
+    0.689
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "Forest-Path-Red-Sand",
+    "orchard-sundial-sunset",
+    "Red-Mesa-Rope-Bridge",
+    "willow-falls-terrace",
+    "broken-ring-plateau",
+    "star-observatory-ruins"
+   ],
+   "rooms": 6
+  },
+  {
+   "name": "stone-post",
+   "file": "stone-post.glb",
+   "triangles": 296,
+   "kb": 13.5,
+   "size_m": [
+    0.52,
+    1.05,
+    0.52
+   ],
+   "mount": "floor",
+   "light": false,
+   "paintings": [
+    "willow-falls-terrace",
+    "broken-ring-plateau",
+    "star-observatory-ruins",
+    "waterworks-gate"
+   ],
+   "rooms": 4
+  },
+  {
+   "name": "hanging-sign",
+   "file": "hanging-sign.glb",
+   "triangles": 450,
+   "kb": 22.1,
+   "size_m": [
+    0.681,
+    1.04,
+    0.055
+   ],
+   "mount": "wall",
+   "light": false,
+   "paintings": [
+    "harbor-compass-plaza",
+    "Blacksmiths-Forge",
+    "Inn-Room",
+    "General-Shop-Counter",
+    "Weavers-Shop",
+    "Reed-Fen-Boardwalk"
+   ],
+   "rooms": 6
+  }
+ ]
+}
