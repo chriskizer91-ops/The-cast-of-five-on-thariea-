@@ -10,7 +10,12 @@ Dec 4, 2026. Chris: "use ... Fable 5.2 set to high effort sub agents to fix the 
 2. Check the key is there **without printing it**: `test -n "$FABLE_API_KEY" && echo present`. If it's missing, tell
    Chris and stop. Never echo it, write it to a file or commit it. Never set `ANTHROPIC_API_KEY` for the whole session:
    that would bill this conversation too. Pass it only to the helper commands, as below.
-3. Run the jobs as headless Claude Code on Fable 5.2, each in its own git worktree, **at most two at a time**. Pip and
+3. **The face test comes first** (Chris: keep the models we have "unless if fable can make epic faces of the models").
+   Run only Pip's job, with `--max-budget-usd 25` and this line added to the end of its prompt: "Face test only: rebuild
+   Pip's face and head, make the before/after face close-up and the phone picture, report, and stop." Show Chris the
+   before/after. Only if he says the face is epic, run the full jobs below. If he says no, stop: the current models
+   stay.
+4. The full jobs: run them as headless Claude Code on Fable 5.2, each in its own git worktree, **at most two at a time**. Pip and
    Io first, then Kore. Use the brief files below as the prompt:
 
    ```bash
@@ -22,11 +27,11 @@ Dec 4, 2026. Chris: "use ... Fable 5.2 set to high effort sub agents to fix the 
 
    The caps are Pip $100, Io $100 and Kore $50, so **$250 at most in all**. Run each in the background. Read the last
    lines of its log to follow it. Tell Chris what each job spent, using the cost line at the end of its log.
-4. When a job finishes, merge its branch into `claude/brave-cerf-bm51et`, then:
+5. When a job finishes, merge its branch into `claude/brave-cerf-bm51et`, then:
    - re-bake that hero's moves (`tools/anim/`) if a bone's rest position changed;
    - rebuild `play/characters-viewer.html` with `python3 tools/build_single_html.py play/characters-viewer.html characters`;
    - show Chris the before/after sheet, the face close-up and the phone picture, with the numbers.
-5. Record what Chris says in `docs/decisions.md`, dated, in his words. Push.
+6. Record what Chris says in `docs/decisions.md`, dated, in his words. Push.
 
 ## What Chris does first (he can't code; give him these steps)
 

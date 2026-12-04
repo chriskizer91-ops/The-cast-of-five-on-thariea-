@@ -1,12 +1,12 @@
 # The board
 
-Kept by the hub session. Updated Dec 4, 2026.
+Kept by the hub session. Updated Dec 4, 2026 (evening).
 
-## Who does what (Chris, Dec 4)
-- **The models session (Fable 5.2):** the 3D models' faces and bodies. Chris opens it himself and points it at
-  `docs/slips/models.md`; the hub merges its work.
-- **The hub (this session):** the levels and the rest of the game: rooms, fights, menus, story scenes, moves and spell
-  lights.
+## Who does what (Chris, Dec 4 evening)
+- **The hub (this session) runs everything** now: story, levels, fights, menus, and the model jobs.
+- **The party is Pip, Io and Kore** for now. Europa and Callisto wait ("decide later").
+- **The models stay as they are unless Fable can make epic faces.** A $25 face test on Pip comes first, paid from
+  Chris's API credits (`docs/slips/fable-handoff.md`).
 
 ## Done
 | What | Where | Proof |
@@ -23,24 +23,27 @@ Kept by the hub session. Updated Dec 4, 2026.
 | The move tool (Moon Faire moves to our rigs) | `tools/anim/` | `docs/spells/plan.md` |
 | Harbour plaza, first walkable room (Phase 3, waiting for Chris's gate) | `play/harbor-plaza.html`, `game/room/`, `game/rooms/harbor-plaza/` | `docs/rooms/harbor-plaza/` |
 
-## Next for the hub (from `docs/GAME_PLAN.md`)
-1. **Phase 3: one room you can walk in.** *Built Dec 4; waiting for Chris to walk it on his phone.* The harbour plaza (`assets/2d/backgrounds/harbor-compass-plaza.png`) as a 3D
-   set behind its painting:
-   - Pip walks it with one thumb stick and one action button.
-   - The camera slides slowly to keep him in frame.
-   - He passes behind the near crates and posts.
-   - He talks to the magpie clerk and the blacksmith.
+## The plan
+**Tomorrow morning (Chris):** make a new key in the Console, set a spending limit, add it as `FABLE_API_KEY` in the
+environment, start a new session, and say "Read docs/slips/fable-handoff.md and start the jobs." Then:
+1. **The face test:** Fable rebuilds Pip's face only, capped at $25. Chris sees before and after.
+2. **If epic:** the full jobs for Pip, Io and Kore (faces first), capped at $250 in all.
+   **If not:** the current models stay, and the work goes to the game itself.
 
-   The gate: Chris walks it on his phone and it feels like standing in the painting.
-2. Phase 5: one fight. Pip, Io and Kore against the corrupted boar. The rules come first (`docs/gear-items-growth.md`
-   tests), then the screen.
-3. Phase 6: the menus.
-4. Europa's and Callisto's moves, once their models settle.
+**Meanwhile (no key needed):**
+1. **Walk the harbour plaza** on the phone (`play/harbor-plaza.html`). This is the Phase 3 gate.
+2. **Kore's spells:** talk them through and sort them (`docs/kore-spells-sheet.jpg`): her strongest starting spell,
+   her late upgrade, whether Sealed Fate stays.
+3. **The first fight:** Kore, Io and Pip against the corrupted boar, with the curtain, Curtain Call and Kindle
+   (`docs/fights.md`).
+4. **Vigil Night:** the opening scenes in the harbour (`docs/story/story-bible.md`).
+5. Then the menus, then the forest road.
 
 ## Waiting on Chris
 - The harbour plaza: does it feel like standing in the painting? How smooth is it on the Pixel 7a?
 - The townsfolk's placeholder lines, their names and the exit names (`docs/OPEN_QUESTIONS.md`, A4).
-- Europa and Callisto, second pass: good enough, or more?
+- Kore's spells: her strongest starting spell, her late upgrade, and whether Sealed Fate stays.
+- The story (`docs/story/story-bible.md`): any line to change.
 
 ## Known risks
 - Long spells (Curtain Call 13 s, the Guardian 15 s). They are played full length for now; the fight's speed is
