@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1626">
+<title>The Five · Moves</title>
+<style>
+/* VOICE: a quiet stage; the hero's move is the only thing that matters
+   PICTURE: the hero edge to edge on a dark stage, a stand-in foe where her blows land
+   COLOUR and TYPE: night plum like the other viewers, parchment text, gold for the chosen move and the moment the blow lands
+   LAYOUT: move name on top; play, slider and the move chips at the thumb */
+:root{--bg:#1d1626;--card:#2c2338;--ink:#f3e8d6;--soft:#bfae99;--gold:#e7b96a;--line:#4a3c5a;--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Georgia,'Iowan Old Style',serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;text-align:center;pointer-events:none}
+#name{font-size:24px;margin:0}
+#nums{margin:2px 0 0;color:var(--soft);font:14px system-ui,sans-serif}
+nav{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(12px + var(--sb));display:flex;flex-direction:column;gap:10px;align-items:center}
+.row{display:flex;gap:10px;align-items:center;width:min(520px,100%)}
+#play{width:56px;height:56px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 22px system-ui,sans-serif;cursor:pointer}
+#slow,#snd{height:40px;flex:none;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--soft);font:14px system-ui,sans-serif}
+#slow.on,#snd.on{border-color:var(--gold);color:var(--gold)}
+.track{position:relative;flex:1;height:56px;display:flex;align-items:center}
+#t{width:100%;margin:0;accent-color:var(--gold);height:40px}
+.tick{position:absolute;top:6px;width:2px;height:10px;background:var(--gold);border-radius:1px;pointer-events:none}
+#time{position:absolute;right:0;bottom:-4px;color:var(--soft);font:12px system-ui,sans-serif;pointer-events:none}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;width:min(520px,100%);padding:0 2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--soft);font:14px system-ui,sans-serif;cursor:pointer}
+.chip.on{border-color:var(--gold);color:var(--gold)}
+#err{position:fixed;left:8px;right:8px;top:calc(112px + env(safe-area-inset-top,0px));margin:0;color:#ff9a8a;font:12px system-ui,sans-serif;text-align:center;pointer-events:none}
+#who{display:inline-flex;gap:4px;margin-top:6px;pointer-events:auto}
+#who button{min-height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--soft);font:14px system-ui,sans-serif}
+#who button.on{border-color:var(--gold);color:var(--gold)}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);font:15px system-ui,sans-serif;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js","gltf":"../../lib/three/jsm/loaders/GLTFLoader.js","orbit":"../../lib/three/jsm/controls/OrbitControls.js","five/clips":"../../game/anim/clips.js","five/springs":"../../game/anim/springs.js","five/fx-kit":"../../game/fx/kit.js","five/fx-kore":"../../game/fx/kore.js","five/fx-io":"../../game/fx/io.js","five/fx-pip":"../../game/fx/pip.js","five/fx-battle":"../../game/fx/battle.js","five/sound":"../../game/sound/sound.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header><h1 id="name">Kore</h1><p id="nums"></p><div id="who"></div></header>
+<div id="msg">Loading…</div>
+<p id="err" hidden></p>
+<nav>
+  <div class="row"><button id="play" aria-label="Play or pause">❚❚</button>
+    <div class="track"><input id="t" type="range" min="0" max="1000" value="0" aria-label="Time"><span id="time"></span></div>
+    <button id="slow" aria-label="Half speed">½×</button>
+    <button id="snd" aria-label="Sound on or off">Sound</button></div>
+  <div class="chips" id="chips"></div>
+</nav>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'gltf';
+import { OrbitControls } from 'orbit';
+import { clipsFromFile } from 'five/clips';
+import * as SPRINGS from 'five/springs';
+import { setFxQuality } from 'five/fx-kit';
+import { makeSound } from 'five/sound';
+const { makeSprings } = SPRINGS;
+
+// a small line on screen for anything that goes wrong, so a failure shows instead of a blank picture
+const errEl = document.getElementById('err'); let errN = 0;
+function oops(where, e) { errN++; if (errN > 40) return; console.error(where, e); errEl.hidden = false; errEl.textContent = 'Something went wrong (' + where + '): ' + String(e && e.message || e).slice(0, 140); }
+addEventListener('error', (e) => oops('page', e.error || e.message));
+addEventListener('unhandledrejection', (e) => oops('page', e.reason));
+
+let q; try { q = new URLSearchParams(location.search); } catch (e) { q = new URLSearchParams(''); }      // a file opened from a phone's Downloads (content://) may not show its address
+// the heroes: Kore's foe stands 2.6 m to her left (+x), as in Moon Faire; Io's stands in front of her (+z); Pip's to his left, as
+// Kore's (Callisto's sword cuts that way). Each hero's spell lights and sounds are loaded with the hero (mod: the module; make and
+// snd: what it gives). A packed file carries only some of the heroes (tools/anim/build_viewer.py): the others are left out here.
+const HEROES = {
+  kore: { name: 'Kore', glb: '../../assets/3d/characters/Kore.glb', anims: '../../assets/3d/anims/Kore.anims.json', springs: 'KORE_SPRINGS', mod: 'five/fx-kore', make: 'makeKoreFx', snd: 'KORE_SOUNDS', first: 'g_rebuke',
+    foe: [2.6, 0.7, 0], others: [[3.6, -1.4], [1.8, -2.0]],
+    cams: { wide: [[-1.4, 2.2, 8.6, 1.3, 1.2, -0.3], [-3.6, 2.8, 12.0, 1.2, 1.2, -0.3]], foe: [[-0.9, 1.6, 6.2, 1.25, 0.95, 0], [-2.6, 2.0, 8.4, 1.05, 0.95, 0]] } },
+  io: { name: 'Io', glb: '../../assets/3d/characters/Io.glb', anims: '../../assets/3d/anims/Io.anims.json', springs: 'IO_SPRINGS', mod: 'five/fx-io', make: 'makeIoFx', snd: 'IO_SOUNDS', first: 'crescent',
+    foe: [0, 0.7, 2.4], others: [[-1.3, 3.3], [1.4, 3.1]], self: ['win', 'item', 'faint', 'hurt', 'garden', 'revive', 'cradle', 'lunara', 'envoi'],
+    cams: { wide: [[5.2, 2.4, 2.4, 0, 1.1, 1.3], [4.6, 2.9, 8.6, 0, 1.1, 1.2]], foe: [[6.2, 1.6, -0.9, 0, 0.95, 1.25], [8.4, 2.0, -1.4, 0, 0.95, 1.05]] } },
+  pip: { name: 'Pip', glb: '../../assets/3d/characters/Pip.glb', anims: '../../assets/3d/anims/Pip.anims.json', springs: 'PIP_SPRINGS', mod: 'five/fx-pip', make: 'makePipFx', snd: 'PIP_SOUNDS', first: 'battle',
+    foe: [1.15, 0.7, 0], others: [[2.2, -1.2], [1.0, -1.8]], self: ['win', 'item', 'faint', 'hurt', 'hurt_big', 'true_north'],
+    cams: { wide: [[-1.0, 2.0, 6.4, 0.7, 1.1, -0.3], [-2.4, 2.6, 9.0, 0.6, 1.1, -0.3]], foe: [[-0.4, 1.5, 4.6, 0.55, 0.9, 0], [-1.3, 1.9, 6.6, 0.5, 0.9, 0]] } }
+};
+const D = window.__FIVE || {};
+if (D.heroes) for (const k of Object.keys(HEROES)) if (!D.heroes[k]) delete HEROES[k];
+let heroKey = (q.get('hero') || '').toLowerCase(); if (!HEROES[heroKey]) heroKey = Object.keys(HEROES)[0];
+let HERO = HEROES[heroKey];
+const NAMES = { idle: 'Idle', walk: 'Walk', run: 'Run', battle: 'Battle stance', hurt_laugh: 'Hurt (laugh)', hurt_dust: 'Hurt (dust off)', faint: 'Faint', win: 'Win', g_rebuke: 'Gilded Rebuke',
+  taunt_attack: 'Attack Taunt', taunt_heal: 'Heal Taunt', charge_fate: 'Charge & Fate', g_seal: 'Sealed Fate', g_curtain: 'Curtain Call', doom_dance: 'Doom Dance',
+  ill_omen: 'Ill Omen', jest_sparks: 'Jest Sparks', hush: 'Hush', stop: 'Stop', gravity: 'Gravity', royal_reversal: 'Royal Reversal', against_all_odds: 'Against All Odds', last_toll: 'The Last Toll', mirage: 'Mirage',
+  attack: 'Attack', counter: 'Counter', flurry: 'Flurry', ember: 'Ember Edge', tide: 'Tide Edge', starfall: 'Starfall Cut', chart: 'Chart', pilfer: 'Pilfer', true_north: 'True North',
+  jog: 'Jog', defend: 'Defend', hurt: 'Hurt', hurt_big: 'Big hurt', dodge: 'Dodge', item: 'Item', crescent: 'Harvest Crescent',
+  flame: 'Flame Bolt', starbolt: 'Starbolt', tidewhisper: 'Tidewhisper', gale: 'Gale Knot', blades: 'Crescent Blades', briars: 'Nightbloom Briars', rootsnare: 'Rootsnare',
+  mend: 'Lunar Mend', moondew: 'Moondew', remedy: 'Bitter Remedy', moonsteel: 'Moonsteel', harvest: 'Harvest Moon', waxing: 'Waxing Light', moonlight: 'Moonlight', twin_moons: 'Twin Moons',
+  salve: 'Silverleaf Salve', garden: 'Moonflower Garden', garden_moon: 'Garden Beneath the Moon', thorn: 'Thornwake', cradle: 'Bramble Cradle', revive: 'Rootbound Return',
+  guardian: 'Prayer: Elderwood Guardian', lunara: 'Prayer: Lunara', envoi: 'Prayer: Envoi' };
+// phones draw the night sky in her void spells with one layer of stars instead of three (?quality=full or lite to choose)
+const PHONE = (matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600);
+const LITE = q.get('quality') ? q.get('quality') === 'lite' : PHONE;
+setFxQuality({ starLayers: LITE ? 1 : 3 });
+
+const cv = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: !!q.get('still') });
+renderer.setPixelRatio(Math.min(LITE ? 1.5 : 2, window.devicePixelRatio || 1)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const BG = new THREE.Color('#15111c'), FLOOR = new THREE.Color('#2a2236'), FOE = new THREE.Color('#8a8494');
+const scene = new THREE.Scene(); scene.background = BG.clone(); window.__scene = scene;
+scene.add(new THREE.HemisphereLight('#cfc4ff', '#2a2030', 2.2));
+const key = new THREE.DirectionalLight('#fff0dd', 2.4); key.position.set(2, 4, 3); scene.add(key);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 64), new THREE.MeshStandardMaterial({ color: FLOOR, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const foeMat = new THREE.MeshStandardMaterial({ color: FOE, roughness: 0.9 }), foeGeo = new THREE.CylinderGeometry(0.25, 0.3, 1.4, 32);
+const foe = new THREE.Mesh(foeGeo, foeMat); scene.add(foe);
+const others = [0, 1].map(() => { const m = new THREE.Mesh(foeGeo, foeMat); m.visible = false; scene.add(m); return m; });
+const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 60);
+const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 1.5; controls.maxDistance = 14; controls.maxPolarAngle = Math.PI * 0.49;
+
+const msg = document.getElementById('msg');
+async function bytesOf(url, inline) { if (inline) { const b = atob(inline), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; } return (await fetch(url)).arrayBuffer(); }
+const snd = makeSound();
+// one hero at a time on the stage: switching unloads one and loads the other (no page reload: a file opened from a phone's
+// Downloads may not be able to change its own address)
+let hero = null, stage = null, file = null, clips = null, mixer = null, springs = null, fx = null, heroSounds = {}, homeP = [];
+async function loadHero(k) {
+  const H = HEROES[k], inl = (D.heroes && D.heroes[k]) || {};
+  const gltf = await new GLTFLoader().parseAsync(await bytesOf(H.glb, inl.glb), '');
+  const f = inl.anims || await (await fetch(H.anims)).json(), M = await import(H.mod);
+  if (fx) { try { fx.dispose(); } catch (e) { oops('unload', e); } }
+  if (mixer) mixer.stopAllAction(); if (stage) scene.remove(stage);
+  heroKey = k; HERO = H; file = f;
+  hero = gltf.scene; hero.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+  stage = new THREE.Group(); stage.scale.setScalar(1 / (file.scale || 0.61)); stage.add(hero); scene.add(stage);      // the fight draws heroes at Moon Faire's size, so their spell lights keep their numbers
+  homeP = []; hero.traverse((o) => { if (o.isBone) homeP.push([o, o.position.clone()]); });      // where each bone rests (a clip may move a bone a later one leaves alone: his sword)
+  clips = clipsFromFile(THREE, file); mixer = new THREE.AnimationMixer(hero); springs = makeSprings(THREE, hero, SPRINGS[H.springs]);
+  fx = M[H.make]({ hero, scene, camera, clips }); heroSounds = M[H.snd] || {};
+  foe.position.set(...H.foe); H.others.forEach(([x, z], i) => others[i].position.set(x, 0.7, z));
+  for (const b of whoEl.children) b.classList.toggle('on', b.dataset.k === k);
+}
+const whoEl = document.getElementById('who');
+if (Object.keys(HEROES).length < 2) whoEl.style.display = 'none';
+for (const k of Object.keys(HEROES)) { const b = document.createElement('button'); b.textContent = HEROES[k].name; b.dataset.k = k; b.onclick = () => switchHero(k); whoEl.appendChild(b); }
+await loadHero(heroKey);
+msg.remove();
+
+// what the fight tells her, for the moves that need it. charge_fate is not a move: her battle stance while the blows she
+// catches build her charge, Fate builds on her foe and is sealed
+const DEMOS = { charge_fate: { clip: 'battle', dur: 6, keys: [[0, { charge: 0.2, fateK: 0.15, catches: 0 }], [1.2, { charge: 0.55, fateK: 0.5, catches: 1 }], [2.4, { charge: 1, fateK: 1, catches: 3 }], [3.8, { sealed: true }]] } };
+const WIDE = new Set(['taunt_attack', 'taunt_heal', 'g_seal', 'g_curtain', 'charge_fate']), SELF = new Set(['doom_dance', 'against_all_odds']), CROWD = new Set(['g_seal', 'g_curtain']);
+const isSelf = (m) => SELF.has(m) || (HERO.self || []).includes(m);
+function setState(S) {
+  const st = fx.state;
+  if (S.charge != null) st.charge = S.charge; if (S.catches != null) st.catches = S.catches;
+  if (S.fateK != null) st.fates = [{ x: 2.6, y: 0, z: 0, r: 0.3, h: 1.4, k: S.fateK, sealed: false }];
+  if (S.sealed && st.fates[0]) st.fates[0].sealed = true;
+}
+function startState() {
+  const st = fx.state; st.charge = 0; st.catches = 0; st.fates = []; st.others = []; st.friends = [];
+  if (CROWD.has(move)) { setState({ charge: 1, fateK: 1, sealed: true }); st.others = HERO.others.map(([x, z]) => ({ x, z, h: 1.4 })); }
+}
+function stateAt(t0, t1) { const d = DEMOS[move]; if (!d) return; for (const [at, S] of d.keys) if (at > t0 - 1e-6 && at <= t1 + 1e-6) setState(S); }
+
+// the moves, as chips
+const chips = document.getElementById('chips');
+let order = [], move = null;
+function makeChips() {
+  order = Object.keys(file.moves).concat(heroKey === 'kore' && file.moves.battle ? Object.keys(DEMOS) : []);
+  chips.textContent = '';
+  for (const m of order) { const b = document.createElement('button'); b.className = 'chip'; b.textContent = NAMES[m] || m; b.dataset.m = m; b.onclick = () => choose(m); chips.appendChild(b); }
+}
+makeChips();
+move = order.includes(q.get('move')) ? q.get('move') : (order.includes(HERO.first) ? HERO.first : order[0]);
+
+let action = null, t = 0, playing = !q.get('paused'), speed = 1, hold = 0;
+const slider = document.getElementById('t'), timeEl = document.getElementById('time'), playBtn = document.getElementById('play'), slowBtn = document.getElementById('slow'), sndBtn = document.getElementById('snd');
+function clip() { return clips[DEMOS[move] ? DEMOS[move].clip : move]; }
+function dur() { return DEMOS[move] ? DEMOS[move].dur : clip().userData.dur; }
+const looping = () => !!(DEMOS[move] || clip().userData.loop);
+function frameCamera() {
+  const withFoe = (fx.has(move) || !!DEMOS[move]) && !isSelf(move), p = innerWidth < innerHeight;
+  foe.visible = withFoe; others.forEach((o) => { o.visible = CROWD.has(move); });
+  const C = HERO.cams, put = (c) => { camera.position.set(c[0], c[1], c[2]); controls.target.set(c[3], c[4], c[5]); };
+  if (WIDE.has(move)) put(C.wide[p ? 1 : 0]);
+  else if (withFoe) put(C.foe[p ? 1 : 0]);      // her and her foe
+  else if (move === 'walk' || move === 'run') { camera.position.set(3.4, 1.3, 2.2); controls.target.set(0, 0.85, 0); }
+  else if (isSelf(move)) { camera.position.set(1.4, 1.5, p ? 5.6 : 4.4); controls.target.set(0, 1.0, 0); }
+  else { camera.position.set(1.3, 1.25, 3.6); controls.target.set(0, 0.85, 0); }
+  controls.update();
+}
+function step(d) { const t0 = t; mixer.update(d); springs.update(d); stateAt(t0, t0 + d); fx.update(d); t += d; }
+function resetTo(time) {                               // springs and lights depend on what came before: replay from the start
+  mixer.stopAllAction(); hero.traverse((o) => { if (o.isBone) o.quaternion.identity(); }); for (const [b, p] of homeP) b.position.copy(p);
+  const c = clip(); action = mixer.clipAction(c); action.reset(); action.setLoop(looping() ? THREE.LoopRepeat : THREE.LoopOnce); action.clampWhenFinished = true; action.play();
+  springs.reset(); fx.reset(); startState(); if (fx.has(move)) fx.play(move); else fx.stop();
+  mixer.update(0); springs.update(0); t = 0; stateAt(-1, 0); fx.update(0);
+  const STEP = 1 / 60;
+  while (t < time - 1e-6) step(Math.min(STEP, time - t));
+}
+// the sounds of a move, at their moments (only while it plays forward, and only once the sound has been turned on)
+function sounds(t0, t1) {
+  const list = heroSounds[move]; if (!list || !snd.ready || snd.muted) return;
+  for (const [at, name, ...args] of list) if (at >= t0 && at < t1) { try { snd.play(name, ...args); } catch (e) { oops('sound ' + name, e); } }
+}
+function choose(m) {
+  try {
+    move = m; for (const b of chips.children) b.classList.toggle('on', b.dataset.m === m);
+    const u = clip().userData, hits = DEMOS[m] ? [] : u.hits;
+    document.getElementById('name').textContent = HERO.name + ' · ' + (NAMES[m] || m);
+    document.getElementById('nums').textContent = dur().toFixed(1) + ' s' + (looping() ? ' · loops' : '') + (hits.length ? ' · blow lands at ' + (hits[0] * u.dur).toFixed(2) + ' s' : '');
+    document.querySelectorAll('.tick').forEach((e) => e.remove());
+    for (const h of hits) { const e = document.createElement('i'); e.className = 'tick'; e.style.left = 'calc(' + (h * 100).toFixed(2) + '% - 1px)'; slider.parentNode.appendChild(e); }
+    try { const url = new URL(location.href); url.searchParams.set('move', m); url.searchParams.set('hero', heroKey); history.replaceState(null, '', url); } catch (e) {}      // a file opened from a phone's Downloads (content://) may not change its own address
+    frameCamera(); resetTo(0); hold = 0; show();
+    chips.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  } catch (e) { oops(NAMES[m] || m, e); }
+}
+let switching = false;
+async function switchHero(k) {
+  if (switching || k === heroKey) return; switching = true;
+  try { playing = false; await loadHero(k); makeChips(); playing = !q.get('paused'); playBtn.textContent = playing ? '❚❚' : '▶'; choose(order.includes(HERO.first) ? HERO.first : order[0]); }
+  catch (e) { oops('switching hero', e); } finally { switching = false; }
+}
+function show() { const d = dur(); slider.value = Math.round(Math.min(1, (t % d) / d) * 1000); timeEl.textContent = (t % (d + 1e-9)).toFixed(2) + ' s'; }
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? '❚❚' : '▶'; };
+slowBtn.onclick = () => { speed = speed === 1 ? 0.5 : 1; slowBtn.classList.toggle('on', speed !== 1); };
+snd.setMuted(true);
+sndBtn.onclick = () => { try { snd.init(); snd.setMuted(!snd.muted); sndBtn.classList.toggle('on', !snd.muted); } catch (e) { oops('sound', e); } };      // sound starts off: a tap turns it on
+slider.oninput = () => { playing = false; playBtn.textContent = '▶'; try { resetTo(slider.value / 1000 * dur()); } catch (e) { oops('seek', e); } show(); };
+if (!playing) playBtn.textContent = '▶';
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 44 : 34; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+choose(move);
+if (q.get('t')) { try { resetTo(+q.get('t')); } catch (e) { oops('seek', e); } show(); }
+
+// frame rate, for the tests
+const fps = { n: 0, t0: performance.now(), v: 0 }; window.__fps = () => fps.v;
+let last = performance.now();
+const _shk = new THREE.Vector3();
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  try {
+    if (playing && !switching) {
+      const d = dur(), stp = dt * speed;
+      if (!looping() && t >= d) { hold += stp; if (hold > 0.8) { resetTo(0); hold = 0; } }
+      else { const t0 = t; step(stp); sounds(t0, t); if (DEMOS[move] && t >= d) resetTo(0); }
+      show();
+    }
+  } catch (e) { oops(NAMES[move] || move, e); playing = false; playBtn.textContent = '▶'; }
+  // the place round her goes dark for her big spells, and the picture shakes when they land
+  const k = 1 - 0.85 * (fx.dark || 0); scene.background.copy(BG).multiplyScalar(k); floor.material.color.copy(FLOOR).multiplyScalar(k); foeMat.color.copy(FOE).multiplyScalar(k);
+  controls.update();
+  const sh = (fx.shake || 0) * 0.035; _shk.set((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh, 0).applyQuaternion(camera.quaternion); camera.position.add(_shk);
+  try { renderer.render(scene, camera); } catch (e) { oops('drawing', e); }
+  camera.position.sub(_shk);
+  fps.n++; if (now - fps.t0 > 1000) { fps.v = fps.n * 1000 / (now - fps.t0); fps.n = 0; fps.t0 = now; }
+});
+window.__viewerReady = true;
+window.__seek = (time) => { playing = false; playBtn.textContent = '▶'; try { resetTo(time); } catch (e) { oops('seek', e); } show(); };
+window.__choose = (m) => choose(m); window.__view = (c) => { camera.position.set(c[0], c[1], c[2]); controls.target.set(c[3], c[4], c[5]); controls.update(); }; window.__snd = snd; window.__hero = (k) => switchHero(k);
+</script>
+</body>
+</html>

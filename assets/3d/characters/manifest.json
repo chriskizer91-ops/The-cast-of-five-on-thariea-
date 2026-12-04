@@ -11,9 +11,9 @@
   "group": "characters",
   "name": "Pip",
   "file": "Pip.glb",
-  "triangles": 5100,
-  "dense": 1011948,
-  "kb": 1556
+  "triangles": 46398,
+  "dense": 238100,
+  "kb": 2062
  },
  {
   "group": "characters",
@@ -22,5 +22,37 @@
   "triangles": 43566,
   "dense": 286048,
   "kb": 1833
+ },
+ {
+  "group": "characters",
+  "name": "Callisto",
+  "file": "Callisto.glb",
+  "triangles": 46732,
+  "dense": 248867,
+  "kb": 2256
+ },
+ {
+  "group": "characters",
+  "name": "Callisto-Hare",
+  "file": "Callisto-Hare.glb",
+  "triangles": 47837,
+  "dense": 270248,
+  "kb": 2274
+ },
+ {
+  "group": "characters",
+  "name": "Europa",
+  "file": "Europa.glb",
+  "triangles": 46561,
+  "dense": 262800,
+  "kb": 2448
+ },
+ {
+  "group": "characters",
+  "name": "Europa (fox)",
+  "file": "Europa-Fox.glb",
+  "triangles": 34268,
+  "dense": 208158,
+  "kb": 2095
  }
 ]

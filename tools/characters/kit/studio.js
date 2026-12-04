@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../../../lib/three/jsm/loaders/GLTFLoader.js';
 // the character: tools/characters/<name>/<name>.js gives build, tone, MAT, params, skeleton, handFrame and SHEET (its turnaround's layout and paint rules)
 const CNAME = new URLSearchParams(location.search).get('c') || 'io', CDIR = `../${CNAME}/`;
-let buildKore, tone, MAT, params, skeleton, handFrame, SHEET;
+let buildKore, tone, MAT, params, skeleton, handFrame, SHEET, prepare;
 import { layoutAtlas } from './atlas.js';
 import { writeGLB } from './glb.js';
 export const PX = 842;
@@ -22,7 +22,7 @@ const VS = (bake) => `attribute vec2 aTW, aUV, aHT, aDuv, aAt, aPan; attribute v
 varying vec2 vTW, vUV, vHT, vDuv, vPan; varying vec3 vBary, vEdge, vAlt, vP; varying float vMat, vHemW, vGrp, vAO, vLin;
 void main(){ vPan=aPan; vHemW=aInfo.y; vTW=aTW; vUV=aUV; vHT=aHT; vDuv=aDuv; vBary=aBary; vEdge=aEdge; vAlt=aAlt; vMat=aInfo.x; vGrp=aInfo.z; vAO=aAO; vLin=aInfo.w; vP=position;
   ${bake ? 'gl_Position=vec4(aAt*2.0-1.0,0.0,1.0);' : 'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);'} }`;
-const FS = `precision highp float; uniform sampler2D tRamp, tGold, tLut, tVine, tOn, tCross, tSpray; uniform float uMode, uLine, uMottle, uDecal, uGrade, uBake, uAOk, uRows, uGoldRow;
+const FS = `precision highp float; uniform sampler2D tRamp, tGold, tLut, tVine, tOn, tCross, tSpray, tPatch; uniform float uPatch; uniform vec4 uPatchG; uniform float uMode, uLine, uMottle, uDecal, uGrade, uBake, uAOk, uRows, uGoldRow;
 uniform float uWS[${NG}];
 varying vec2 vTW, vUV, vHT, vDuv, vPan; varying vec3 vBary, vEdge, vAlt, vP; varying float vMat, vHemW, vGrp, vAO, vLin;
 float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -33,12 +33,16 @@ void main(){
   bool lin = vLin > 0.5 || (uBake < 0.5 && !gl_FrontFacing);
   if (uMode > 1.5 && uMode < 2.5) { gl_FragColor = vec4(1.0); return; }                              // silhouette
   if (uMode > 3.5 && uMode < 4.5) { gl_FragColor = vec4((gi * 4.0 + 2.0) / 255.0, lin ? 1.0 : 0.0, 0.0, 1.0); return; }   // part id
+  // opt-in (SHEET.patch, Europa): the patchwork's colour blocks read per pixel from a label picture projected from the sheet, as the gold is,
+  // so the seams are the art's straight cuts instead of following the facets
+  if (uPatch > 0.5 && mat == 17 && !lin && vDuv.x > -1.0) { float pk = floor(texture2D(tPatch, vDuv).r * 255.0 / 40.0 + 0.5);
+    float pg = pk < 0.5 ? -1.0 : pk < 1.5 ? uPatchG.x : pk < 2.5 ? uPatchG.y : pk < 3.5 ? uPatchG.z : uPatchG.w; if (pg > -0.5) gi = pg; }
   bool cloth = mat == 0 || mat == 8 || mat == 9 || mat == 17;   // 17: cloth without the gold hem line (Io's ruffles)
   if (uMode > 4.5) { float e = cloth && !lin ? 1.0 - smoothstep(1.0, 2.5, vHT.x) : 0.0; gl_FragColor = vec4(vec3(e), 1.0); return; }  // hem lines only
   // 1. the small triangles painted inside every facet
   vec2 q = vUV / 17.0; q = vec2(q.x - q.y * 0.57735, q.y * 1.1547); vec2 c = floor(q), fr = fract(q); float tri = h21(c + (fr.x + fr.y > 1.0 ? 7.31 : 0.0));
   float tri2 = h21(floor(q * 0.5) + 3.1);
-  float mk = (cloth || mat == 1) ? uMottle : (mat == 4 || mat >= 10) ? uMottle * 0.6 : mat == 3 ? uMottle * 0.15 : 0.0;
+  float mk = (cloth || mat == 1) ? uMottle : (mat == 4 || (mat >= 10 && mat < 20)) ? uMottle * 0.6 : mat == 3 ? uMottle * 0.15 : 0.0;
   t += (tri - 0.5) * mk + (tri2 - 0.5) * mk * 0.6; w += (h21(c * 1.7 + 2.0) - 0.5) * mk * 0.9;
   // 2. a light line on every ridge, a faint one on the other facet edges
   vec3 d = vBary * vAlt; float ln = 0.0;
@@ -110,7 +114,7 @@ function geometry(S, layout, groups) {
 // ---------------------------------------------------------------- uniforms, ramps, LUT
 const lutData = new Uint8Array(256 * NG * 4); const tLut = new THREE.DataTexture(lutData, 256, NG, THREE.RGBAFormat); tLut.minFilter = tLut.magFilter = THREE.LinearFilter; tLut.needsUpdate = true;
 const onData = new Uint8Array(NG * 4).fill(255); const tOn = new THREE.DataTexture(onData, NG, 1, THREE.RGBAFormat); tOn.needsUpdate = true;
-const U = { tRamp: { value: null }, tGold: { value: null }, tVine: { value: null }, tCross: { value: null }, tSpray: { value: null }, tLut: { value: tLut }, tOn: { value: tOn }, uMode: { value: 0 }, uLine: { value: 1.5 }, uMottle: { value: 0.1 }, uDecal: { value: 1 }, uGrade: { value: 0 }, uBake: { value: 0 }, uAOk: { value: 0.45 }, uRows: { value: 1 }, uGoldRow: { value: 0 }, uWS: { value: new Array(NG).fill(0) } };
+const U = { tPatch: { value: null }, uPatch: { value: 0 }, uPatchG: { value: new THREE.Vector4(-1, -1, -1, -1) }, tRamp: { value: null }, tGold: { value: null }, tVine: { value: null }, tCross: { value: null }, tSpray: { value: null }, tLut: { value: tLut }, tOn: { value: tOn }, uMode: { value: 0 }, uLine: { value: 1.5 }, uMottle: { value: 0.1 }, uDecal: { value: 1 }, uGrade: { value: 0 }, uBake: { value: 0 }, uAOk: { value: 0.45 }, uRows: { value: 1 }, uGoldRow: { value: 0 }, uWS: { value: new Array(NG).fill(0) } };
 for (let g = 0; g < NG; g++) for (let b = 0; b < 256; b++) { lutData[(g * 256 + b) * 4] = b; lutData[(g * 256 + b) * 4 + 1] = b; lutData[(g * 256 + b) * 4 + 3] = 255; }
 function setOn(list) { for (let g = 0; g < NG; g++) onData[g * 4] = !list || list.includes(g) ? 255 : 0; tOn.needsUpdate = true; }
 function rampTexture(groups, R0) {
@@ -130,8 +134,10 @@ let meshLo = null, meshHi = null, meshTex = null;
 function setMesh(which, geo) { const s = scenes[which]; s.clear(); const m = new THREE.Mesh(geo, mkMat(false)); m.frustumCulled = false; s.add(m); return m; }
 
 window.init = async (o = {}) => {
-  ({ build: buildKore, tone, MAT, params, skeleton, handFrame, SHEET } = await import(`${CDIR}${CNAME}.js`));
-  U.tGold.value = await loadTex(CDIR + 'out/gold_stencil4x.png'); U.tVine.value = await loadTex(CDIR + 'out/vine_stamp.png', { repeat: true }); U.tCross.value = await loadTex(CDIR + 'out/cross_stamp.png', { repeat: true }); U.tSpray.value = await loadTex(CDIR + 'out/spray_stamp.png');
+  ({ build: buildKore, tone, MAT, params, skeleton, handFrame, SHEET, prepare } = await import(`${CDIR}${CNAME}.js`));
+  if (prepare) await prepare(CDIR);   // a character may read its own extra files first (Pip: the art's fur colours)
+  U.tGold.value = await loadTex(CDIR + 'out/gold_stencil4x.png');
+  if (SHEET.patch) { U.tPatch.value = await loadTex(CDIR + SHEET.patch.tex); U.tPatch.value.minFilter = U.tPatch.value.magFilter = THREE.NearestFilter; U.uPatch.value = 1; } else U.tPatch.value = U.tGold.value; U.tVine.value = await loadTex(CDIR + 'out/vine_stamp.png', { repeat: true }); U.tCross.value = await loadTex(CDIR + 'out/cross_stamp.png', { repeat: true }); U.tSpray.value = await loadTex(CDIR + 'out/spray_stamp.png');
   ST.ramps = await (await fetch(CDIR + 'out/ramps.json', { cache: 'no-store' })).json();
   let meas = null; try { meas = await (await fetch(CDIR + 'measure.json', { cache: 'no-store' })).json(); } catch (e) {}
   ST.P = params(meas && meas.fit); return { fit: !!meas };
@@ -142,6 +148,7 @@ window.build = (o = {}) => {
   ST.LO = buildKore({ P: ST.P, chin: o.chin ?? true, only: o.only });
   const names = []; for (const t of ST.LO.T) if (!names.includes(t.f.grp)) names.push(t.f.grp);
   ST.groups = new Map(names.map((n, i) => [n, i])); rampTexture(ST.groups, ST.ramps);
+  if (SHEET.patch) U.uPatchG.value.set(...SHEET.patch.groups.map(n => ST.groups.get(n) ?? -1));
   ST.layout = o.atlas === false ? null : layoutAtlas(ST.LO, o.size || 4096, 6);
   meshLo = setMesh('lo', geometry(ST.LO, ST.layout, ST.groups));
   let hi = null;
@@ -316,7 +323,28 @@ window.loadGLB = async (url) => {
   ST.glb = root; return { tris, skinned, bones, unlit: (() => { let u = false; root.traverse(o => { if (o.isMesh && o.material.isMeshBasicMaterial) u = true; }); return u; })() };
 };
 // pose a bone of the loaded GLB (for the rig proof): rotations in radians about x, y, z
-window.pose = (list) => { const byName = {}; ST.glb.traverse(o => { if (o.isBone) byName[o.name] = o; }); for (const [n, rx, ry, rz] of list) { const b = byName[n]; if (b) b.rotation.set(rx, ry, rz); } ST.glb.updateMatrixWorld(true); return Object.keys(byName).length; };
+// an entry [name, 'w', angle] turns the bone about the hand's own width axis (a finger curl); on the right hand the axis is mirrored and the angle reversed
+window.pose = (list) => { const byName = {}; ST.glb.traverse(o => { if (o.isBone) byName[o.name] = o; });
+  for (const e of list) { const b = byName[e[0]]; if (!b) continue;
+    if (e[1] === 'w') { const w = handFrame(ST.P).w.clone(), R = /_R$/.test(e[0]); if (R) w.x = -w.x; b.quaternion.setFromAxisAngle(w.normalize(), R ? -e[2] : e[2]); }
+    else b.rotation.set(e[1], e[2], e[3]); }
+  ST.glb.updateMatrixWorld(true); return Object.keys(byName).length; };
+// hold a weapon: its file is a flat picture of the weapon (x, y in the picture's plane, blade toward +x +y); o.grip = the handle's middle and o.axis = the blade's direction in the picture's
+// own units. The handle goes through the grip bone across the palm, the blade out past the thumb, the flat of the blade facing the palm.
+let held = null;
+window.attach = async (o) => {
+  if (held) { held.parent && held.parent.remove(held); held = null; } if (!o) return 0;
+  const g = await new GLTFLoader().loadAsync(o.url + '?' + Date.now()); const bone = (() => { let b = null; ST.glb.traverse(x => { if (x.isBone && x.name === o.bone) b = x; }); return b; })(); if (!bone) return -1;
+  const f = handFrame(ST.P), R = /_R$/.test(o.bone), mir = v => R ? new THREE.Vector3(-v.x, v.y, v.z) : v.clone();
+  const w = mir(f.w).normalize(), n = mir(f.n).normalize(), bw = new THREE.Vector3().crossVectors(n, w).normalize();
+  const a = new THREE.Vector3(o.axis[0], o.axis[1], 0).normalize(), b2 = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 0, 1), a);
+  const Mw = new THREE.Matrix4().makeBasis(a, b2, new THREE.Vector3(0, 0, 1)), Mt = new THREE.Matrix4().makeBasis(w, bw, n), Rm = Mt.multiply(Mw.invert());
+  const root = g.scene; root.traverse(x => { if (x.isMesh) x.frustumCulled = false; });
+  const holder = new THREE.Group(); holder.add(root); root.scale.setScalar(o.scale); root.position.set(-o.grip[0] * o.scale, -o.grip[1] * o.scale, 0);
+  const pivot = new THREE.Group(); pivot.quaternion.setFromRotationMatrix(Rm); pivot.add(holder);
+  // the bone's own scale is the figure's (the root is scaled to sheet pixels); a weapon's numbers are in the figure's units
+  bone.add(pivot); held = pivot; ST.glb.updateMatrixWorld(true); return 1;
+};
 window.handInfo = () => { const f = handFrame(ST.P); return { wr: f.wr.toArray(), d: f.d.toArray() }; };
 window.READY = true;
 

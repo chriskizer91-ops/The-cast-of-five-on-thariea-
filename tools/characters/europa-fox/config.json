@@ -1,0 +1,43 @@
+{
+ "name": "Europa (fox)",
+ "file": "Europa-Fox",
+ "form": "fox",
+ "turnaround": "turnarounds/Europa-Fox-Turnaround.png",
+ "portrait": "portraits/Europa-Fox-Portrait.png",
+ "CX": {"front": 381, "side": 855, "back": 1400},
+ "ground": 866,
+ "W": 1774,
+ "H": 887,
+ "docs": "docs/europa/v1",
+ "viewerIndex": 4,
+ "cutscene": false,
+ "versions": [["v1", "Europa-Fox.glb"]],
+ "close": [
+  ["head", "front", -120, 120, 660, 862],
+  ["headS", "side", -130, 130, 660, 862],
+  ["headB", "back", -120, 120, 660, 862],
+  ["handF", "front", 130, 230, 360, 500],
+  ["handS", "side", -50, 80, 360, 500],
+  ["handB", "back", 130, 230, 360, 500],
+  ["boot", "front", 0, 130, 0, 180],
+  ["bootS", "side", -120, 80, 0, 180],
+  ["bootsF", "front", -135, 135, -6, 190],
+  ["bootsS", "side", -140, 120, -6, 190],
+  ["bootsB", "back", -135, 135, -6, 190],
+  ["tailF", "front", -240, -40, 160, 520],
+  ["tailS", "side", 20, 240, 180, 540],
+  ["tailB", "back", -130, 130, 150, 540],
+  ["chest", "front", -150, 150, 440, 700],
+  ["face", "front", -60, 60, 690, 800]
+ ],
+ "faceBox": {"x0": -80, "x1": 80, "y0": 680, "y1": 860},
+ "bootShot": {"target": [62, 75, 20], "dist": 1000, "fov": 15},
+ "headShot": {"target": [0, 765, 10], "dist": 1150, "fov": 15},
+ "tailShot": {"target": [-60, 360, -140], "dist": 1500, "fov": 15},
+ "turnTarget": [0, 430, 0],
+ "portraitCrop": [0, 1254, 0, 1254],
+ "poses": [
+  ["pose1", [["upperArm_L", 0, 0, 0.8], ["upperArm_R", 0, 0, -0.8], ["lowerArm_L", 0, 0, 0.5], ["head", 0, 0.45, 0], ["ear_L", -0.3, 0, 0], ["tail1", 0.25, 0.5, 0], ["tail2", 0.25, 0.4, 0], ["tail3", 0.2, 0.35, 0], ["skirtABack", -0.15, 0, 0], ["thigh_R", -0.5, 0, 0], ["shin_R", 0.6, 0, 0]], {"yaw": 0.6, "pitch": 0.1}],
+  ["pose2", [["upperArm_R", -1.1, 0, -0.35], ["lowerArm_R", -0.5, 0, 0], ["fingers_R", "w", -1.25], ["fingersTip_R", "w", -1.1], ["thumb_R", "w", -0.6], ["head", 0, -0.3, 0], ["tail1", 0, -0.4, 0], ["tail2", 0, -0.3, 0], ["thigh_L", -0.35, 0, 0], ["shin_L", 0.3, 0, 0]], {"yaw": -0.9, "pitch": 0.1}]
+ ]
+}

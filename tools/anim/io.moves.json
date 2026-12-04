@@ -1,0 +1,1481 @@
+[
+ {
+  "name": "idle",
+  "label": "idle: breathing, 4 s loop",
+  "src": "idle",
+  "dur": 4,
+  "loop": "crossfade",
+  "sample": {
+   "kind": "loop",
+   "src": "idle"
+  },
+  "strip": {
+   "times": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "walk",
+  "label": "walk, 1.12 s stride loop",
+  "src": "walk",
+  "dur": 1.12,
+  "loop": "close",
+  "sample": {
+   "kind": "loop",
+   "src": "walk",
+   "warm": 240
+  },
+  "strip": {
+   "times": [
+    0,
+    0.28,
+    0.56,
+    0.84
+   ],
+   "cam": {
+    "pos": [
+     2.9,
+     1.15,
+     0.7
+    ],
+    "look": [
+     0,
+     0.88,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "jog",
+  "label": "jog, 0.72 s stride loop",
+  "src": "jog",
+  "dur": 0.72,
+  "loop": "close",
+  "sample": {
+   "kind": "loop",
+   "src": "jog",
+   "warm": 300
+  },
+  "strip": {
+   "times": [
+    0,
+    0.18,
+    0.36,
+    0.54
+   ],
+   "cam": {
+    "pos": [
+     2.9,
+     1.15,
+     0.7
+    ],
+    "look": [
+     0,
+     0.88,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "battle",
+  "label": "battle stance: her guard, loosened (no shield), 4 s loop",
+  "src": "e_guard + idle",
+  "dur": 4,
+  "loop": "crossfade",
+  "sample": {
+   "kind": "loop",
+   "src": "e_guard",
+   "warm": 120,
+   "book": false,
+   "mix": {
+    "src": "idle",
+    "w": 0.4,
+    "book": false
+   }
+  },
+  "strip": {
+   "times": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "defend",
+  "label": "defend: her guard, the book held to her, the shield",
+  "src": "e_guard",
+  "dur": 1.2,
+  "hold": true,
+  "sample": {
+   "kind": "move",
+   "src": "e_guard",
+   "dur": 1.2
+  },
+  "strip": {
+   "times": [
+    0.1,
+    0.3,
+    0.6,
+    1.2
+   ],
+   "cam": {
+    "pos": [
+     1.9,
+     1.3,
+     3.4
+    ],
+    "look": [
+     0,
+     0.95,
+     0.3
+    ],
+    "fov": 40
+   },
+   "w": 460,
+   "h": 540,
+   "scale": 0.62,
+   "fx": true
+  }
+ },
+ {
+  "name": "hurt",
+  "label": "hurt: staggers back, a hand to her hat",
+  "src": "hit",
+  "sample": {
+   "kind": "move",
+   "src": "hit",
+   "book": false
+  },
+  "strip": {
+   "times": [
+    0.1,
+    0.3,
+    0.7,
+    1.2
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "fx": true
+  }
+ },
+ {
+  "name": "faint",
+  "label": "faint: down on her hip, her hat falls beside her",
+  "src": "down (held at 4.2 s)",
+  "dur": 4.2,
+  "hold": true,
+  "sample": {
+   "kind": "move",
+   "src": "down",
+   "dur": 4.2,
+   "book": false
+  },
+  "strip": {
+   "times": [
+    0.5,
+    1.0,
+    1.6,
+    4.2
+   ],
+   "cam": {
+    "pos": [
+     1.6,
+     1.3,
+     3.2
+    ],
+    "look": [
+     -0.1,
+     0.55,
+     0.1
+    ],
+    "fov": 40
+   },
+   "w": 460,
+   "h": 540,
+   "scale": 0.62,
+   "fx": true
+  }
+ },
+ {
+  "name": "win",
+  "label": "win: the book snapped shut with a puff of dust, then a tip of the hat",
+  "src": "win",
+  "hitsS": [
+   1.05
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "win"
+  },
+  "strip": {
+   "times": [
+    0.6,
+    1.1,
+    2.1,
+    3.2
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "fx": true
+  }
+ },
+ {
+  "name": "dodge",
+  "label": "dodge: Callisto's dodge, at Io's size",
+  "src": "Callisto: dodge",
+  "sample": {
+   "kind": "ranger",
+   "src": "dodge"
+  },
+  "strip": {
+   "times": [
+    0.1,
+    0.25,
+    0.5,
+    0.9
+   ],
+   "cam": {
+    "pos": [
+     0.6,
+     1.2,
+     3.4
+    ],
+    "look": [
+     -0.2,
+     0.85,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62
+  }
+ },
+ {
+  "name": "item",
+  "label": "item: she kneels, picks a sprig and smells it (herb, played 2.4 times as fast)",
+  "src": "herb (x2.4)",
+  "hitsS": [
+   1.25
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "herb",
+   "speed": 2.4,
+   "book": false
+  },
+  "strip": {
+   "times": [
+    0.3,
+    0.7,
+    1.25,
+    1.8
+   ],
+   "cam": {
+    "pos": [
+     1.25,
+     1.2,
+     2.9
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 40
+   },
+   "w": 420,
+   "h": 540,
+   "scale": 0.62,
+   "fx": true
+  }
+ },
+ {
+  "name": "crescent",
+  "label": "Harvest Crescent: the sickle unfolds from her pendant; the crescent of light flies to the foe",
+  "src": "crescent",
+  "hitsS": [
+   2.38
+  ],
+  "cuesS": [
+   1.1
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "crescent"
+  },
+  "strip": [
+   {
+    "times": [
+     1.0,
+     1.5,
+     2.1,
+     2.42
+    ],
+    "foe": true,
+    "fx": true,
+    "cam": {
+     "pos": [
+      3.4,
+      1.5,
+      2.2
+     ],
+     "look": [
+      0,
+      0.95,
+      1.2
+     ],
+     "fov": 42
+    },
+    "w": 560,
+    "h": 540,
+    "scale": 0.5
+   },
+   {
+    "times": [
+     0.98,
+     1.06,
+     1.14,
+     1.4
+    ],
+    "fx": true,
+    "cam": {
+     "pos": [
+      0.9,
+      1.35,
+      1.6
+     ],
+     "look": [
+      -0.05,
+      1.05,
+      0.1
+     ],
+     "fov": 38
+    },
+    "w": 420,
+    "h": 460,
+    "scale": 0.62,
+    "file": "io-crescent-sickle.png",
+    "title": "Io: Harvest Crescent, close: the sickle unfolds from her moon pendant onto her hand"
+   }
+  ]
+ },
+ {
+  "name": "flame",
+  "label": "Flame Bolt: violet witchfire gathers in her palm and she throws it overhand",
+  "src": "e_throw",
+  "hitsS": [
+   1.1
+  ],
+  "cuesS": [
+   0.6
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_throw"
+  },
+  "strip": {
+   "times": [
+    0.35,
+    0.62,
+    0.85,
+    1.12
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     4.6,
+     1.6,
+     1.0
+    ],
+    "look": [
+     0,
+     1.0,
+     1.3
+    ],
+    "fov": 44
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "flame"
+  }
+ },
+ {
+  "name": "starbolt",
+  "label": "Starbolt: a spinning star of pale gold, thrown overhand, bursting into star sparks",
+  "src": "e_throw",
+  "hitsS": [
+   1.1
+  ],
+  "cuesS": [
+   0.6
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_throw"
+  },
+  "strip": {
+   "times": [
+    0.35,
+    0.62,
+    0.85,
+    1.12
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     4.6,
+     1.6,
+     1.0
+    ],
+    "look": [
+     0,
+     1.0,
+     1.3
+    ],
+    "fov": 44
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "tidewhisper",
+  "label": "Tidewhisper: a low ball of sea-blue water that splashes up round the foe",
+  "src": "e_throw",
+  "hitsS": [
+   1.15
+  ],
+  "cuesS": [
+   0.6
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_throw"
+  },
+  "strip": {
+   "times": [
+    0.35,
+    0.62,
+    0.9,
+    1.2
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     4.6,
+     1.6,
+     1.0
+    ],
+    "look": [
+     0,
+     1.0,
+     1.3
+    ],
+    "fov": 44
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "gale",
+  "label": "Gale Knot: a pale green knot of wind that unwinds round the foe in a whirl",
+  "src": "e_throw",
+  "hitsS": [
+   1.05
+  ],
+  "cuesS": [
+   0.6
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_throw"
+  },
+  "strip": {
+   "times": [
+    0.35,
+    0.62,
+    0.85,
+    1.12
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     4.6,
+     1.6,
+     1.0
+    ],
+    "look": [
+     0,
+     1.0,
+     1.3
+    ],
+    "fov": 44
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "blades",
+  "label": "Crescent Blades: five blades of moonlight gather round her and fly one after another",
+  "src": "e_raise",
+  "hitsS": [
+   1.7,
+   1.83,
+   1.96,
+   2.09,
+   2.22
+  ],
+  "cuesS": [
+   0.55,
+   1.38
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_raise"
+  },
+  "strip": {
+   "times": [
+    0.8,
+    1.35,
+    1.6,
+    1.9
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "blades"
+  }
+ },
+ {
+  "name": "briars",
+  "label": "Nightbloom Briars: violet briars burst up round the foe and grip",
+  "src": "e_grasp",
+  "hitsS": [
+   1.15
+  ],
+  "cuesS": [
+   0.5
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_grasp"
+  },
+  "strip": {
+   "times": [
+    0.45,
+    0.8,
+    1.15,
+    1.5
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "briars"
+  }
+ },
+ {
+  "name": "rootsnare",
+  "label": "Rootsnare: roots of living wood burst up round the foe and bind it",
+  "src": "e_grasp",
+  "hitsS": [
+   1.15
+  ],
+  "cuesS": [
+   0.5
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_grasp"
+  },
+  "strip": {
+   "times": [
+    0.45,
+    0.8,
+    1.15,
+    1.5
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "mend",
+  "label": "Lunar Mend: green-white light rises round a friend (the grey stand-in)",
+  "src": "e_bless",
+  "hitsS": [
+   1.5
+  ],
+  "cuesS": [
+   0.5,
+   0.95
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_bless"
+  },
+  "strip": {
+   "times": [
+    0.5,
+    1.0,
+    1.5,
+    1.75
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "mend",
+   "friend": true
+  }
+ },
+ {
+  "name": "moondew",
+  "label": "Moondew: silver dew gathers over a friend and falls on them",
+  "src": "e_bless",
+  "hitsS": [
+   1.5
+  ],
+  "cuesS": [
+   0.5,
+   0.95
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_bless"
+  },
+  "strip": {
+   "times": [
+    0.5,
+    1.0,
+    1.5,
+    1.75
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none",
+   "friend": true
+  }
+ },
+ {
+  "name": "remedy",
+  "label": "Bitter Remedy: a bitter green smoke that clears into gold-green light on a friend",
+  "src": "e_bless",
+  "hitsS": [
+   1.5
+  ],
+  "cuesS": [
+   0.5,
+   0.95
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_bless"
+  },
+  "strip": {
+   "times": [
+    0.5,
+    1.0,
+    1.5,
+    1.75
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none",
+   "friend": true
+  }
+ },
+ {
+  "name": "moonsteel",
+  "label": "Moonsteel: a silver crescent forms in her palm and sinks into a friend's sword",
+  "src": "e_bless",
+  "hitsS": [
+   1.5
+  ],
+  "cuesS": [
+   0.5,
+   0.95
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_bless"
+  },
+  "strip": {
+   "times": [
+    0.75,
+    1.1,
+    1.5,
+    1.9
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "moonsteel",
+   "friend": true
+  }
+ },
+ {
+  "name": "harvest",
+  "label": "Harvest Moon: a warm low moon swells over her palm and sinks into a friend",
+  "src": "e_bless",
+  "hitsS": [
+   1.6
+  ],
+  "cuesS": [
+   0.5,
+   0.95
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_bless"
+  },
+  "strip": {
+   "times": [
+    0.75,
+    1.1,
+    1.6,
+    1.95
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.4,
+     1.5,
+     2.2
+    ],
+    "look": [
+     0,
+     0.95,
+     1.2
+    ],
+    "fov": 42
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "harvest",
+   "friend": true
+  }
+ },
+ {
+  "name": "waxing",
+  "label": "Waxing Light: a moon waxes over them both and its light falls on them",
+  "src": "e_sky",
+  "hitsS": [
+   1.9
+  ],
+  "cuesS": [
+   0.75
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_sky"
+  },
+  "strip": {
+   "times": [
+    0.8,
+    1.4,
+    1.95,
+    2.4
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.6,
+     1.7,
+     1.6
+    ],
+    "look": [
+     0,
+     1.35,
+     0.8
+    ],
+    "fov": 46
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "waxing",
+   "friend": true
+  }
+ },
+ {
+  "name": "moonlight",
+  "label": "Moonlight: she gathers the moon and brings its beam down on the foe in three blows",
+  "src": "e_moon",
+  "hitsS": [
+   2.0,
+   2.3,
+   2.6
+  ],
+  "cuesS": [
+   0.6,
+   1.6
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_moon"
+  },
+  "strip": {
+   "times": [
+    0.8,
+    1.7,
+    2.05,
+    2.6
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.6,
+     1.7,
+     1.9
+    ],
+    "look": [
+     0,
+     1.2,
+     1.2
+    ],
+    "fov": 46
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "moonlight"
+  }
+ },
+ {
+  "name": "twin_moons",
+  "label": "Twin Moons, her Hour: two moons rise, silver and green, then a full moon falls on the foe",
+  "src": "e_sky + e_moon",
+  "hitsS": [
+   4.8,
+   5.1,
+   5.4
+  ],
+  "cuesS": [
+   0.75,
+   3.4,
+   4.4
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_sky",
+   "then": "e_moon"
+  },
+  "strip": {
+   "times": [
+    1.3,
+    2.4,
+    4.3,
+    4.85
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.8,
+     1.8,
+     1.7
+    ],
+    "look": [
+     0,
+     1.35,
+     1.0
+    ],
+    "fov": 48
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "twin"
+  }
+ },
+ {
+  "name": "salve",
+  "label": "Silverleaf Salve: a leaf over her palm becomes a ribbon of light round her friend",
+  "src": "salve",
+  "hitsS": [
+   5.4
+  ],
+  "cuesS": [
+   2.4
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "salve"
+  },
+  "strip": {
+   "times": [
+    1.6,
+    2.8,
+    4.5,
+    5.6
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.2,
+     1.5,
+     1.6
+    ],
+    "look": [
+     0,
+     1.0,
+     0.7
+    ],
+    "fov": 44
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "guardian",
+  "label": "Prayer: the Elderwood Guardian: a seed becomes a stag of living wood that charges",
+  "src": "guardian",
+  "hitsS": [
+   13.02
+  ],
+  "cuesS": [
+   7.0,
+   11.6
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "guardian"
+  },
+  "strip": {
+   "times": [
+    2.0,
+    6.6,
+    10.6,
+    12.9
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     -4.2,
+     2.2,
+     1.4
+    ],
+    "look": [
+     -0.3,
+     0.9,
+     0.3
+    ],
+    "fov": 52
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "garden",
+  "label": "Moonflower Garden: seeds fly out, and twelve white flowers open like small moons",
+  "src": "garden",
+  "hitsS": [
+   7.5
+  ],
+  "cuesS": [
+   3.5
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "garden"
+  },
+  "strip": {
+   "times": [
+    1.5,
+    3.0,
+    6.4,
+    8.6
+   ],
+   "foe": false,
+   "fx": true,
+   "cam": {
+    "pos": [
+     0.9,
+     2.7,
+     4.2
+    ],
+    "look": [
+     0,
+     0.45,
+     0
+    ],
+    "fov": 50
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "garden_moon",
+  "label": "Garden Beneath the Moon: her garden, then her Moonlight on the foe",
+  "src": "garden + e_moon",
+  "hitsS": [
+   7.5,
+   14.4,
+   14.7,
+   15.0
+  ],
+  "cuesS": [
+   3.5,
+   13.0,
+   14.0
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "garden",
+   "then": "e_moon"
+  },
+  "strip": {
+   "times": [
+    3.0,
+    8.6,
+    13.3,
+    14.45
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     4.6,
+     2.1,
+     1.6
+    ],
+    "look": [
+     0,
+     0.8,
+     1.0
+    ],
+    "fov": 52
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "gardenmoon"
+  }
+ },
+ {
+  "name": "thorn",
+  "label": "Thornwake: her dagger in violet witchfire, a crack to the foe, and a briar closing on it",
+  "src": "thorn",
+  "hitsS": [
+   2.62
+  ],
+  "cuesS": [
+   1.8
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "thorn"
+  },
+  "strip": {
+   "times": [
+    1.5,
+    2.7,
+    3.7,
+    5.0
+   ],
+   "foe": true,
+   "fx": true,
+   "cam": {
+    "pos": [
+     4.6,
+     1.6,
+     1.1
+    ],
+    "look": [
+     0,
+     0.9,
+     1.3
+    ],
+    "fov": 44
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "revive",
+  "label": "Rootbound Return: a seed on a fallen friend; roots of light trace them, flowers open, and they sit up",
+  "src": "revive",
+  "hitsS": [
+   6.4
+  ],
+  "cuesS": [
+   3.0
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "revive"
+  },
+  "strip": {
+   "times": [
+    1.6,
+    3.8,
+    5.6,
+    7.2
+   ],
+   "foe": false,
+   "fx": true,
+   "cam": {
+    "pos": [
+     -2.5,
+     1.9,
+     1.3
+    ],
+    "look": [
+     -0.35,
+     0.35,
+     -0.05
+    ],
+    "fov": 46
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "cradle",
+  "label": "Bramble Cradle: a dome of living branches grows round her; blows bounce off it as sparks",
+  "src": "cradle",
+  "hitsS": [
+   2.9,
+   3.5,
+   4.1
+  ],
+  "cuesS": [
+   0.6
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "cradle"
+  },
+  "strip": {
+   "times": [
+    1.2,
+    2.2,
+    2.95,
+    4.15
+   ],
+   "foe": false,
+   "fx": true,
+   "cam": {
+    "pos": [
+     3.3,
+     1.8,
+     3.3
+    ],
+    "look": [
+     0,
+     1.0,
+     0
+    ],
+    "fov": 48
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "lunara",
+  "label": "Prayer: Lunara (for now): her sky cast and a column of silver light; the summon itself comes later",
+  "src": "e_sky",
+  "hitsS": [
+   1.9
+  ],
+  "cuesS": [
+   0.75
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_sky"
+  },
+  "strip": {
+   "times": [
+    0.5,
+    1.2,
+    1.9,
+    2.5
+   ],
+   "foe": false,
+   "fx": true,
+   "cam": {
+    "pos": [
+     1.8,
+     1.4,
+     3.4
+    ],
+    "look": [
+     0,
+     1.1,
+     0
+    ],
+    "fov": 46
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ },
+ {
+  "name": "envoi",
+  "label": "Prayer: Envoi (for now): her sky cast and a column of warm light; the summon itself comes later",
+  "src": "e_sky",
+  "hitsS": [
+   1.9
+  ],
+  "cuesS": [
+   0.75
+  ],
+  "sample": {
+   "kind": "move",
+   "src": "e_sky"
+  },
+  "strip": {
+   "times": [
+    0.5,
+    1.2,
+    1.9,
+    2.5
+   ],
+   "foe": false,
+   "fx": true,
+   "cam": {
+    "pos": [
+     1.8,
+     1.4,
+     3.4
+    ],
+    "look": [
+     0,
+     1.1,
+     0
+    ],
+    "fov": 46
+   },
+   "w": 560,
+   "h": 540,
+   "scale": 0.5,
+   "stage": "none"
+  }
+ }
+]

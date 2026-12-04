@@ -3,6 +3,12 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 4, 2026 (later)
+- **Fable 5.2 does the 3D models from now on; this session does the levels and the rest of the game** (Chris): "I
+  think we have to let Fable 5.2 do the 3D models for the faces and the bodies and we should do the levels and all the
+  rest of the game." The model work order is `docs/slips/models.md`.
+- **Paused after Europa's and Callisto's second pass** (Chris: "let's pause when that finishes up"). Both forms of each
+  are saved as v1 (second pass), with their known faults listed in `docs/slips/models.md`.
 ## December 3, 2026 (who leads, and the fight)
 Chris: "the jester witch kore is in my mind the most main character with IO being secondary and then the rest is
 supporting party." Kore is the tank: "she takes the hits", "a high HP", most of her attacks "mid-tier" but "the
@@ -54,6 +60,28 @@ Chris went through Claude's story calls one at a time.
 - **The enemy: the Gnaw is open for discussion** (Chris picked "Let's talk").
 
 ## December 4, 2026
+- **Pip v4: one tiny pass on his eyes** (Chris): "can we do one tiny pass on Pip's face making his eyes look not
+  aggressive but less circular. He looks kind of terrified... I think we need to give his eyes a little more of a like
+  predator touch, and if that's easy to do without messing anything else up then we can continue on to the rest of the
+  party." Done: almond eyes tilted up at the outer corner, a lowered upper lid, a narrow fox pupil. Nothing else changed
+  (same rig, same 46,398 triangles, same moves). Proofs in `docs/pip/v4/`; v3 kept as `old/Pip-v3.glb`.
+- **Next: the rest of the party** (Europa and Callisto), per the same message.
+- **Pip v3 is approved for now** (Chris): "Yeah, Pip is good enough for now." `assets/3d/characters/Pip.glb`, 46,398
+  triangles, proofs in `docs/pip/v3/`. Known: the front face reads as a small cream snout, the back of the head is
+  spiky, the satchel is boxy; a later pass can fix these.
+- **Pip's borrowed moves are approved** (Chris): "I like the suggestions for moves." Callisto's sword cut (attack),
+  Europa's twin-dagger cuts (Flurry), fire or foxfire on the blade (Ember Edge, Tide Edge), Kore's jump into the cut
+  with falling sparks (Starfall Cut), a map pane and Kore's clock ring (Chart), Europa's fox pounce (Pilfer), nine gold
+  foxfire tails (True North).
+- **The animation defaults stand** (Chris: "I think that that'll work"): every move baked at full Moon Faire length,
+  with how long spells play in a fight decided later; no finger bones added to Kore and Io for now.
+- **Pip gets one more pass** on his face and head, the hip sword, the coat's star trim and the satchel (Chris: "Yes, I
+  think Pip needs that pass").
+- **Then rig and animate Kore, Io and Pip fully, before the other models** (Chris): "before we continue on to the other
+  models, after you do that pass on Pip, fully rig all three of these models, starting with Kore, getting her spells
+  animated in. We can reuse animations. The animations don't have to be faceted."
+- **Spells come from Coven of the Moon Faire / Moon Faire, for all of them** (Chris): "I would appreciate using Coven of
+  the Moon Faire, Moon Faire type spells for all of them. Those have the most work."
 - **Io v1 is approved** (Chris): "I approve Io and Kore, let's continue." Io: `assets/3d/characters/Io.glb`, 43,566
   triangles, proofs in `docs/io/v1/`. Next: Pip.
 - **Kore v4 is approved, and it is the bar for every character** (Chris): "this version v4 of her is good enough to move
