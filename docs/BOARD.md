@@ -24,19 +24,21 @@ Kept by the hub session. Updated Dec 4, 2026 (evening).
 | Harbour plaza, first walkable room (Phase 3, waiting for Chris's gate) | `play/harbor-plaza.html`, `game/room/`, `game/rooms/harbor-plaza/` | `docs/rooms/harbor-plaza/` |
 
 ## The plan
-**Tomorrow morning (Chris):** make a new key in the Console, set a spending limit, add it as `FABLE_API_KEY` in the
-environment, start a new session, and say "Read docs/slips/fable-handoff.md and start the jobs." Then:
-1. **The face test:** Fable rebuilds Pip's face only, capped at $25. Chris sees before and after.
-2. **If epic:** the full jobs for Pip, Io and Kore (faces first), capped at $250 in all.
-   **If not:** the current models stay, and the work goes to the game itself.
+**When Chris's weekly Fable usage resets** (no API key, Chris Dec 4): the face test on Pip, then, if the face is epic,
+the full Pip, Io and Kore jobs (`docs/slips/fable-handoff.md`, run from his own Fable usage).
 
-**Meanwhile (no key needed):**
-1. **Walk the harbour plaza** on the phone (`play/harbor-plaza.html`). This is the Phase 3 gate.
-2. **Kore's spells:** talk them through and sort them (`docs/kore-spells-sheet.jpg`): her strongest starting spell,
-   her late upgrade, whether Sealed Fate stays.
-3. **The first fight:** Kore, Io and Pip against the corrupted boar, with the curtain, Curtain Call and Kindle
+**Running now (two helpers, high effort):**
+- **The party's nine weapons** rebuilt as real 3D, with grip points for the hands: `tools/weapons/`,
+  `assets/3d/weapons/`, proofs in `docs/weapons/`.
+- **A 3D prop kit** matched to the paintings (crates, barrels, lanterns, posts, rope...), tried in the harbour against
+  the painted cut-outs: `tools/props/`, `assets/3d/props/`, proofs in `docs/props/`.
+
+**Next (no key needed):**
+1. Walk the harbour plaza on the phone (`play/harbor-plaza.html`): the Phase 3 gate.
+2. Kore's spells: talk them through and sort them (`docs/kore-spells-sheet.jpg`).
+3. The first fight: Kore, Io and Pip against the corrupted boar, with the curtain, Curtain Call and Kindle
    (`docs/fights.md`).
-4. **Vigil Night:** the opening scenes in the harbour (`docs/story/story-bible.md`).
+4. Vigil Night, the opening, in the harbour (`docs/story/story-bible.md`).
 5. Then the menus, then the forest road.
 
 ## Waiting on Chris
