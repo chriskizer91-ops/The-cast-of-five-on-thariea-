@@ -1,0 +1,63 @@
+{
+ "name": "Herb-Boline",
+ "triangles": 3770,
+ "kb": 359,
+ "texture": [
+  453,
+  1367
+ ],
+ "jpeg_kb": 114,
+ "size_m": [
+  0.089,
+  0.28,
+  0.038
+ ],
+ "parts": {
+  "blade": 1188,
+  "handle": 756,
+  "rivet": 48,
+  "cord": 1618,
+  "bead-1": 80,
+  "bead-2": 80
+ },
+ "log": {
+  "blade": {
+   "stations": 55,
+   "halfwidth_px": [
+    0.0,
+    100.2
+   ]
+  },
+  "handle": {
+   "stations": 42,
+   "halfwidth_px": [
+    44.4,
+    94.5
+   ]
+  },
+  "rivet": {
+   "r": 18
+  },
+  "cord": {
+   "points": 406,
+   "faces": 645
+  },
+  "bead-1": {
+   "r": 24
+  },
+  "bead-2": {
+   "r": 22
+  }
+ },
+ "tip_m": [
+  0.0673,
+  0.1833,
+  0.0
+ ],
+ "grip_q": [
+  -0.4876,
+  0.4582,
+  -0.5816,
+  0.4627
+ ]
+}

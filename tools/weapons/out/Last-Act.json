@@ -1,0 +1,72 @@
+{
+ "name": "Last-Act",
+ "triangles": 5198,
+ "kb": 461,
+ "texture": [
+  670,
+  1427
+ ],
+ "jpeg_kb": 124,
+ "size_m": [
+  0.677,
+  1.514,
+  0.076
+ ],
+ "parts": {
+  "shaft": 1072,
+  "blade": 1056,
+  "chain": 692,
+  "bell-1": 144,
+  "bell-2": 144,
+  "ribbon": 2090
+ },
+ "log": {
+  "shaft": {
+   "stations": 67,
+   "halfwidth_px": [
+    6.1,
+    35.6
+   ]
+  },
+  "blade": {
+   "stations": 49,
+   "halfwidth_px": [
+    0.0,
+    80.2
+   ]
+  },
+  "chain": {
+   "points": 171,
+   "faces": 225
+  },
+  "bell-1": {
+   "stations": 8,
+   "halfwidth_px": [
+    17.6,
+    34.8
+   ]
+  },
+  "bell-2": {
+   "stations": 8,
+   "halfwidth_px": [
+    15.8,
+    28.8
+   ]
+  },
+  "ribbon": {
+   "points": 523,
+   "faces": 856
+  }
+ },
+ "tip_m": [
+  0.5726,
+  0.8162,
+  0.0
+ ],
+ "grip_q": [
+  -0.17,
+  0.7241,
+  0.4328,
+  0.5093
+ ]
+}

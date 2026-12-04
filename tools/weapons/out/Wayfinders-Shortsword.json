@@ -1,0 +1,68 @@
+{
+ "name": "Wayfinders-Shortsword",
+ "triangles": 3238,
+ "kb": 315,
+ "texture": [
+  410,
+  1517
+ ],
+ "jpeg_kb": 104,
+ "size_m": [
+  0.186,
+  0.72,
+  0.049
+ ],
+ "parts": {
+  "blade": 1320,
+  "guard": 272,
+  "guard-end-L": 588,
+  "guard-end-R": 578,
+  "grip": 400,
+  "pommel": 80
+ },
+ "log": {
+  "blade": {
+   "stations": 67,
+   "halfwidth_px": [
+    0.0,
+    70.8
+   ]
+  },
+  "guard": {
+   "stations": 17,
+   "halfwidth_px": [
+    12.0,
+    12.0
+   ]
+  },
+  "guard-end-L": {
+   "points": 148,
+   "faces": 233
+  },
+  "guard-end-R": {
+   "points": 146,
+   "faces": 236
+  },
+  "grip": {
+   "stations": 25,
+   "halfwidth_px": [
+    31.5,
+    50.5
+   ]
+  },
+  "pommel": {
+   "r": 46
+  }
+ },
+ "tip_m": [
+  0.0048,
+  0.5957,
+  0.0
+ ],
+ "grip_q": [
+  -0.4353,
+  0.5603,
+  0.5433,
+  0.4489
+ ]
+}

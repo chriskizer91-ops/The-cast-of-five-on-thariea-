@@ -1,0 +1,3 @@
+# working renders (run_all.sh remakes them); the numbers are kept
+out/*
+!out/*.json

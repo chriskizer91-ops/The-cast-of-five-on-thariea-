@@ -1,0 +1,53 @@
+{
+ "name": "Thornwood-Staff",
+ "triangles": 6792,
+ "kb": 511,
+ "texture": [
+  271,
+  1329
+ ],
+ "jpeg_kb": 71,
+ "size_m": [
+  0.293,
+  1.558,
+  0.108
+ ],
+ "parts": {
+  "shaft-low": 308,
+  "branch": 5196,
+  "crystal": 460,
+  "ribbon-tails": 828
+ },
+ "log": {
+  "shaft-low": {
+   "stations": 22,
+   "halfwidth_px": [
+    10.6,
+    38.2
+   ]
+  },
+  "branch": {
+   "points": 1339,
+   "faces": 2191
+  },
+  "crystal": {
+   "points": 116,
+   "faces": 179
+  },
+  "ribbon-tails": {
+   "points": 210,
+   "faces": 325
+  }
+ },
+ "tip_m": [
+  0.0641,
+  1.2913,
+  0.0
+ ],
+ "grip_q": [
+  -0.4976,
+  0.5249,
+  -0.3634,
+  0.5872
+ ]
+}

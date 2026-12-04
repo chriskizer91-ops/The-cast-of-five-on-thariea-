@@ -1,0 +1,60 @@
+{
+ "name": "Meridian",
+ "triangles": 4140,
+ "kb": 379,
+ "texture": [
+  490,
+  1517
+ ],
+ "jpeg_kb": 110,
+ "size_m": [
+  0.256,
+  0.815,
+  0.044
+ ],
+ "parts": {
+  "blade": 1280,
+  "plaque": 580,
+  "guard": 1784,
+  "grip": 416,
+  "pommel": 80
+ },
+ "log": {
+  "blade": {
+   "stations": 65,
+   "halfwidth_px": [
+    0.0,
+    52.2
+   ]
+  },
+  "plaque": {
+   "points": 146,
+   "faces": 234
+  },
+  "guard": {
+   "points": 451,
+   "faces": 739
+  },
+  "grip": {
+   "stations": 26,
+   "halfwidth_px": [
+    26.0,
+    40.5
+   ]
+  },
+  "pommel": {
+   "r": 36
+  }
+ },
+ "tip_m": [
+  0.0115,
+  0.6877,
+  0.0
+ ],
+ "grip_q": [
+  -0.4353,
+  0.5603,
+  0.5433,
+  0.4489
+ ]
+}

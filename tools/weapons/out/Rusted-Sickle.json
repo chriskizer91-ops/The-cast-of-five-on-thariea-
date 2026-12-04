@@ -1,0 +1,59 @@
+{
+ "name": "Rusted-Sickle",
+ "triangles": 3452,
+ "kb": 374,
+ "texture": [
+  693,
+  1446
+ ],
+ "jpeg_kb": 150,
+ "size_m": [
+  0.217,
+  0.458,
+  0.053
+ ],
+ "parts": {
+  "blade": 1518,
+  "handle": 592,
+  "ring": 1042,
+  "bell": 300
+ },
+ "log": {
+  "blade": {
+   "stations": 70,
+   "halfwidth_px": [
+    0.0,
+    109.5
+   ]
+  },
+  "handle": {
+   "stations": 37,
+   "halfwidth_px": [
+    53.0,
+    73.2
+   ]
+  },
+  "ring": {
+   "points": 262,
+   "faces": 410
+  },
+  "bell": {
+   "stations": 17,
+   "halfwidth_px": [
+    0.0,
+    82.5
+   ]
+  }
+ },
+ "tip_m": [
+  0.1739,
+  0.257,
+  0.0
+ ],
+ "grip_q": [
+  -0.2428,
+  0.8011,
+  0.3488,
+  0.4214
+ ]
+}

@@ -1,0 +1,200 @@
+{
+ "Wayfinders-Shortsword": {
+  "outline_match_pct": 95.8,
+  "triangles": 3238,
+  "kb": 315,
+  "size_m": [
+   0.186,
+   0.72,
+   0.049
+  ],
+  "art_shares": {
+   "dark": 17.6,
+   "middle": 45.0,
+   "light": 37.4,
+   "gold": 24.0
+  },
+  "model_front_shares": {
+   "dark": 15.0,
+   "middle": 47.8,
+   "light": 37.2,
+   "gold": 23.9
+  }
+ },
+ "Compass-Blade": {
+  "outline_match_pct": 95.5,
+  "triangles": 4560,
+  "kb": 410,
+  "size_m": [
+   0.212,
+   0.66,
+   0.049
+  ],
+  "art_shares": {
+   "dark": 26.0,
+   "middle": 51.5,
+   "light": 22.6,
+   "gold": 23.3
+  },
+  "model_front_shares": {
+   "dark": 24.0,
+   "middle": 52.7,
+   "light": 23.3,
+   "gold": 23.4
+  }
+ },
+ "Meridian": {
+  "outline_match_pct": 96.2,
+  "triangles": 4140,
+  "kb": 379,
+  "size_m": [
+   0.256,
+   0.815,
+   0.044
+  ],
+  "art_shares": {
+   "dark": 19.3,
+   "middle": 44.9,
+   "light": 35.8,
+   "gold": 20.6
+  },
+  "model_front_shares": {
+   "dark": 18.2,
+   "middle": 46.6,
+   "light": 35.2,
+   "gold": 19.7
+  }
+ },
+ "Herb-Boline": {
+  "outline_match_pct": 97.8,
+  "triangles": 3770,
+  "kb": 359,
+  "size_m": [
+   0.089,
+   0.28,
+   0.038
+  ],
+  "art_shares": {
+   "dark": 16.7,
+   "middle": 58.2,
+   "light": 25.1,
+   "gold": 35.1
+  },
+  "model_front_shares": {
+   "dark": 17.7,
+   "middle": 60.0,
+   "light": 22.3,
+   "gold": 33.4
+  }
+ },
+ "Thornwood-Staff": {
+  "outline_match_pct": 96.8,
+  "triangles": 6792,
+  "kb": 511,
+  "size_m": [
+   0.293,
+   1.558,
+   0.108
+  ],
+  "art_shares": {
+   "dark": 50.7,
+   "middle": 42.7,
+   "light": 6.6,
+   "gold": 20.5
+  },
+  "model_front_shares": {
+   "dark": 51.5,
+   "middle": 43.2,
+   "light": 5.3,
+   "gold": 19.0
+  }
+ },
+ "Moonpetal-Staff": {
+  "outline_match_pct": 97.6,
+  "triangles": 5946,
+  "kb": 504,
+  "size_m": [
+   0.486,
+   1.606,
+   0.156
+  ],
+  "art_shares": {
+   "dark": 15.2,
+   "middle": 42.3,
+   "light": 42.5,
+   "gold": 8.8
+  },
+  "model_front_shares": {
+   "dark": 16.1,
+   "middle": 43.7,
+   "light": 40.1,
+   "gold": 7.0
+  }
+ },
+ "Rusted-Sickle": {
+  "outline_match_pct": 97.8,
+  "triangles": 3452,
+  "kb": 374,
+  "size_m": [
+   0.217,
+   0.458,
+   0.053
+  ],
+  "art_shares": {
+   "dark": 55.9,
+   "middle": 38.7,
+   "light": 5.4,
+   "gold": 12.3
+  },
+  "model_front_shares": {
+   "dark": 56.6,
+   "middle": 38.5,
+   "light": 4.8,
+   "gold": 12.5
+  }
+ },
+ "Bellmakers-Sickle": {
+  "outline_match_pct": 95.8,
+  "triangles": 3400,
+  "kb": 328,
+  "size_m": [
+   0.182,
+   0.44,
+   0.047
+  ],
+  "art_shares": {
+   "dark": 39.8,
+   "middle": 48.7,
+   "light": 11.5,
+   "gold": 22.2
+  },
+  "model_front_shares": {
+   "dark": 39.2,
+   "middle": 49.5,
+   "light": 11.3,
+   "gold": 23.0
+  }
+ },
+ "Last-Act": {
+  "outline_match_pct": 96.7,
+  "triangles": 5198,
+  "kb": 461,
+  "size_m": [
+   0.677,
+   1.514,
+   0.076
+  ],
+  "art_shares": {
+   "dark": 55.2,
+   "middle": 40.6,
+   "light": 4.2,
+   "gold": 13.3
+  },
+  "model_front_shares": {
+   "dark": 57.3,
+   "middle": 39.3,
+   "light": 3.4,
+   "gold": 10.1
+  }
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "name": "Compass-Blade",
+ "triangles": 4560,
+ "kb": 410,
+ "texture": [
+  467,
+  1393
+ ],
+ "jpeg_kb": 114,
+ "size_m": [
+  0.212,
+  0.66,
+  0.049
+ ],
+ "parts": {
+  "blade": 1100,
+  "blade-stone": 60,
+  "guard": 1894,
+  "grip": 384,
+  "pommel-disc": 1074,
+  "pommel-boss": 48
+ },
+ "log": {
+  "blade": {
+   "stations": 56,
+   "halfwidth_px": [
+    0.0,
+    66.2
+   ]
+  },
+  "blade-stone": {
+   "r": 36
+  },
+  "guard": {
+   "points": 475,
+   "faces": 794
+  },
+  "grip": {
+   "stations": 24,
+   "halfwidth_px": [
+    42.0,
+    51.2
+   ]
+  },
+  "pommel-disc": {
+   "points": 270,
+   "faces": 469
+  },
+  "pommel-boss": {
+   "r": 15
+  }
+ },
+ "tip_m": [
+  -0.0063,
+  0.5241,
+  0.0
+ ],
+ "grip_q": [
+  -0.4353,
+  0.5603,
+  0.5433,
+  0.4489
+ ]
+}

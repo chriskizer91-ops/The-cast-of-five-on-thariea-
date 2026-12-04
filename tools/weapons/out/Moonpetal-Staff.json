@@ -1,0 +1,65 @@
+{
+ "name": "Moonpetal-Staff",
+ "triangles": 5946,
+ "kb": 504,
+ "texture": [
+  459,
+  1455
+ ],
+ "jpeg_kb": 118,
+ "size_m": [
+  0.486,
+  1.606,
+  0.156
+ ],
+ "parts": {
+  "shaft": 1040,
+  "flower": 2724,
+  "stem": 98,
+  "sepals": 732,
+  "pearl": 100,
+  "ribbon-tails": 1252
+ },
+ "log": {
+  "shaft": {
+   "stations": 66,
+   "halfwidth_px": [
+    0.0,
+    41.2
+   ]
+  },
+  "flower": {
+   "points": 682,
+   "faces": 1101
+  },
+  "stem": {
+   "stations": 7,
+   "halfwidth_px": [
+    13.2,
+    14.8
+   ]
+  },
+  "sepals": {
+   "points": 185,
+   "faces": 288
+  },
+  "pearl": {
+   "r": 57
+  },
+  "ribbon-tails": {
+   "points": 314,
+   "faces": 431
+  }
+ },
+ "tip_m": [
+  0.0916,
+  1.0,
+  0.0
+ ],
+ "grip_q": [
+  -0.4976,
+  0.5249,
+  -0.3634,
+  0.5872
+ ]
+}
