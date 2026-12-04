@@ -3,6 +3,13 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 4, 2026 (night)
+- **No API key; wait for the weekly Fable reset** (Chris): "we're just going to skip that and wait until the week
+  resets the fable usage and do it that way. The API key is not working." The face test and the model jobs in
+  `docs/slips/fable-handoff.md` run then, from Chris's own Fable usage instead of a key.
+- **Meanwhile, model the environment, the weapons and the items** (Chris): "let's model more of the environment and the
+  weapons and such items."
+
 ## December 4, 2026 (the hub takes the models too)
 - **This session runs everything now** (Chris): "can you take control all other conversations are finished you have
   it."
