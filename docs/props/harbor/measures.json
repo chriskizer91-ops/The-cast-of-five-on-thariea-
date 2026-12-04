@@ -1,0 +1,200 @@
+[
+ {
+  "i": 0,
+  "name": "crate",
+  "replaces": "crate and lantern",
+  "pixels": 40144,
+  "box": [
+   0,
+   766,
+   251,
+   940
+  ],
+  "colour_diff": 38.0,
+  "grade": [
+   0.715,
+   0.979,
+   0.902
+  ]
+ },
+ {
+  "i": 1,
+  "name": "lantern",
+  "replaces": null,
+  "pixels": 6669,
+  "box": [
+   124,
+   662,
+   199,
+   797
+  ],
+  "colour_diff": 53.8,
+  "grade": [
+   2.0,
+   2.0,
+   1.704
+  ]
+ },
+ {
+  "i": 2,
+  "name": "mooring-post",
+  "replaces": "mooring post",
+  "pixels": 4953,
+  "box": [
+   224,
+   750,
+   286,
+   860
+  ],
+  "colour_diff": 37.1,
+  "grade": [
+   0.781,
+   0.901,
+   0.899
+  ]
+ },
+ {
+  "i": 3,
+  "name": "rope-coil",
+  "replaces": "rope coil",
+  "pixels": 10948,
+  "box": [
+   252,
+   852,
+   403,
+   940
+  ],
+  "colour_diff": 49.1,
+  "grade": [
+   1.82,
+   2.0,
+   2.0
+  ]
+ },
+ {
+  "i": 4,
+  "name": "barrel",
+  "replaces": "barrel",
+  "pixels": 15006,
+  "box": [
+   0,
+   620,
+   99,
+   794
+  ],
+  "colour_diff": 38.5,
+  "grade": [
+   1.038,
+   1.21,
+   1.467
+  ]
+ },
+ {
+  "i": 5,
+  "name": "crate-braced",
+  "replaces": "crates by the stairs",
+  "pixels": 6043,
+  "box": [
+   1555,
+   519,
+   1633,
+   601
+  ],
+  "colour_diff": 29.6,
+  "grade": [
+   0.769,
+   1.248,
+   1.25
+  ]
+ },
+ {
+  "i": 6,
+  "name": "crate-braced",
+  "replaces": null,
+  "pixels": 4834,
+  "box": [
+   1605,
+   458,
+   1671,
+   532
+  ],
+  "colour_diff": 36.3,
+  "grade": [
+   1.04,
+   1.703,
+   1.55
+  ]
+ },
+ {
+  "i": 7,
+  "name": "crate",
+  "replaces": "lantern crate",
+  "pixels": 3548,
+  "box": [
+   1395,
+   451,
+   1454,
+   512
+  ],
+  "colour_diff": 14.1,
+  "grade": [
+   0.675,
+   1.004,
+   0.772
+  ]
+ },
+ {
+  "i": 8,
+  "name": "lantern",
+  "replaces": null,
+  "pixels": 1002,
+  "box": [
+   1418,
+   398,
+   1445,
+   454
+  ],
+  "colour_diff": 10.9,
+  "grade": [
+   0.843,
+   0.717,
+   0.682
+  ]
+ },
+ {
+  "i": 9,
+  "name": "keg",
+  "replaces": "small barrel",
+  "pixels": 1638,
+  "box": [
+   1444,
+   470,
+   1479,
+   519
+  ],
+  "colour_diff": 16.8,
+  "grade": [
+   0.571,
+   0.701,
+   0.604
+  ]
+ },
+ {
+  "i": 10,
+  "name": "bollard",
+  "replaces": null,
+  "pixels": 1989,
+  "box": [
+   1325,
+   804,
+   1361,
+   866
+  ],
+  "colour_diff": 12.1,
+  "grade": [
+   0.672,
+   0.88,
+   1.162
+  ]
+ }
+]

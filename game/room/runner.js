@@ -3,9 +3,11 @@
 //   runRoom(THREE, deps, room, assets, opts)
 //     deps:   { GLTFLoader, clipsFromFile, makeSprings, springs (the hero's spring list) }
 //     room:   the room's data (game/rooms/<room>/room.js)
-//     assets: { painting: url, people: { key: url }, glb: ArrayBuffer, anims: the hero's clip file }
+//     assets: { painting: url, people: { key: url }, glb: ArrayBuffer, anims: the hero's clip file,
+//               props: { name: ArrayBuffer } (the kit's .glb files the room's props use) }
 //     opts:   { canvas, ui (an element for the controls and words), wire (draw the proof lines), fixed (a steady 1/30 s
-//               step per frame, for tests on slow machines), onError }
+//               step per frame, for tests on slow machines), props (false: leave the 3D props out and keep the
+//               painted stand-ins, to compare), onError }
 import { makePaintCamera, makeFollow } from './paint-camera.js';
 import { makeWalkMap } from './walkmap.js';
 import { buildSet } from './painted-set.js';
@@ -15,6 +17,7 @@ import { makeCutout, makeContactShadow } from './cutout.js';
 import { makeControls } from './controls.js';
 import { makeTalk } from './talk.js';
 import { makeExitMarker, makePetals, makeGlows } from './ambience.js';
+import { placeProps } from './props.js';
 
 export async function runRoom(THREE, deps, room, assets, opts = {}) {
   const canvas = opts.canvas, ui = opts.ui || document.body;
@@ -31,7 +34,10 @@ export async function runRoom(THREE, deps, room, assets, opts = {}) {
   const paintTex = await loadTex(assets.painting);
   paintTex.generateMipmaps = false; paintTex.minFilter = THREE.LinearFilter;
   const moonDir = new THREE.Vector3(0.45, 1, -0.6).normalize();
-  const set = buildSet(THREE, room, pc, paintTex, { lightDir: moonDir });
+  // the 3D props (game/room/props.js) take over from the painted stand-ins they replace
+  const useProps = opts.props !== false && !!(room.props && room.props.length && assets.props) && room.props.every((P) => assets.props[P.name]);
+  const replaced = new Set(useProps ? room.props.map((P) => P.replaces).filter(Boolean) : []);
+  const set = buildSet(THREE, { ...room, proxies: (room.proxies || []).filter((p) => !replaced.has(p.name)) }, pc, paintTex, { lightDir: moonDir });
   scene.add(set.group);
   if (opts.wire) { set.wires.visible = true; set.bgMat.color.setScalar(0.55); }      // the proof lines show better on a dimmed painting
 
@@ -53,6 +59,11 @@ export async function runRoom(THREE, deps, room, assets, opts = {}) {
   const look = makeNightLook(THREE, { tint: room.tint || '#a9abd2' });
   look.setMoon(moonDir, view);
   const lamps = (room.lamps || []).map((l) => ({ p: pc.atDepth(l.px[0], l.px[1], l.d), color: new THREE.Color(l.color), power: l.power, r: l.r, glow: l.glow }));
+  const props = useProps ? await placeProps(THREE, deps.GLTFLoader, room, pc, assets.props, { shadowMat: set.shadowMat }) : [];
+  for (const P of props) {
+    scene.add(P.root); if (P.contact) scene.add(P.contact);
+    if (P.light && P.spec.lamp != null && lamps[P.spec.lamp]) lamps[P.spec.lamp].p.copy(P.light);   // the lamp moves onto the prop's flame
+  }
 
   // the townsfolk: cut-outs standing on the floor, facing you
   const people = [];
@@ -173,7 +184,7 @@ export async function runRoom(THREE, deps, room, assets, opts = {}) {
 
   // for tests: advance the game by some seconds in steady steps, then draw once
   const api = {
-    scene, camera, pc, follow, hero, people, exits, walk, talk, controls, set, renderer,
+    scene, camera, pc, follow, hero, people, exits, walk, talk, controls, set, renderer, props,
     get fps() { return fps.value; }, get time() { return time; }, get near() { return near && near.spec.key; },
     advance(secs, dt = 1 / 30) { for (let t = 0; t < secs - 1e-6; t += dt) step(dt); words(); renderer.render(scene, camera); },
     pause(v) { paused = v; }, action,

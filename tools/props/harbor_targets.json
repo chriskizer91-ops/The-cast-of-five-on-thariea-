@@ -1,0 +1,14 @@
+{
+ "_how": "The painted twin of each 3D prop in the harbour: its outline's edges in painting pixels [left, top, right, bottom], null where the edge is hidden or off the picture. Read off assets/2d/backgrounds/harbor-compass-plaza.png. tools/props/fit_harbor.cjs moves and scales each prop to match. Keys: the prop's place in room.props.",
+ "0":  {"name": "crate", "box": [0, 766, 252, null]},
+ "1":  {"name": "lantern", "box": [128, 660, 196, 800]},
+ "2":  {"name": "mooring-post", "box": [225, 750, 286, null], "free": "sy"},
+ "3":  {"name": "rope-coil", "box": [252, 852, 404, null]},
+ "4":  {"name": "barrel", "box": [null, 620, 100, 795]},
+ "5":  {"name": "crate-braced", "box": [1555, 520, null, 602]},
+ "6":  {"name": "crate-braced", "box": [1610, 455, null, 525]},
+ "7":  {"name": "crate", "box": [1395, 452, 1455, 512]},
+ "8":  {"name": "lantern", "box": [1420, 397, 1444, 455]},
+ "9":  {"name": "keg", "box": [1445, 470, 1480, 520]},
+ "10": {"name": "bollard", "box": [null, 805, 1362, 866]}
+}
