@@ -22,7 +22,7 @@ Written up in `docs/fights.md`. Claude's calls there: Kore is always in the part
 Curtain Call is full after she takes 1.5 times her health in damage, once per fight, and hits every foe; Coven's
 per-foe Fate and Sealed are retired; the power-up is renamed **Kindle**.
 
-
+## December 3, 2026 (Claude carries the story)
 - **The End's true face: faceted, multi-dimensional beings** (Chris): "I think the concept art should inspire I think
   faceted multi dimensional beings should be the true face of the big bad."
 - **Use the pictures that exist where we can; Chris will make more** (Chris): "I want to use assets we already have
