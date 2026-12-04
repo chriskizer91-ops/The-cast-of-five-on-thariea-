@@ -3,6 +3,15 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 4, 2026 (the hub takes the models too)
+- **This session runs everything now** (Chris): "can you take control all other conversations are finished you have
+  it."
+- **Europa and Callisto aren't good enough yet; the game uses Pip, Io and Kore** (Chris): "I think Europa and Callisto
+  are not good enough 3d models and I just want to use the fox pip and Io and kore." What happens to Europa and
+  Callisto in the game: "Decide later" (Chris, tap answer).
+- **Fable 5.2 helpers at high effort fix Pip, Io and Kore** (Chris: "use ... Fable 5.2 set to high effort sub agents to
+  fix the 3d models of them and then we will see what's left"; tap answer: "Pip, Io and Kore").
+
 ## December 4, 2026 (later)
 - **Fable 5.2 does the 3D models from now on; this session does the levels and the rest of the game** (Chris): "I
   think we have to let Fable 5.2 do the 3D models for the faces and the bodies and we should do the levels and all the
