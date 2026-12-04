@@ -9,6 +9,10 @@ proposal.
   `docs/slips/fable-handoff.md` run then, from Chris's own Fable usage instead of a key.
 - **Meanwhile, model the environment, the weapons and the items** (Chris): "let's model more of the environment and the
   weapons and such items."
+  - Environment: **a kit of 3D props** (crates, barrels, lanterns, posts, rope and the like, faceted, matched to his
+    paintings, reused in every room) (Chris, tap answer).
+  - Weapons: **the party's nine**, rebuilt as real 3D: Pip's three swords, Io's knife and two staffs, Kore's two sickles
+    and the Last Act (Chris, tap answer).
 
 ## December 4, 2026 (the hub takes the models too)
 - **This session runs everything now** (Chris): "can you take control all other conversations are finished you have
