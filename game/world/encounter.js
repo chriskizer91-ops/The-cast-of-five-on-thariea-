@@ -76,7 +76,7 @@ export function makeEncounter(d) {
   border:2px solid #e7b96a;background:radial-gradient(circle at 40% 30%,rgba(90,66,110,.82),rgba(29,22,38,.82));box-shadow:0 0 18px rgba(231,185,106,.4)}
 #fight .f-flee{left:calc(20px + env(safe-area-inset-left,0px));width:68px;height:44px;bottom:calc(40px + env(safe-area-inset-bottom,0px));font-size:15px;
   border:1.5px solid rgba(243,232,214,.38);background:rgba(29,22,38,.6);color:rgba(239,226,203,.85)}
-#fight .f-btn.wait{opacity:.38}
+#fight .f-btn.wait{opacity:.5}
 #fight .f-btn.down{transform:scale(.94)}
 #encFade{position:fixed;inset:0;background:#0d0a16;opacity:0;pointer-events:none;z-index:10}
 #encFlash{position:fixed;inset:0;background:#f4eefc;opacity:0;pointer-events:none;z-index:10}

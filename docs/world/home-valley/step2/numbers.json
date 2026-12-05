@@ -1,0 +1,12 @@
+{
+ "page": "play/home-valley.html",
+ "pageMB": 14.48,
+ "loadSeconds": 9.8,
+ "taps": 3,
+ "arena": {
+  "movedMetres": 0,
+  "groundRangeMetres": 0.44,
+  "searchMs": 35.9
+ },
+ "errors": []
+}

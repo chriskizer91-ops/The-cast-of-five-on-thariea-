@@ -1,0 +1,52 @@
+{
+ "when": "2026-12-05T04:56:29.657Z",
+ "page": "play/home-valley.html",
+ "pageMB": 14.48,
+ "screen": "412 x 915 CSS pixels (a Pixel 7a upright), phone setting",
+ "browser": "headless Chrome drawing with the CPU (SwiftShader), so far slower than a phone",
+ "secondsMeasured": 12,
+ "runs": {
+  "pixelDensity 2.625": {
+   "loadSeconds": 9.4,
+   "walkingFps": 2.4,
+   "fightingFps": 2.5,
+   "walkStats": {
+    "fps": 2.342194636374538,
+    "tris": 1382068,
+    "calls": 91,
+    "heroTris": 134570,
+    "active": 16
+   },
+   "fightStats": {
+    "fps": 2.759001241550913,
+    "tris": 1254326,
+    "calls": 77,
+    "heroTris": 134570,
+    "active": 16,
+    "mode": "fight",
+    "taps": 1
+   }
+  },
+  "pixelDensity 1": {
+   "loadSeconds": 10,
+   "walkingFps": 3.8,
+   "fightingFps": 4.2,
+   "walkStats": {
+    "fps": 3.9207998431672904,
+    "tris": 1351588,
+    "calls": 91,
+    "heroTris": 134570,
+    "active": 16
+   },
+   "fightStats": {
+    "fps": 4.132800661248636,
+    "tris": 1254326,
+    "calls": 77,
+    "heroTris": 134570,
+    "active": 16,
+    "mode": "fight",
+    "taps": 2
+   }
+  }
+ }
+}

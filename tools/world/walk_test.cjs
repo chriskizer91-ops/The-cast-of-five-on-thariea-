@@ -1,5 +1,5 @@
 // walk_test.cjs: plays play/home-valley.html with real touches on a phone-sized screen and checks, pass or fail, that
-// the party walks the way it should. The game is stepped 1/30 s at a time (the test browser draws slowly).
+// the party walks the way it should. (Fights, step 2, are tested by fight_test.cjs; here they are switched off.) The game is stepped 1/30 s at a time (the test browser draws slowly).
 //   node tools/world/walk_test.cjs [page]      -> docs/world/home-valley/test-results.json
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const path = require('path'), fs = require('fs');
@@ -14,7 +14,7 @@ const W = 412, H = 915;
   const page = await ctx.newPage();
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { history.replaceState = () => { throw new Error('no'); }; history.pushState = () => { throw new Error('no'); }; });
-  await page.goto('file://' + PAGE + '?fixed=1');
+  await page.goto('file://' + PAGE + '?fixed=1&fights=0');   // walking alone: since step 2, ?fights=0 keeps every beast peaceful
   await page.waitForFunction(() => window.__world, null, { timeout: 300000 });
   await page.evaluate(() => {
     const G = window.__world; G.hold(true);

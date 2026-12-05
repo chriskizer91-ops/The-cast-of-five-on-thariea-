@@ -1,0 +1,285 @@
+{
+ "page": "play/home-valley.html",
+ "when": "2026-12-05T05:06:25.593Z",
+ "passed": 22,
+ "of": 22,
+ "results": [
+  {
+   "name": "the valley has corrupted beasts and peaceful beasts (on the ground)",
+   "pass": true,
+   "detail": {
+    "corrupted": 123,
+    "peaceful": 35
+   }
+  },
+  {
+   "name": "walking right into a peaceful beast starts no fight",
+   "pass": true,
+   "detail": {
+    "beast": "stag",
+    "closest": 1.3,
+    "touchDistance": 1.45,
+    "mode": "walk"
+   }
+  },
+  {
+   "name": "a corrupted beast notices Kore only at a short range (8 m or less) and comes at her",
+   "pass": true,
+   "detail": {
+    "beast": "hound",
+    "noticedAtMetres": 8
+   }
+  },
+  {
+   "name": "touching a corrupted beast starts a fight",
+   "pass": true,
+   "detail": {
+    "mode": "swirl",
+    "touch": {
+     "t": 16.4,
+     "what": "touch",
+     "sp": "hound",
+     "foes": 1,
+     "by": "Kore",
+     "state": "chase"
+    }
+   }
+  },
+  {
+   "name": "the swirl plays (about 1 s), then the camera sweep, then the fight",
+   "pass": true,
+   "detail": {
+    "overlayFrames": 30,
+    "modes": [
+     "walk",
+     "swirl",
+     "intro",
+     "fight"
+    ],
+    "mode": "fight"
+   }
+  },
+  {
+   "name": "the fight is on flat open ground near where they met (no trees, rock or water; highest and lowest point within 0.8 m)",
+   "pass": true,
+   "detail": {
+    "foes": [
+     "hound"
+    ],
+    "groundRangeMetres": 0.77,
+    "spotHeightRange": 0.47,
+    "strict": true,
+    "fallback": false,
+    "movedMetres": 1.5,
+    "dry": true,
+    "clearOfTreesAndRock": true,
+    "onGround": true,
+    "cameraClear": true,
+    "cameraAboveGround": 7.6,
+    "searchMs": 30.7
+   }
+  },
+  {
+   "name": "the fight camera is clear of rock, trees and the hillside",
+   "pass": true,
+   "detail": {
+    "cameraClear": true,
+    "metresAboveGround": 7.6
+   }
+  },
+  {
+   "name": "Kore, Io and Pip line up on one side, the beast(s) on the other",
+   "pass": true,
+   "detail": {
+    "heroes": [
+     2.4,
+     3,
+     3
+    ],
+    "foes": [
+     -2.7
+    ]
+   }
+  },
+  {
+   "name": "on screen: one big Attack button, a Flee button, small health bars (the walking button hidden)",
+   "pass": true,
+   "detail": {
+    "attack": {
+     "w": 286,
+     "h": 68,
+     "shown": true
+    },
+    "flee": {
+     "w": 70,
+     "h": 46,
+     "shown": true
+    },
+    "stickHidden": true
+   }
+  },
+  {
+   "name": "each Attack tap makes the next hero (Kore, Io, Pip, ...) play her plain attack",
+   "pass": true,
+   "detail": {
+    "taps": 3,
+    "attacks": [
+     "Kore:g_rebuke",
+     "Io:starbolt",
+     "Pip:attack"
+    ]
+   }
+  },
+  {
+   "name": "a tap while a hero is still attacking is ignored (no double turns)",
+   "pass": true,
+   "detail": {
+    "ignored": true
+   }
+  },
+  {
+   "name": "the beast flinches when hit (every hit but the last on each beast)",
+   "pass": true,
+   "detail": {
+    "hits": 3,
+    "flinches": 2
+   }
+  },
+  {
+   "name": "the beast attacks back now and then",
+   "pass": true,
+   "detail": {
+    "strikes": [
+     "Kore -> 210"
+    ]
+   }
+  },
+  {
+   "name": "a few taps win (8 or fewer)",
+   "pass": true,
+   "detail": {
+    "taps": 3
+   }
+  },
+  {
+   "name": "won: each beast plays calmed, then thanks, then wild, and is no longer corrupted",
+   "pass": true,
+   "detail": [
+    {
+     "sp": "hound",
+     "moves": "idle,flinch,idle,flinch,run,attack,idle,walk,idle,calmed,idle,thanks,wild",
+     "cursed": false,
+     "state": "search"
+    }
+   ]
+  },
+  {
+   "name": "won: the party is back walking where they were (the fight screen gone)",
+   "pass": true,
+   "detail": {
+    "mode": "walk",
+    "safety": 3.87,
+    "foes": [
+     {
+      "sp": "hound",
+      "moves": "idle,flinch,idle,flinch,run,attack,idle,walk,idle,calmed,idle,thanks,wild",
+      "cursed": false,
+      "state": "search"
+     }
+    ],
+    "backWhereTheyWere": 0,
+    "controls": true,
+    "fightHidden": true
+   }
+  },
+  {
+   "name": "the freed beast wanders off peaceful",
+   "pass": true,
+   "detail": {
+    "before": 4.08,
+    "after": {
+     "d": 16.97,
+     "state": "search",
+     "cursed": false,
+     "fights": 1,
+     "mode": "walk"
+    }
+   }
+  },
+  {
+   "name": "safety after a fight: no fight for about 4 s, then a touch starts one again",
+   "pass": true,
+   "detail": {
+    "first35s": {
+     "startedAt": null,
+     "safetyLeft": 0.5
+    },
+    "then": {
+     "startedAt": 0.5333333333333333,
+     "safetyLeft": 0
+    }
+   }
+  },
+  {
+   "name": "Flee returns to walking; the beast stays corrupted and keeps its distance for a few seconds",
+   "pass": true,
+   "detail": {
+    "inFightBeforeTap": "fight",
+    "justAfter": {
+     "mode": "walk",
+     "cursed": true,
+     "d": 4.46,
+     "keepAway": 5.6,
+     "controls": true
+    },
+    "fourSecondsLater": {
+     "mode": "walk",
+     "cursed": true,
+     "d": 14.38,
+     "state": "wander",
+     "fights": 2
+    }
+   }
+  },
+  {
+   "name": "a fight can be avoided: once noticed, running away outpaces the beast and it gives up",
+   "pass": true,
+   "detail": {
+    "whenNoticed": {
+     "mode": "walk",
+     "safety": 0,
+     "d": 4.44,
+     "state": "alert",
+     "cursed": true,
+     "ready": false
+    },
+    "afterRunning": {
+     "mode": "walk",
+     "safety": 0,
+     "d": 25.74,
+     "state": "wander",
+     "cursed": true,
+     "ready": false
+    },
+    "events": [
+     "noticed",
+     "gave up"
+    ]
+   }
+  },
+  {
+   "name": "the stick walks Kore again after the fights",
+   "pass": true,
+   "detail": {
+    "metres": 2.99
+   }
+  },
+  {
+   "name": "no errors on the page (history.replaceState made to throw, opened from disk)",
+   "pass": true,
+   "detail": {
+    "errors": []
+   }
+  }
+ ]
+}

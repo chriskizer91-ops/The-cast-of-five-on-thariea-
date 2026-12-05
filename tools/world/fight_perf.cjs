@@ -39,7 +39,7 @@ async function measure(b, dpr) {
     const c = G.creatures.list.filter((c) => !c.S.fly && c.cursed && c.m7 && ['stag', 'hound', 'stoat', 'cap'].includes(c.sp)).sort((a, b) => Math.hypot(a.x - k.x, a.z - k.z) - Math.hypot(b.x - k.x, b.z - k.z))[0];
     G.party.place(c.x - 3, c.z - 3, Math.atan2(3, 3)); c.x = G.party.lead.pos.x + 0.9; c.z = G.party.lead.pos.z + 0.9; });
   await page.waitForFunction(() => window.__world.enc.mode === 'fight', null, { timeout: 120000 });
-  const fighting = await count(SECS, () => page.evaluate(() => { const E = window.__world.enc; if (E.ready) { E.foes.forEach((f) => { f.hp = f.max; }); E.attack(); }   // health topped up so the fight goes on }));
+  const fighting = await count(SECS, () => page.evaluate(() => { const E = window.__world.enc; /* health topped up so the fight goes on */ if (E.ready) { E.foes.forEach((f) => { f.hp = f.max; }); E.attack(); } }));
   const fightStats = await page.evaluate(() => ({ ...window.__world.stats(), mode: window.__world.enc.mode, taps: window.__world.enc.taps }));
   await ctx.close();
   return { loadSeconds: +load.toFixed(1), walkingFps: walking, fightingFps: fighting, walkStats, fightStats };
