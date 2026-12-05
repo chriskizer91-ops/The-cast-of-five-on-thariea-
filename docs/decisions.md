@@ -3,6 +3,16 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 5, 2026
+- **Reuse everything from Eleven Altars and add to it** (Chris): "Ultimately, I do want this basically be. I want to
+  reuse everything from 11 altars and add to it." How (Chris, tap answer): **"Its world, our fights"**: walk Eleven
+  Altars' real 3D lands (the home valley and the ten lands, its creatures, props, altars, airship and map) with Pip, Io
+  and Kore; when a foe is met, the fight switches to turns on a timer, like FF9. Towns and inside rooms can stay
+  painted. Eleven Altars is read only: copy from it, never write to it.
+- **The prop kit finishes and stays** (Chris: "Let it finish"). Result: 16 props; in the harbour every painted twin
+  looked better than its 3D prop from the room camera, so the harbour keeps its painted cut-outs and the kit is kept for
+  3D places and fights.
+
 ## December 4, 2026 (night)
 - **No API key; wait for the weekly Fable reset** (Chris): "we're just going to skip that and wait until the week
   resets the fable usage and do it that way. The API key is not working." The face test and the model jobs in
