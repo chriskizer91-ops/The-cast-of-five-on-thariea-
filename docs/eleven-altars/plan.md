@@ -15,6 +15,9 @@ beasts), the great beasts (`creatures2/*/heronqueen|oldgulp|nightwing|chalkmare|
 heartroot.data.js`, `heartwood/antlers_grove.data.js`), `heartisle/bake/*.baked.js` (the keep), `map/aethermoor-map.html`
 and every `play/*.html`.
 
+**Step 1 is built (Dec 5):** `play/home-valley.html`, code in `game/world/` and `game/ea/`, proof in
+`docs/world/home-valley/`.
+
 Picture: `docs/eleven-altars/road-on-the-map.jpg` shows our story's road drawn over Eleven Altars' map. It is a
 proposal to talk over, not a decision.
 

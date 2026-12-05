@@ -1,0 +1,123 @@
+{
+ "page": "play/home-valley.html",
+ "when": "2026-12-05T03:07:24.408Z",
+ "passed": 13,
+ "of": 13,
+ "results": [
+  {
+   "name": "full push runs at about 3.2 m/s",
+   "pass": true,
+   "detail": {
+    "speed": 3.2
+   }
+  },
+  {
+   "name": "Io and Pip follow in a line while running (about 1.7 m and 3.4 m behind)",
+   "pass": true,
+   "detail": {
+    "gaps": [
+     1.73,
+     3.43
+    ]
+   }
+  },
+  {
+   "name": "the camera swings behind Kore by itself",
+   "pass": true,
+   "detail": {
+    "camYawBefore": 0,
+    "camYawAfter": -2.661,
+    "koreYaw": -4.151
+   }
+  },
+  {
+   "name": "when Kore stops, Io and Pip stop behind her, apart",
+   "pass": true,
+   "detail": {
+    "gaps": [
+     1.71,
+     3.31
+    ],
+    "speed": 0
+   }
+  },
+  {
+   "name": "turning back through the line: nobody overlaps (0.7 m or more apart, every frame)",
+   "pass": true,
+   "detail": {
+    "minGap": 1.05
+   }
+  },
+  {
+   "name": "a gentle push walks (0.6 to 1.2 m/s)",
+   "pass": true,
+   "detail": {
+    "speed": 0.88
+   }
+  },
+  {
+   "name": "a drag on the right half turns the camera",
+   "pass": true,
+   "detail": {
+    "before": -2.887,
+    "after": -1.912
+   }
+  },
+  {
+   "name": "30 s of wandering: nobody overlaps",
+   "pass": true,
+   "detail": {
+    "minGap": 0.75,
+    "metresFromStart": [
+     15.6,
+     -546
+    ]
+   }
+  },
+  {
+   "name": "30 s of wandering: nobody gets left behind (puffs back onto the trail at most twice)",
+   "pass": true,
+   "detail": {
+    "poofs": 0,
+    "worstLagMetres": 1.8
+   }
+  },
+  {
+   "name": "beside a beast the button glows, and a tap names the nearest",
+   "pass": true,
+   "detail": {
+    "walkedTo": "Rot-Stag",
+    "cursed": false,
+    "beastsWithin4m": [
+     "Rot-Stag"
+    ],
+    "ready": true,
+    "label": "Rot-Stag"
+   }
+  },
+  {
+   "name": "the beasts are peaceful (none chasing, winding up or attacking)",
+   "pass": true,
+   "detail": {
+    "states": {
+     "wander": 145,
+     "peace": 44
+    }
+   }
+  },
+  {
+   "name": "no Eleven Altars save names in the browser's storage",
+   "pass": true,
+   "detail": {
+    "keys": []
+   }
+  },
+  {
+   "name": "no errors on the page (history.replaceState made to throw, opened from disk)",
+   "pass": true,
+   "detail": {
+    "errors": []
+   }
+  }
+ ]
+}

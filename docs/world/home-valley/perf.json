@@ -1,0 +1,44 @@
+{
+ "when": "2026-12-05T03:13:51.832Z",
+ "screen": "412 x 915 CSS pixels (a Pixel 7a upright), phone setting in both",
+ "browser": "headless Chrome drawing with the CPU (SwiftShader), so far slower than a phone",
+ "secondsMeasured": 12,
+ "runs": {
+  "pixelDensity 2.625": {
+   "ours": {
+    "loadSeconds": 9.9,
+    "fps": 2.3,
+    "stats": {
+     "fps": 2.3758612497009146,
+     "tris": 1382068,
+     "calls": 91,
+     "heroTris": 134570,
+     "active": 16
+    }
+   },
+   "elevenAltars": {
+    "loadSeconds": 11.1,
+    "fps": 2.2,
+    "stats": null
+   }
+  },
+  "pixelDensity 1": {
+   "ours": {
+    "loadSeconds": 10.2,
+    "fps": 3.9,
+    "stats": {
+     "fps": 4.0425818622796665,
+     "tris": 1353828,
+     "calls": 91,
+     "heroTris": 134570,
+     "active": 16
+    }
+   },
+   "elevenAltars": {
+    "loadSeconds": 10.6,
+    "fps": 3.6,
+    "stats": null
+   }
+  }
+ }
+}

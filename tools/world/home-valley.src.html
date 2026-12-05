@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d0a16">
+<title>The Home Valley · The Cast of Five</title>
+<style>
+/* VOICE: you are standing in the valley; the page itself says almost nothing
+   PICTURE: the land edge to edge, Kore walking with Io and Pip behind her
+   COLOUR and TYPE: night plum, parchment words, gold for what you can do (the same as the painted rooms)
+   LAYOUT: nothing on screen but the stick (where the left thumb lands), the one button (lower right), and a drag
+   anywhere on the right half to turn the camera */
+html,body{margin:0;height:100%;background:#0d0a16;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#game{position:fixed;inset:0}
+#game canvas{display:block;width:100%;height:100%;touch-action:none}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d0a16;color:#d8c9b2;font:15px Georgia,serif;z-index:20;transition:opacity .6s}
+#loading.gone{opacity:0;pointer-events:none}
+#loading b{font-weight:normal;letter-spacing:.06em;color:#e7b96a;font-size:18px}
+#loadTrack{width:min(60vw,260px);height:3px;background:rgba(216,201,178,.18);border-radius:2px;overflow:hidden}
+#loadBar{height:100%;width:0;background:#e7b96a;transition:width .2s}
+#loadMsg{font-size:13px;color:#a99a86}
+#name{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:6px 14px;border-radius:14px;background:rgba(13,10,22,.55);color:#efe2cb;font:15px Georgia,serif;opacity:0;transition:opacity .3s;pointer-events:none;z-index:8}
+#name.on{opacity:1}
+#stats{position:fixed;left:8px;top:calc(6px + env(safe-area-inset-top,0px));color:#cfc3ae;font:11px system-ui,sans-serif;opacity:.75;pointer-events:none;z-index:8}
+.gone{display:none}
+#loading.gone{display:flex}
+#err{position:fixed;left:8px;right:8px;top:calc(60px + env(safe-area-inset-top,0px));margin:0;color:#ff9a8a;font:12px system-ui,sans-serif;text-align:center;pointer-events:none;z-index:30;text-shadow:0 1px 2px #000}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="loading"><b>The Home Valley</b><div id="loadTrack"><div id="loadBar"></div></div><div id="loadMsg">Opening…</div></div>
+<div id="name"></div>
+<div id="stats" class="gone"></div>
+<p id="err" hidden></p>
+<script>
+// a small line on screen for anything that goes wrong, so a failure shows instead of a blank page
+(function () {
+  var el = document.getElementById('err'), n = 0;
+  window.__oops = function (where, e) { n++; if (n > 30) return; console.error(where, e); el.hidden = false; el.textContent = 'Something went wrong (' + where + '): ' + String(e && e.message || e).slice(0, 160); };
+  addEventListener('error', function (e) { window.__oops('page', e.error || e.message); });
+  addEventListener('unhandledrejection', function (e) { window.__oops('page', e.reason); });
+})();
+</script>
+<!--HEROES-->
+<script>/*BUNDLE*/</script>
+</body>
+</html>
