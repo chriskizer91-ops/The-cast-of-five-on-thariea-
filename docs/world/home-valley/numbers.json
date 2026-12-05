@@ -1,0 +1,30 @@
+{
+ "page": "play/home-valley.html",
+ "pageMB": 14.27,
+ "views": {
+  "portrait": {
+   "loadSeconds": 9.6,
+   "trianglesOnScreen": {
+    "walkingCamera": 1376068,
+    "running": 1397274,
+    "besideBeast": 1447944,
+    "moonstair": 1813619
+   },
+   "beast": "Rot-Stag",
+   "heroTriangles": 134570,
+   "errors": []
+  },
+  "landscape": {
+   "loadSeconds": 9.4,
+   "trianglesOnScreen": {
+    "walkingCamera": 1934974,
+    "running": 1928854,
+    "besideBeast": 1943501,
+    "moonstair": 2147121
+   },
+   "beast": "Rot-Stag",
+   "heroTriangles": 134570,
+   "errors": []
+  }
+ }
+}
