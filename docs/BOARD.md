@@ -22,6 +22,7 @@ Kept by the hub session. Updated Dec 5, 2026.
 | Move viewers | `play/anim-viewer.html` (Kore, Io), `play/anim-viewer-pip.html` | |
 | The move tool (Moon Faire moves to our rigs) | `tools/anim/` | `docs/spells/plan.md` |
 | Home valley, step 1: Kore, Io and Pip walk Eleven Altars' land (13 of 13 checks) | `play/home-valley.html` (14.3 MB), `game/world/`, `tools/world/` | `docs/world/home-valley/` |
+| Home valley, step 2: touch a beast and a fight starts (22 of 22 checks) | `game/world/encounter.js` | `docs/world/home-valley/step2/` |
 | Harbour plaza, first walkable room (Phase 3, waiting for Chris's gate) | `play/harbor-plaza.html`, `game/room/`, `game/rooms/harbor-plaza/` | `docs/rooms/harbor-plaza/` |
 
 ## The plan
@@ -31,8 +32,11 @@ the full Pip, Io and Kore jobs (`docs/slips/fable-handoff.md`, run from his own 
 **The game is Eleven Altars' world with our fights** (Chris, Dec 5). The steps are in `docs/eleven-altars/plan.md`,
 section 8. Step 1 is done.
 
-**Running now:** step 2, touch a beast and a fight starts (the swirl, an arena on the spot, a stand-in fight, the beast
-freed, flee works).
+**Step 2 is done too** (22 of 22 checks): touch a corrupted beast, swirl, a stand-in fight on the spot, the beast freed,
+flee works. Proof in `docs/world/home-valley/step2/`. To confirm with Chris: Io uses Starbolt as her plain attack (she
+has no plain attack move). To tune: the beast reads small in the fight camera; Io is a little cut off at the left.
+
+**Paused** (Chris, Dec 5) while he goes through Kore's spells and the feel on his phone.
 
 **Next:**
 1. Chris walks the home valley and the harbour on his phone.
