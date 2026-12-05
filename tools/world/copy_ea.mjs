@@ -44,8 +44,9 @@ Eleven Altars itself is read only: never write there. To refresh from a newer El
 
 Source commit: ${commit}
 
-Changed lines: none. Everything that differs (our heroes, the party, the controls, the camera, peaceful beasts, no
-fights) lives in \`game/world/\`, which uses these files as they are.
+Changed lines: none. Everything that differs (our heroes, the party, the controls, the camera, who notices whom, our
+turn-based fight in place of its real-time combat) lives in \`game/world/\`, which uses these files as they are. The
+beasts' fight moves are its creatures2 Animator (\`creatures2/common/anim.js\`), played on the home valley's M7 beasts.
 
 ${used.length} files, ${(bytes / 1e6).toFixed(1)} MB:
 

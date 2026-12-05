@@ -1,6 +1,6 @@
 // build.mjs: packs the home valley into one HTML file Chris can open on his phone: Eleven Altars' land (game/ea/),
-// our party code (game/world/, game/room/hero.js, game/anim/), three.js 0.187, and Pip, Io and Kore with their idle,
-// walk and run. Nothing loads from the internet, and it works opened straight from Downloads.
+// our party and fight code (game/world/, game/room/hero.js, game/anim/), three.js 0.187, and Pip, Io and Kore with
+// their idle, walk and run and their fight moves (battle stance, plain attack, hurt, win). Nothing loads from the internet, and it works opened straight from Downloads.
 //
 //   (once) npm install --prefix tools/world
 //   node tools/world/build.mjs                 -> play/home-valley.html
@@ -21,12 +21,16 @@ const r = await esbuild.build({
 });
 const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
 
-// the heroes: each one's model and only the moves the land needs (idle, walk, and her run as 'jog')
+// the heroes: each one's model and only the moves the land needs: idle, walk, her run as 'jog', and for the stand-in
+// fight (game/world/encounter.js) her battle stance, plain attack, hurt and win
+const FIGHT = { Kore: ['battle', 'g_rebuke', 'hurt_dust', 'win'], Io: ['battle', 'starbolt', 'hurt', 'win'], Pip: ['battle', 'attack', 'hurt', 'win'] };
 const heroes = {};
 for (const name of ['Kore', 'Io', 'Pip']) {
   const anims = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/3d/anims/' + name + '.anims.json'), 'utf8'));
   const run = anims.moves.jog || anims.moves.run;          // Kore's is called run; Io's and Pip's jog
-  anims.moves = { idle: anims.moves.idle, walk: anims.moves.walk, jog: run };
+  const keep = { idle: anims.moves.idle, walk: anims.moves.walk, jog: run };
+  for (const k of FIGHT[name]) { if (!anims.moves[k]) throw new Error(name + ' has no move ' + k); keep[k] = anims.moves[k]; }
+  anims.moves = keep;
   heroes[name] = { glb: fs.readFileSync(path.join(ROOT, 'assets/3d/characters/' + name + '.glb')).toString('base64'), anims };
 }
 let html = fs.readFileSync(path.join(ROOT, 'tools/world/home-valley.src.html'), 'utf8');

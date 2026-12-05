@@ -1,16 +1,17 @@
-// main.js (3D lands): Pip, Io and Kore walking in Eleven Altars' home valley. Step 1 of docs/eleven-altars/plan.md.
+// main.js (3D lands): Pip, Io and Kore walking in Eleven Altars' home valley. Steps 1 and 2 of docs/eleven-altars/plan.md.
 //
 // The land, sky, water, grass, trees, landmarks, little altars, the rim and the far land are Eleven Altars' own code,
-// copied into game/ea/ (game/ea/COPIED.md) and used unchanged. Its beasts are there but peaceful: they wander and never
-// see anyone, so they never chase or fight. What is ours: the three heroes (game/room/hero.js and their baked moves),
-// the party trail (party.js), the controls (controls.js), the camera, and this loop.
-// Left out on purpose: its witches, combat, spells, blades, the Witching Hour, gear, rites, flight, the airship call,
-// its menus and its story text. Nothing here reads or writes Eleven Altars' saves; this page saves nothing yet.
+// copied into game/ea/ (game/ea/COPIED.md) and used unchanged. Its beasts wander as it made them. Peaceful ones stay
+// peaceful; corrupted ones (its cursed state) notice Kore at a short range, and touching one starts our fight
+// (encounter.js, step 2). What is ours: the three heroes (game/room/hero.js and their baked moves), the party trail
+// (party.js), the controls (controls.js), the camera, the fight (encounter.js) and this loop.
+// Left out on purpose: its witches, its real-time combat, spells, blades, the Witching Hour, gear, rites, flight, the
+// airship call, its menus and its story text. Nothing here reads or writes Eleven Altars' saves; this page saves nothing yet.
 //
 // The packed page (tools/world/build.mjs) carries the heroes in window.__HEROES: { Kore|Io|Pip: { glb (base64), anims } }.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { World, U, SPIRES, SPAWN, WL } from '../ea/world.js';
+import { World, U, SPIRES, SPAWN, WL, edgeD } from '../ea/world.js';
 import { Edges } from '../ea/edges/index.js';
 import { Particles, COL } from '../ea/magic.js';
 import { Creatures, SPECIES } from '../ea/creatures.js';
@@ -26,6 +27,7 @@ import { clipsFromFile } from '../anim/clips.js';
 import { makeSprings, KORE_SPRINGS, IO_SPRINGS, PIP_SPRINGS } from '../anim/springs.js';
 import { makeControls } from './controls.js';
 import { makeParty } from './party.js';
+import { makeEncounter } from './encounter.js';
 
 const $ = (s) => document.querySelector(s);
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -41,6 +43,7 @@ const OPT = {
   fixed: q.get('fixed') === '1',            // tests: a steady 1/30 s step per frame
   stats: q.get('stats') === '1',            // a small line of numbers in the corner
   toneMapped: q.get('tone') === '1',        // our painted heroes through the land's tone mapping (off: shown as painted)
+  fights: q.get('fights') !== '0',          // tests of walking alone: ?fights=0 keeps every beast peaceful
 };
 const S = { t: 0, frame: 0, camYaw: 0, camPitch: 0.5, camDist: 8, paused: false, started: false };
 
@@ -105,11 +108,16 @@ export async function start() {
   // ---- the controls, and the one button: near a beast, she greets it (it stops and looks at her)
   let near = null, nameT = 0;
   const controls = makeControls(document.body, { onAction: () => {
+    if (enc.busy) { enc.attack(); return; }                     // in a fight the keyboard's Space or Enter is Attack
     if (!near) return;
     near.t = 4; near.wt = null; near.greet = 3;
     const sp = SPECIES[near.sp]; showName(sp ? sp.name : '');
   } });
   function showName(s) { const el = $('#name'); el.textContent = s; el.classList.add('on'); nameT = 2.2; }
+
+  // ---- step 2: touch a corrupted beast and a fight starts (encounter.js)
+  const enc = makeEncounter({ world, solids, creatures, party, parts, COL, renderer, camera, controls, SPECIES, WL, edgeD, S });
+  enc.enabled = OPT.fights;
 
   // ---- the loop
   const frustum = new THREE.Frustum(), pm = new THREE.Matrix4();
@@ -120,28 +128,37 @@ export async function start() {
     const dt = S.paused ? 0 : rawDt;
     S.t += dt; S.frame++;
     U.uTime.value = S.t;
-    // the stick: screen directions turned into the ground, from where the camera looks
-    const st = controls.poll(rawDt), fx = Math.sin(S.camYaw), fz = Math.cos(S.camYaw);
-    const dir = st.m ? { x: -Math.cos(S.camYaw) * st.x + fx * -st.y, z: Math.sin(S.camYaw) * st.x + fz * -st.y, m: st.m } : { x: 0, z: 0, m: 0 };
-    if (dt > 0) party.update(dt, dir);
     const kore = party.lead, kpos = kore.pos;
-    // the beasts: they wander and never see anyone (no targets), so they never chase or fight
-    const ctx = { camera, player: { pos: kpos, speed: kore.hero.state.speed, light: 100 }, maxCreatures: Q.maxCreatures,
-      targets: () => [], taint: () => {}, summon: () => {}, won: () => {} };
-    creatures.update(dt, S.t, ctx);
-    for (const c of creatures.list) if (c.greet > 0 && c.active) { c.greet -= dt; c.wt = null; c.yaw += ((((Math.atan2(kpos.x - c.x, kpos.z - c.z) - c.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI)) * Math.min(1, dt * 4); }
-    // nobody walks through a beast: a gentle push keeps the heroes off them
-    for (const m of party.members) for (const c of creatures.list) {
-      if (!c.active || c.S.fly) continue;
-      const dx = m.pos.x - c.x, dz = m.pos.z - c.z, d = Math.hypot(dx, dz), r = (c.radius || c.S.R || 0.4) + 0.35;
-      if (d < r && d > 1e-4) { const [x, z] = m.walk.resolve(c.x + dx / d * r, c.z + dz / d * r, 0.3); m.pos.x = x; m.pos.z = z; }
+    if (!enc.busy) {
+      // the stick: screen directions turned into the ground, from where the camera looks
+      const st = controls.poll(rawDt), fx = Math.sin(S.camYaw), fz = Math.cos(S.camYaw);
+      const dir = st.m ? { x: -Math.cos(S.camYaw) * st.x + fx * -st.y, z: Math.sin(S.camYaw) * st.x + fz * -st.y, m: st.m } : { x: 0, z: 0, m: 0 };
+      if (dt > 0) party.update(dt, dir);
+      // the beasts: they wander; corrupted ones that notice Kore come at her (encounter.js decides who notices whom)
+      enc.brain(dt);
+      const ctx = { camera, player: { pos: kpos, speed: kore.hero.state.speed, light: 100 }, maxCreatures: Q.maxCreatures,
+        targets: () => [], taint: () => {}, summon: () => {}, won: () => {} };
+      creatures.update(dt, S.t, ctx);
+      for (const c of creatures.list) if (c.greet > 0 && c.active) { c.greet -= dt; c.wt = null; c.yaw += ((((Math.atan2(kpos.x - c.x, kpos.z - c.z) - c.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI)) * Math.min(1, dt * 4); }
+      // nobody walks through a beast: a gentle push keeps the heroes off them
+      for (const m of party.members) for (const c of creatures.list) {
+        if (!c.active || c.S.fly) continue;
+        const dx = m.pos.x - c.x, dz = m.pos.z - c.z, d = Math.hypot(dx, dz), r = (c.radius || c.S.R || 0.4) + 0.35;
+        if (d < r && d > 1e-4) { const [x, z] = m.walk.resolve(c.x + dx / d * r, c.z + dz / d * r, 0.3); m.pos.x = x; m.pos.z = z; }
+      }
+      // a corrupted beast touching one of the three: the fight starts (the frame drawn below is the one that swirls)
+      if (dt > 0) enc.contact();
+      enc.walkTick(rawDt);
+    } else {
+      controls.poll(rawDt); controls.takeLook();
+      enc.update(dt);
     }
     spires.update(dt, S.t);
     landmarks.update(dt, camera.position, kpos);
     altars.update(dt, S.t, kpos, () => {});
     parts.update(dt);
     // the button glows when a beast is close
-    if (S.frame % 6 === 0) {
+    if (S.frame % 6 === 0 && !enc.busy) {
       near = null; let bd = 4.5;
       for (const c of creatures.list) if (c.active) { const d = Math.hypot(c.x - kpos.x, c.z - kpos.z); if (d < bd) { bd = d; near = c; } }
       controls.ready = !!near;
@@ -149,10 +166,10 @@ export async function start() {
     if (nameT > 0) { nameT -= rawDt; if (nameT <= 0) $('#name').classList.remove('on'); }
 
     // the camera: behind Kore. Dragging turns it; while she walks it swings round behind her by itself
-    const lk = controls.takeLook();
+    const lk = enc.busy ? { dx: 0, dy: 0 } : controls.takeLook();
     S.camYaw -= lk.dx * 0.0065; S.camPitch = Math.max(-0.15, Math.min(1.1, S.camPitch + lk.dy * 0.0045));
     const sp = kore.hero.state.speed;
-    if (sp > 0.3 && controls.lookAge > 1.2) {
+    if (sp > 0.3 && controls.lookAge > 1.2 && !enc.busy) {
       // gently: a stick held to one side makes a wide circle, not a spin; running toward the camera doesn't swing it
       let d = kore.hero.state.yaw - S.camYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
       const w = 1 - Math.min(1, Math.max(0, (Math.abs(d) - 2.0) / 0.6));
@@ -169,6 +186,7 @@ export async function start() {
     if (S.frame < 3 || S.snap) { camPos.copy(want); S.snap = false; } else camPos.lerp(want, Math.min(1, rawDt * 10));
     camera.position.copy(camPos);
     camera.lookAt(tgt.x, tgt.y + 0.1, tgt.z);
+    if (enc.cam) { camera.position.copy(enc.cam.p); camera.lookAt(enc.cam.l); camPos.copy(enc.cam.p); }   // the fight's own camera
     if (S.shot) { camera.position.set(...S.shot.p); camera.lookAt(...S.shot.l); }     // test pictures: a camera placed by hand
     world.sky.position.copy(camera.position);
     edges.update(dt, { ground: true, pos: kpos }, camera.position);
@@ -179,9 +197,14 @@ export async function start() {
     lamps.forEach((l) => l.light.getWorldPosition(l.p));
     look.setLamps(lamps, kpos, camera.matrixWorldInverse, S.t);
     pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pm);
+    if (enc.overlay) {                                          // the swirl: only the twisting picture is drawn
+      renderer.render(enc.overlay.scene, enc.overlay.cam);
+      tris = 2; calls = 1; return;
+    }
     world.updateTiles(camera, frustum);
     if (camera.position.distanceTo(lastCam) > 1.2 || Math.abs(S.camYaw - lastYaw) > 0.03 || S.frame % 20 === 0) { world.updateKinds(camera, frustum); lastCam.copy(camera.position); lastYaw = S.camYaw; }
     renderer.render(scene, camera);
+    enc.afterRender();
     tris = renderer.info.render.triangles; calls = renderer.info.render.calls;
   }
   function loop() {
@@ -207,7 +230,7 @@ export async function start() {
   requestAnimationFrame(loop);
   // for the tests and the proof pictures
   window.__world = {
-    S, party, creatures, world, camera, renderer, scene, controls, landmarks, altars, solids, OPT, look, lamps,
+    S, party, creatures, world, camera, renderer, scene, controls, landmarks, altars, solids, OPT, look, lamps, enc, SPECIES, WL,
     loadSeconds: (performance.now() - t0) / 1000,
     stats: () => ({ fps, tris, calls, heroTris, active: creatures.activeCount }),
     advance: (dt, n = 1) => { for (let i = 0; i < n; i++) step(dt); },

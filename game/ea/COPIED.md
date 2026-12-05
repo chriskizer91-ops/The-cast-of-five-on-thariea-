@@ -6,14 +6,17 @@ Eleven Altars itself is read only: never write there. To refresh from a newer El
 
 Source commit: a04b5ed 2026-12-01 Trip tests: Bogmire lays a piece in its own tray; the Heartwood sets off with Bogmire done
 
-Changed lines: none. Everything that differs (our heroes, the party, the controls, the camera, peaceful beasts, no
-fights) lives in `game/world/`, which uses these files as they are.
+Changed lines: none. Everything that differs (our heroes, the party, the controls, the camera, who notices whom, our
+turn-based fight in place of its real-time combat) lives in `game/world/`, which uses these files as they are. The
+beasts' fight moves are its creatures2 Animator (`creatures2/common/anim.js`), played on the home valley's M7 beasts.
 
-36 files, 11.5 MB:
+38 files, 11.5 MB:
 
 - `altars.js` (0.11 MB)
 - `boss.js` (0.01 MB)
 - `creatures.js` (0.02 MB)
+- `creatures2/common/anim.js` (0.03 MB)
+- `creatures2/common/m7walkers.js` (0.02 MB)
 - `edges/bake/baked.js` (0.01 MB)
 - `edges/bake/deadfall.baked.js` (0.45 MB)
 - `edges/bake/ice_material.js` (0.00 MB)
