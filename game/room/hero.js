@@ -4,7 +4,10 @@
 // and his loose cloth, ears and tail swing on springs. His moves come from his clip file (assets/3d/anims/<Hero>.anims.json).
 //   deps: { GLTFLoader, clipsFromFile, makeSprings, springs (the hero's spring list), look (night-look.js) }
 //   data: { glb: ArrayBuffer, anims: the clip file }
-//   opts: { scale (metres per model unit), walkSpeed, jogSpeed (metres a second at which the feet don't slide), radius }
+//   opts: { scale (metres per model unit), walkSpeed, jogSpeed (metres a second at which the feet don't slide), radius,
+//           jogRate (the fastest the jog may play, 1.5 by default; the 3D lands let it play a little faster to run) }
+//   update(dt, input, walk): input { x, z, m } as below, or with input.speed (metres a second) to set the speed directly
+//   (the followers in the 3D lands keep pace with the leader this way)
 export async function makeHero(THREE, deps, data, opts = {}) {
   const gltf = await new deps.GLTFLoader().parseAsync(data.glb, '');
   const model = gltf.scene, root = new THREE.Group();
@@ -44,7 +47,8 @@ export async function makeHero(THREE, deps, data, opts = {}) {
   function update(dt, input, walk) {
     const m = input ? input.m : 0;
     // the speed the stick asks for: a gentle push walks, a full push jogs
-    const want = m < 0.12 ? 0 : m < 0.7 ? walkS * (0.55 + 0.45 * sm(0.12, 0.7, m)) : walkS + (jogS - walkS) * sm(0.7, 1, m);
+    const want = input && input.speed != null ? (m < 0.12 ? 0 : input.speed)
+      : m < 0.12 ? 0 : m < 0.7 ? walkS * (0.55 + 0.45 * sm(0.12, 0.7, m)) : walkS + (jogS - walkS) * sm(0.7, 1, m);
     const acc = want > st.speed ? 7 : 9;
     st.speed += Math.max(-acc * dt, Math.min(acc * dt, want - st.speed));
     if (m < 0.12 && st.face != null) {                            // standing still and told to face someone: turn to them
@@ -70,7 +74,7 @@ export async function makeHero(THREE, deps, data, opts = {}) {
     const s = st.speed, wIdle = 1 - sm(0.02, walkS * 0.45, s), wJog = sm(walkS * 1.05, jogS * 0.92, s), wWalk = Math.max(0, 1 - wIdle - wJog);
     act.idle.setEffectiveWeight(wIdle); act.walk.setEffectiveWeight(wWalk); act.jog.setEffectiveWeight(wJog);
     act.walk.timeScale = Math.min(1.6, Math.max(0.55, s / walkS));
-    act.jog.timeScale = Math.min(1.5, Math.max(0.6, s / jogS));
+    act.jog.timeScale = Math.min(opts.jogRate || 1.5, Math.max(0.6, s / jogS));
     const wd = clips.walk.duration, jd = clips.jog.duration;
     const ph = wJog > 0.5 ? (act.jog.time % jd) / jd : (act.walk.time % wd) / wd;
     if (wJog > 0.5) act.walk.time = ph * wd; else act.jog.time = ph * jd;

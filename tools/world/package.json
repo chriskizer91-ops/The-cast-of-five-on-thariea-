@@ -1,0 +1,10 @@
+{
+  "name": "cast-of-five-world",
+  "private": true,
+  "description": "Build tools for the 3D lands (play/home-valley.html). Same versions as Eleven Altars' game/package.json.",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0",
+    "three-mesh-bvh": "^0.10.0"
+  }
+}
