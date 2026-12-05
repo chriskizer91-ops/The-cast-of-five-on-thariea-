@@ -3,6 +3,16 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 5, 2026 (later: how Eleven Altars' lands play here)
+Chris's tap answers:
+- **Fights start when you touch a beast you see**: "Touch a beast you see." Corrupted beasts roam in plain sight; walk
+  into one (or it catches you) and the fight starts. Fights can be avoided.
+- **When the whole party falls, they wake at the last altar**: "Wake at the last altar." No Game Over screen; you keep
+  what you found.
+- **Eleven Altars' ruins become doors to living towns**: "Doors to living towns." Each ruin site is the edge of a living
+  painted town you can walk into, like the harbour.
+- **Keep both flying and jumping**: "Keep both," the same as Eleven Altars.
+
 ## December 5, 2026
 - **Reuse everything from Eleven Altars and add to it** (Chris): "Ultimately, I do want this basically be. I want to
   reuse everything from 11 altars and add to it." How (Chris, tap answer): **"Its world, our fights"**: walk Eleven
