@@ -45,3 +45,7 @@ Only the **audio** is kept here, not the video files themselves (they are too bi
 - `vad.py`: the speech detector used to check every clip for talking.
 
 The scripts were written in Claude's workspace and read their files from there (`/home/claude/work`). Point the paths here to run them again.
+
+## Round 2 clips (Dec 4, evening): faceted style, natural sound, no music
+
+All `r2-*` files in `audio/clips/`. These came back with real scene sound instead of music: wind, rumbles, and clear footsteps. **`r2-deck-run-footsteps` has steady, clean footsteps on wood.** `r2-kore-jig-forest` had talking in its last half-second, which was cut off. The intro cut "Intro - The Calamity" (57 s) uses the sound of its own clips.
