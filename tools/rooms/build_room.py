@@ -1,9 +1,10 @@
 """Pack the harbour plaza into one HTML file Chris can open on his phone: three.js, the room engine, Pip (his model and
-his idle, walk and jog), the painting and the two townsfolk, all inside. Nothing loads from the internet.
+his idle, walk and jog), the painting, the two townsfolk and the room's 3D props, all inside. Nothing loads from the internet.
 
 Run:  python3 tools/rooms/build_room.py                 -> play/harbor-plaza.html
       python3 tools/rooms/build_room.py out.html        -> any file
-Open it straight from Downloads. Add ?wire=1 to see the proof lines (the floor grid, the walk map and the stand-ins).
+Open it straight from Downloads. Add ?wire=1 to see the proof lines (the floor grid, the walk map and the stand-ins), ?props=0 to see the room
+with its painted stand-ins only.
 """
 import base64, json, os, re, sys
 
@@ -24,7 +25,7 @@ def b64(p):
     return base64.b64encode(open(R + p, 'rb').read()).decode()
 
 
-ENGINE = ['paint-camera', 'walkmap', 'painted-set', 'night-look', 'hero', 'cutout', 'controls', 'talk', 'ambience', 'runner']
+ENGINE = ['paint-camera', 'walkmap', 'painted-set', 'night-look', 'hero', 'cutout', 'controls', 'talk', 'ambience', 'props', 'runner']
 mods = {
     'three': rd('lib/three/three.module.min.js'),
     'bgu': rd('lib/three/jsm/utils/BufferGeometryUtils.js'),
@@ -54,6 +55,8 @@ data = {
     'people': {k: 'data:image/webp;base64,' + b64(ROOM + f) for k, f in people.items()},
     'glb': b64('assets/3d/characters/Pip.glb'),
     'anims': anims,
+    # the kit's props this room uses (assets/3d/props/): only the ones its data names
+    'props': {n: b64('assets/3d/props/' + n + '.glb') for n in sorted(set(re.findall(r"\{ name: '([\w-]+)', (?:at|px):", (re.findall(r'\n  props: \[(.*?)\n  \],', room_src, re.S) or [''])[0])))},
 }
 h = rd('tools/rooms/harbor-plaza.src.html')
 h, n = re.subn(r'<script type="importmap">.*?</script>', lambda m: '<script type="importmap">' + json.dumps(imap) + '</script>', h, flags=re.S)

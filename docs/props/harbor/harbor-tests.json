@@ -1,0 +1,161 @@
+[
+ {
+  "name": "page loads with no error line",
+  "ok": true,
+  "err": ""
+ },
+ {
+  "name": "reached the shop front",
+  "ok": true,
+  "x": -3.47,
+  "z": -5.02,
+  "u": 344,
+  "v": 655,
+  "near": "magpie",
+  "talking": false,
+  "line": null,
+  "note": "Lantern Quay · the harbour plaza"
+ },
+ {
+  "name": "the shop door says coming later",
+  "ok": true,
+  "x": -4.71,
+  "z": -5.1,
+  "u": 180,
+  "v": 649,
+  "near": "magpie",
+  "talking": false,
+  "line": null,
+  "note": "This way to the map shop (coming later)"
+ },
+ {
+  "name": "on the compass rose",
+  "ok": true,
+  "x": 2.42,
+  "z": -11.1,
+  "u": 991,
+  "v": 456,
+  "near": null,
+  "talking": false,
+  "line": null,
+  "note": ""
+ },
+ {
+  "name": "half hidden behind the crate",
+  "ok": true,
+  "x": -3.22,
+  "z": -3.44,
+  "u": 171,
+  "v": 821,
+  "near": null,
+  "talking": false,
+  "line": null,
+  "note": "",
+  "all": 147846,
+  "seen": 75328,
+  "hiddenShare": 0.49
+ },
+ {
+  "name": "the magpie is near and the button is ready",
+  "ok": true,
+  "x": -2.13,
+  "z": -5.37,
+  "u": 554,
+  "v": 631,
+  "near": "magpie",
+  "talking": false,
+  "line": null,
+  "note": ""
+ },
+ {
+  "name": "the magpie speaks",
+  "ok": true,
+  "x": -2.13,
+  "z": -5.37,
+  "u": 554,
+  "v": 631,
+  "near": "magpie",
+  "talking": true,
+  "line": "Charts, compasses, a spyglass or two. If it shows the way, I sell it.",
+  "note": ""
+ },
+ {
+  "name": "one line per tap, then the box closes",
+  "ok": true,
+  "lines": [
+   "Charts, compasses, a spyglass or two. If it shows the way, I sell it.",
+   "The Moon Faire came in on the evening tide, and half my maps went with the first crowd.",
+   "Mind the telescope, little fox. I have only just pointed it at the moon."
+  ]
+ },
+ {
+  "name": "the blacksmith is near",
+  "ok": true,
+  "x": 4.22,
+  "z": -5.95,
+  "u": 1341,
+  "v": 598,
+  "near": "smith",
+  "talking": false,
+  "line": null,
+  "note": ""
+ },
+ {
+  "name": "the blacksmith speaks",
+  "ok": true,
+  "x": 4.22,
+  "z": -5.95,
+  "u": 1341,
+  "v": 598,
+  "near": "smith",
+  "talking": true,
+  "line": "Bring me two old blades and a little coin, and I will make you one better.",
+  "note": ""
+ },
+ {
+  "name": "the stairs say coming later",
+  "ok": true,
+  "x": 6.14,
+  "z": -6.46,
+  "u": 1511,
+  "v": 574,
+  "near": "smith",
+  "talking": false,
+  "line": null,
+  "note": "This way up to the inn (coming later)"
+ },
+ {
+  "name": "the docks say coming later",
+  "ok": true,
+  "x": 5.73,
+  "z": -5.22,
+  "u": 1617,
+  "v": 641,
+  "near": "smith",
+  "talking": false,
+  "line": null,
+  "note": "This way along the docks (coming later)"
+ },
+ {
+  "name": "no errors upright",
+  "ok": true,
+  "errors": []
+ },
+ {
+  "name": "no errors sideways",
+  "ok": true,
+  "errors": []
+ },
+ {
+  "name": "frame rate upright",
+  "ok": true,
+  "fps": 4.5,
+  "msPerFrameIncludingOneDraw": 0.2
+ },
+ {
+  "name": "frame rate sideways",
+  "ok": true,
+  "fps": 4.6,
+  "msPerFrameIncludingOneDraw": 0.2
+ }
+]

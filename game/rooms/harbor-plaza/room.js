@@ -43,6 +43,24 @@ export default {
     { name: 'quay edge and bollards', wall: [[1300, 875], [1650, 785]], outline: [[1140, 941], [1160, 915], [1250, 862], [1285, 845], [1290, 815], [1330, 806], [1385, 812], [1395, 790], [1400, 740], [1430, 712], [1480, 708], [1520, 718], [1545, 700], [1550, 655], [1600, 638], [1645, 648], [1672, 662], [1672, 941]], thick: 0.8 }
   ],
 
+  // A trial, not in use: the kit's real 3D props (assets/3d/props/, game/room/props.js), each fitted onto its painted
+  // twin from this camera (tools/props/fit_harbor.cjs) and colour-matched to the painting there (tools/props/compare.py).
+  // Every painted twin looked better than its 3D prop (docs/props/harbor/), so the room keeps its painted stand-ins.
+  // To see the trial: the room's source page with ?props=trial. To use some for real, move them into a props: [...] list.
+  propsTrial: [
+    { name: 'crate', at: [-2.653, -2.657], scale: 0.871, yaw: 0, tilt: 0.4, replaces: 'crate and lantern', grade: [0.715, 0.98, 0.913] },
+    { name: 'lantern', at: [-2.652, -2.83], y: 0.711, scale: 1.074, anchor: [-2.653, -2.657], yaw: 0.3, tilt: 0.4, lamp: 0, grade: [1.967, 2.0, 1.656] },
+    { name: 'mooring-post', at: [-2.689, -3.277], scale: [0.678, 0.637, 0.678], yaw: 0.2, replaces: 'mooring post', grade: [0.772, 0.883, 0.883] },
+    { name: 'rope-coil', at: [-1.98, -2.813], scale: 0.862, yaw: 3.0, tilt: 0.3, replaces: 'rope coil', grade: [1.785, 1.987, 2.0] },
+    { name: 'barrel', at: [-4.322, -3.844], scale: 0.882, yaw: 0.4, tilt: 0.3, replaces: 'barrel', grade: [1.034, 1.204, 1.455] },
+    { name: 'crate-braced', at: [6.502, -6.089], scale: 0.746, yaw: -0.15, replaces: 'crates by the stairs', grade: [0.761, 1.252, 1.252] },
+    { name: 'crate-braced', at: [6.831, -5.847], y: 0.549, scale: 0.73, anchor: [6.502, -6.089], yaw: 0.1, grade: [1.043, 1.698, 1.552] },
+    { name: 'crate', at: [7.037, -8.495], scale: 0.75, yaw: 0, replaces: 'lantern crate', grade: [0.685, 0.985, 0.775] },
+    { name: 'lantern', at: [7.228, -8.59], y: 0.612, scale: 1.319, anchor: [7.037, -8.495], yaw: -0.3, lamp: 6, grade: [0.861, 0.763, 0.744] },
+    { name: 'keg', at: [7.144, -8.108], scale: 0.959, yaw: 0, replaces: 'small barrel', grade: [0.562, 0.697, 0.597] },
+    { name: 'bollard', at: [2.305, -3.229], scale: 0.448, yaw: -2.2, grade: [0.724, 0.921, 1.19] }
+  ],
+
   // where the water may sparkle, and the wet stones
   water: [[560, 292, 1360, 405], [1540, 840, 1672, 941], [0, 405, 1672, 941]],
 

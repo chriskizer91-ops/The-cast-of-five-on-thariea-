@@ -1,0 +1,13 @@
+{
+ "_how": "A test only: kit props set on the open stones of the harbour, where the painting shows nothing, to see how they look in a painted room when they have no painted twin to compete with. node tools/props/harbor_compare.cjs <out> demo",
+ "props": [
+  { "name": "crate", "at": [-1.25, -5.3], "yaw": 0.15, "grade": [0.72, 0.8, 0.95] },
+  { "name": "lantern", "at": [-1.3, -5.2], "y": 0.816, "yaw": 0.3, "anchor": [-1.25, -5.3], "grade": [1, 1, 1] },
+  { "name": "barrel", "at": [-0.35, -5.75], "yaw": 0.5, "grade": [0.72, 0.8, 0.95] },
+  { "name": "sack", "at": [0.35, -5.1], "yaw": -0.4, "grade": [0.62, 0.7, 0.85] },
+  { "name": "chest", "at": [1.45, -5.5], "yaw": -0.3, "grade": [0.72, 0.8, 0.95] },
+  { "name": "rope-coil", "at": [0.9, -4.5], "yaw": 2.4, "grade": [0.7, 0.78, 0.92] },
+  { "name": "scroll-bucket", "at": [-2.1, -5.1], "yaw": 0.2, "grade": [0.72, 0.8, 0.95] }
+ ],
+ "pip": { "0": [-1.15, -6.05, 0.3], "2": [-0.3, -6.5, 0.2] }
+}
