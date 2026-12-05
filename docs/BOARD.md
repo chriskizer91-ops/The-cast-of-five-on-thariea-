@@ -1,6 +1,6 @@
 # The board
 
-Kept by the hub session. Updated Dec 4, 2026 (evening).
+Kept by the hub session. Updated Dec 5, 2026.
 
 ## Who does what (Chris, Dec 4 evening)
 - **The hub (this session) runs everything** now: story, levels, fights, menus, and the model jobs.
@@ -21,25 +21,26 @@ Kept by the hub session. Updated Dec 4, 2026 (evening).
 | Pip's 19 moves (borrowed, approved) | `Pip.anims.json` | `docs/pip/anim/` |
 | Move viewers | `play/anim-viewer.html` (Kore, Io), `play/anim-viewer-pip.html` | |
 | The move tool (Moon Faire moves to our rigs) | `tools/anim/` | `docs/spells/plan.md` |
+| Home valley, step 1: Kore, Io and Pip walk Eleven Altars' land (13 of 13 checks) | `play/home-valley.html` (14.3 MB), `game/world/`, `tools/world/` | `docs/world/home-valley/` |
 | Harbour plaza, first walkable room (Phase 3, waiting for Chris's gate) | `play/harbor-plaza.html`, `game/room/`, `game/rooms/harbor-plaza/` | `docs/rooms/harbor-plaza/` |
 
 ## The plan
 **When Chris's weekly Fable usage resets** (no API key, Chris Dec 4): the face test on Pip, then, if the face is epic,
 the full Pip, Io and Kore jobs (`docs/slips/fable-handoff.md`, run from his own Fable usage).
 
-**Running now (two helpers, high effort):**
-- **The party's nine weapons** rebuilt as real 3D, with grip points for the hands: `tools/weapons/`,
-  `assets/3d/weapons/`, proofs in `docs/weapons/`.
-- **A 3D prop kit** matched to the paintings (crates, barrels, lanterns, posts, rope...), tried in the harbour against
-  the painted cut-outs: `tools/props/`, `assets/3d/props/`, proofs in `docs/props/`.
+**The game is Eleven Altars' world with our fights** (Chris, Dec 5). The steps are in `docs/eleven-altars/plan.md`,
+section 8. Step 1 is done.
 
-**Next (no key needed):**
-1. Walk the harbour plaza on the phone (`play/harbor-plaza.html`): the Phase 3 gate.
+**Running now:** step 2, touch a beast and a fight starts (the swirl, an arena on the spot, a stand-in fight, the beast
+freed, flee works).
+
+**Next:**
+1. Chris walks the home valley and the harbour on his phone.
 2. Kore's spells: talk them through and sort them (`docs/kore-spells-sheet.jpg`).
-3. The first fight: Kore, Io and Pip against the corrupted boar, with the curtain, Curtain Call and Kindle
-   (`docs/fights.md`).
-4. Vigil Night, the opening, in the harbour (`docs/story/story-bible.md`).
-5. Then the menus, then the forest road.
+3. Step 3, the real fight against the corrupted boar, with the curtain, Curtain Call and Kindle (`docs/fights.md`).
+4. Step 4, altars: rest and save; when the party falls they wake at the last altar.
+5. Bring back Eleven Altars' jumping and flying (Chris: "Keep both"). Step 1 has walking and running only.
+6. Map the story onto Eleven Altars' lands; ruins become doors to living towns.
 
 ## Waiting on Chris
 - The harbour plaza: does it feel like standing in the painting? How smooth is it on the Pixel 7a?
