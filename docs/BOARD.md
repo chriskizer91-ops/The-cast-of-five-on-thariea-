@@ -40,11 +40,15 @@ has no plain attack move). To tune: the beast reads small in the fight camera; I
 is the hero; that game's assets are reused here (copied; its repo stays untouched); Chris expects to make a fair bit of
 new art. Coven of the Moon Faire and Eleven Altars are built as their own games. The grown Pip is out.
 
-**Running now:** young Pip brought into this repo with three touch-ups (hair tuft, the smudge by his ear, the back of
-his head), with a before/after viewer (`play/young-pip-viewer.html`, proof in `docs/pip/young/`).
+**The game is The Outrider's Map; Pip's world is Saffren** (Chris, Dec 6). Fights are FF9 style, with new moves made
+for young Pip.
 
-**To settle with Chris next:** the new game's name; Pip's planet; live fights or turns on a timer; which of this repo's
-work carries over (fight rules, gear levelling, weapons, props, the harbour, the story of the End); the list of new art.
+**Done:** young Pip brought in with the three touch-ups (`game/pip/`, `assets/pip/`, `play/young-pip-viewer.html`,
+proof in `docs/pip/young/`). Waiting for Chris's look.
+
+**Next, to settle with Chris:** who fights beside Pip (alone, or with friends from his old game); which of this repo's
+work carries over (fight rules, gear levelling, weapons, props, harbour, the story of the End); then the game plan and
+the list of new art for Saffren (dunes, canyons, the small seas).
 
 ## Waiting on Chris
 - The harbour plaza: does it feel like standing in the painting? How smooth is it on the Pixel 7a?
