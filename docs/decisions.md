@@ -3,6 +3,12 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 6, 2026 (young Pip wins)
+- **Young Pip, the Pip the Cartographer game's own model, is the better Pip** (Chris, after seeing both side by side,
+  `docs/pip/two-pips.jpg`): "I think The young pip looks significantly better then the older pip and the older pip
+  looks terrible actually." Pip's game keeps young Pip, "maybe improved just slightly". The grown Pip from this repo
+  (`assets/3d/characters/Pip.glb`) is not to be used for Pip's game.
+
 ## December 6, 2026 (a change of plan: three games)
 - **Chris changed his mind** (Chris): "I changed my mine coven of the moonfaire is going to be built and eleven altars
   is going to be built I think pip the cartographer happens on the same universe different planet and his game gets
