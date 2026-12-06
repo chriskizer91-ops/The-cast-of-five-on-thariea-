@@ -3,6 +3,12 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 6, 2026 (FF9 fights for Pip's game; a name to find)
+- **Fights are FF9 style** (Chris): "I think ff9 style fights and we come up with move animation and stuff." Turns on
+  a timer, with new moves made for young Pip (he has 7 so far: idle, run, attack, roll, jump, hurt, victory).
+- **The name is to be found together, from the star map** (Chris): "We should come up with a name. You can look at the
+  star map in the games." The star map is Coven's Thareia system (`docs/lore/star-map.jpg`, copied from Eleven Altars).
+
 ## December 6, 2026 (Pip's new game is built here)
 - **This repo becomes Pip's new game** (Chris): "I want us to build it in this repo because pip the cartographer is a
   different game we Re just going to use all of its assets again in something new we may need to generate new art. I
