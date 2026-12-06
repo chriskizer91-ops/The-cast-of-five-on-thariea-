@@ -50,3 +50,22 @@ RULES: No talking, no narration, no music, no text. Only the natural sounds of t
 13. Inside the ship, a lantern-lit wooden corridor: Io stops, unhooks the small book from her hip and opens it; a ring of gold runes rises and turns around her. Her face stays hidden under the brim.
 14. Same corridor: Kore holds out her bare hand and violet orbs like tiny black holes gather and circle her. Her hood hides her face.
 15. Back on deck at the bow: Io raises the open book and a beam of gold light fires at the deity, while Kore throws a violet black hole beside it. The deity recoils.
+
+## Clips that already match the source look (counted Dec 5, 2026)
+
+All from round 1 (`r1`). About 60 usable seconds in total.
+
+| Clip | Usable | Notes |
+|---|---|---|
+| r1-06-rail-calm-swirling-sky | ~11 s | Closest match: same rail, same costumes, the sky starts to swirl |
+| r1-05-tentacles-over-city-blast | ~11 s | The source clip itself |
+| r1-01-rail-vortex-strikes-city | ~9 s | Kore and Io stand on the wrong sides; needs a mirror flip |
+| r1-02-deity-mountain-turn-run | ~4.5 s | The run (1.2 to 5.9 s); the close-ups show faces |
+| r1-03-corridor-book-orbs | ~6.7 s | From 3.3 s (before that Kore runs backward) |
+| r1-07-portals-stairs-beam | ~9 s | Portals, stairs, the gold beam |
+| r1-04-counterattack | ~11 s | Gold beams and black holes |
+
+## Game decisions, Dec 5, 2026 (his words)
+
+- "I have decided that I'm using the same look but the 3D models for 11 altars are the 3D models that are going to be used in both 11 altars and this crossover with pip the cartographer"
+- "I'm just going to redo the model for pip and make this like a part two to the first game"
