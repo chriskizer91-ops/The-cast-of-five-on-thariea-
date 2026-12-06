@@ -36,17 +36,15 @@ section 8. Step 1 is done.
 flee works. Proof in `docs/world/home-valley/step2/`. To confirm with Chris: Io uses Starbolt as her plain attack (she
 has no plain attack move). To tune: the beast reads small in the fight camera; Io is a little cut off at the left.
 
-**Paused** (Chris, Dec 6): Coven of the Moon Faire and Eleven Altars will each be built, and Pip the Cartographer may
-be its own game on another planet in the same universe, with the weapons and FF9-style levelling with equipment. What
-this repo becomes is open; nothing is being built until Chris decides.
+**New direction (Chris, Dec 6): this repo becomes Pip's new game.** Young Pip (the Pip the Cartographer game's model)
+is the hero; that game's assets are reused here (copied; its repo stays untouched); Chris expects to make a fair bit of
+new art. Coven of the Moon Faire and Eleven Altars are built as their own games. The grown Pip is out.
 
-**Next:**
-1. Chris walks the home valley and the harbour on his phone.
-2. Kore's spells: talk them through and sort them (`docs/kore-spells-sheet.jpg`).
-3. Step 3, the real fight against the corrupted boar, with the curtain, Curtain Call and Kindle (`docs/fights.md`).
-4. Step 4, altars: rest and save; when the party falls they wake at the last altar.
-5. Bring back Eleven Altars' jumping and flying (Chris: "Keep both"). Step 1 has walking and running only.
-6. Map the story onto Eleven Altars' lands; ruins become doors to living towns.
+**Running now:** young Pip brought into this repo with three touch-ups (hair tuft, the smudge by his ear, the back of
+his head), with a before/after viewer (`play/young-pip-viewer.html`, proof in `docs/pip/young/`).
+
+**To settle with Chris next:** the new game's name; Pip's planet; live fights or turns on a timer; which of this repo's
+work carries over (fight rules, gear levelling, weapons, props, the harbour, the story of the End); the list of new art.
 
 ## Waiting on Chris
 - The harbour plaza: does it feel like standing in the painting? How smooth is it on the Pixel 7a?
