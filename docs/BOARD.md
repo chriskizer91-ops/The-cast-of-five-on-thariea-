@@ -36,7 +36,9 @@ section 8. Step 1 is done.
 flee works. Proof in `docs/world/home-valley/step2/`. To confirm with Chris: Io uses Starbolt as her plain attack (she
 has no plain attack move). To tune: the beast reads small in the fight camera; Io is a little cut off at the left.
 
-**Paused** (Chris, Dec 5) while he goes through Kore's spells and the feel on his phone.
+**Paused** (Chris, Dec 6): Coven of the Moon Faire and Eleven Altars will each be built, and Pip the Cartographer may
+be its own game on another planet in the same universe, with the weapons and FF9-style levelling with equipment. What
+this repo becomes is open; nothing is being built until Chris decides.
 
 **Next:**
 1. Chris walks the home valley and the harbour on his phone.

@@ -3,6 +3,15 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 6, 2026 (a change of plan: three games)
+- **Chris changed his mind** (Chris): "I changed my mine coven of the moonfaire is going to be built and eleven altars
+  is going to be built I think pip the cartographer happens on the same universe different planet and his game gets
+  all the weapons and ffix type leveling with equipment. I want to pause and consider what could be done"
+- So, firmly: **Coven of the Moon Faire and Eleven Altars will each be built** as games. Leaning ("I think"): **Pip the
+  Cartographer is its own game, in the same universe on a different planet**, and it gets all the weapons and FF9-style
+  levelling with equipment.
+- **Paused** while Chris considers. What this repo becomes is open (`docs/BOARD.md`).
+
 ## December 5, 2026 (later: how Eleven Altars' lands play here)
 Chris's tap answers:
 - **Fights start when you touch a beast you see**: "Touch a beast you see." Corrupted beasts roam in plain sight; walk
