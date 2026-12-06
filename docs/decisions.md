@@ -3,6 +3,13 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 6, 2026 (the name and the world)
+- **Pip's world is Saffren** (Chris, tap answer "Saffren"), the planet the fair folk call the Outrider, in the same
+  Thareia system as the witches. Its card: gold dunes, deep canyons, a few small blue-green seas. The hub's reading
+  (a proposal until Chris says more): Pip's green hills, coves and lakes lie round the seas, and the dunes and canyons
+  are the unmapped lands.
+- **The game is called The Outrider's Map** (Chris, tap answer "The Outrider's Map").
+
 ## December 6, 2026 (FF9 fights for Pip's game; a name to find)
 - **Fights are FF9 style** (Chris): "I think ff9 style fights and we come up with move animation and stuff." Turns on
   a timer, with new moves made for young Pip (he has 7 so far: idle, run, attack, roll, jump, hurt, victory).
