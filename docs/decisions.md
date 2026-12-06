@@ -3,6 +3,14 @@
 Newest first. Chris's own answers, dated. A decision here beats anything older, anywhere. Anything not here is a
 proposal.
 
+## December 6, 2026 (Pip's new game is built here)
+- **This repo becomes Pip's new game** (Chris): "I want us to build it in this repo because pip the cartographer is a
+  different game we Re just going to use all of its assets again in something new we may need to generate new art. I
+  think a fair bit." So: the Pip the Cartographer repo stays as it is (read only, copied from); its assets are reused
+  here in a new game; Chris expects to make a fair bit of new art.
+- **Young Pip gets three small touch-ups** (Chris, tap answer "Yes, all three"): a cleaner hair tuft, the smudge by his
+  ear fixed, the back of his head smoothed. Everything else about him stays.
+
 ## December 6, 2026 (young Pip wins)
 - **Young Pip, the Pip the Cartographer game's own model, is the better Pip** (Chris, after seeing both side by side,
   `docs/pip/two-pips.jpg`): "I think The young pip looks significantly better then the older pip and the older pip
