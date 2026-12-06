@@ -1,0 +1,22 @@
+{"who": "io", "n": 1, "spell": "Harvest Crescent", "played": true, "reached": 1.0, "errors": []}
+{"who": "io", "n": 2, "spell": "Flame Bolt", "played": true, "reached": 0.93, "errors": []}
+{"who": "io", "n": 3, "spell": "Crescent Blades", "played": true, "reached": 1.0, "errors": []}
+{"who": "io", "n": 4, "spell": "Nightbloom Briars", "played": true, "reached": 0.95, "errors": []}
+{"who": "io", "n": 5, "spell": "Lunar Mend", "played": true, "reached": 0.95, "errors": []}
+{"who": "io", "n": 6, "spell": "Waxing Light", "played": true, "reached": 0.95, "errors": []}
+{"who": "io", "n": 7, "spell": "Moonsteel", "played": true, "reached": 0.95, "errors": []}
+{"who": "io", "n": 8, "spell": "Harvest Moon", "played": true, "reached": 0.95, "errors": []}
+{"who": "io", "n": 9, "spell": "Thornwake", "played": true, "reached": 1.0, "errors": []}
+{"who": "io", "n": 10, "spell": "Silverleaf Salve", "played": true, "reached": 1.0, "errors": []}
+{"who": "io", "n": 11, "spell": "Moonflower Garden", "played": true, "reached": 0.99, "errors": []}
+{"who": "io", "n": 12, "spell": "Rootbound Return", "played": true, "reached": 0.99, "errors": []}
+{"who": "io", "n": 13, "spell": "Bramble Cradle", "played": true, "reached": 1.0, "errors": []}
+{"who": "io", "n": 14, "spell": "Elderwood Guardian", "played": true, "reached": 0.99, "errors": []}
+{"who": "io", "n": 15, "spell": "Moonlight (her trance)", "played": true, "reached": 1.0, "errors": []}
+{"who": "kore", "n": 1, "spell": "Gilded Rebuke", "played": true, "reached": 0.95, "errors": []}
+{"who": "kore", "n": 2, "spell": "Attack Taunt: Gravity", "played": true, "reached": 1.0, "errors": []}
+{"who": "kore", "n": 3, "spell": "Heal Taunt: Against All Odds", "played": true, "reached": 1.0, "errors": []}
+{"who": "kore", "n": 4, "spell": "Sealed Fate", "played": true, "reached": 1.0, "errors": []}
+{"who": "kore", "n": 5, "spell": "Curtain Call", "played": true, "reached": 0.99, "errors": []}
+{"who": "kore", "n": 6, "spell": "Doom Dance (her trance)", "played": true, "reached": 1.0, "errors": []}
+ALL [{"who": "io", "n": 1, "spell": "Harvest Crescent", "played": true, "reached": 1.0, "errors": []}, {"who": "io", "n": 2, "spell": "Flame Bolt", "played": true, "reached": 0.93, "errors": []}, {"who": "io", "n": 3, "spell": "Crescent Blades", "played": true, "reached": 1.0, "errors": []}, {"who": "io", "n": 4, "spell": "Nightbloom Briars", "played": true, "reached": 0.95, "errors": []}, {"who": "io", "n": 5, "spell": "Lunar Mend", "played": true, "reached": 0.95, "errors": []}, {"who": "io", "n": 6, "spell": "Waxing Light", "played": true, "reached": 0.95, "errors": []}, {"who": "io", "n": 7, "spell": "Moonsteel", "played": true, "reached": 0.95, "errors": []}, {"who": "io", "n": 8, "spell": "Harvest Moon", "played": true, "reached": 0.95, "errors": []}, {"who": "io", "n": 9, "spell": "Thornwake", "played": true, "reached": 1.0, "errors": []}, {"who": "io", "n": 10, "spell": "Silverleaf Salve", "played": true, "reached": 1.0, "errors": []}, {"who": "io", "n": 11, "spell": "Moonflower Garden", "played": true, "reached": 0.99, "errors": []}, {"who": "io", "n": 12, "spell": "Rootbound Return", "played": true, "reached": 0.99, "errors": []}, {"who": "io", "n": 13, "spell": "Bramble Cradle", "played": true, "reached": 1.0, "errors": []}, {"who": "io", "n": 14, "spell": "Elderwood Guardian", "played": true, "reached": 0.99, "errors": []}, {"who": "io", "n": 15, "spell": "Moonlight (her trance)", "played": true, "reached": 1.0, "errors": []}, {"who": "kore", "n": 1, "spell": "Gilded Rebuke", "played": true, "reached": 0.95, "errors": []}, {"who": "kore", "n": 2, "spell": "Attack Taunt: Gravity", "played": true, "reached": 1.0, "errors": []}, {"who": "kore", "n": 3, "spell": "Heal Taunt: Against All Odds", "played": true, "reached": 1.0, "errors": []}, {"who": "kore", "n": 4, "spell": "Sealed Fate", "played": true, "reached": 1.0, "errors": []}, {"who": "kore", "n": 5, "spell": "Curtain Call", "played": true, "reached": 0.99, "errors": []}, {"who": "kore", "n": 6, "spell": "Doom Dance (her trance)", "played": true, "reached": 1.0, "errors": []}]

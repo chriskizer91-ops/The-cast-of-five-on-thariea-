@@ -1,0 +1,6 @@
+{"fps": 1.17, "drawn": 6825940, "io": 182424, "kore": 229024, "mode": "ea"}
+{"fps": 1.17, "drawn": 6467158, "io": 138705, "kore": 19721, "mode": "lightest"}
+{"fps": 1.16, "drawn": 6520595, "io": 162847, "kore": 33496, "mode": "light"}
+{"fps": 0.98, "drawn": 7049526, "io": 688014, "kore": 33496, "mode": "mixed"}
+{"fps": 1, "drawn": 7696836, "io": 688014, "kore": 341106, "mode": "full"}
+ALL [{"fps": 1.17, "drawn": 6825940, "io": 182424, "kore": 229024, "mode": "ea"}, {"fps": 1.17, "drawn": 6467158, "io": 138705, "kore": 19721, "mode": "lightest"}, {"fps": 1.16, "drawn": 6520595, "io": 162847, "kore": 33496, "mode": "light"}, {"fps": 0.98, "drawn": 7049526, "io": 688014, "kore": 33496, "mode": "mixed"}, {"fps": 1, "drawn": 7696836, "io": 688014, "kore": 341106, "mode": "full"}]
