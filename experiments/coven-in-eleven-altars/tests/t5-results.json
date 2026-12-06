@@ -1,0 +1,2592 @@
+{
+ "ea": {
+  "setup": {
+   "shadowMapOn": false,
+   "autoReset": false,
+   "children": 310
+  },
+  "spawn": {
+   "frame": {
+    "tri": 6825940,
+    "calls": 269,
+    "points": 11200,
+    "lines": 120
+   },
+   "all": {
+    "tri": 6825926,
+    "calls": 255,
+    "points": 11200
+   },
+   "only": {
+    "sky": {
+     "tri": 2208,
+     "calls": 1,
+     "points": 0
+    },
+    "ground (terrain)": {
+     "tri": 2093058,
+     "calls": 1,
+     "points": 0
+    },
+    "grass near": {
+     "tri": 1040000,
+     "calls": 1,
+     "points": 0
+    },
+    "grass far": {
+     "tri": 1200000,
+     "calls": 1,
+     "points": 0
+    },
+    "flowers": {
+     "tri": 181440,
+     "calls": 1,
+     "points": 0
+    },
+    "trees": {
+     "tri": 253232,
+     "calls": 6,
+     "points": 0
+    },
+    "giant mushrooms": {
+     "tri": 22352,
+     "calls": 2,
+     "points": 0
+    },
+    "rocks, stones, crystals": {
+     "tri": 3946,
+     "calls": 6,
+     "points": 0
+    },
+    "bushes and ferns": {
+     "tri": 1386,
+     "calls": 2,
+     "points": 0
+    },
+    "small mushrooms": {
+     "tri": 952,
+     "calls": 2,
+     "points": 0
+    },
+    "lily pads": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "water": {
+     "tri": 2,
+     "calls": 1,
+     "points": 0
+    },
+    "fireflies (points)": {
+     "tri": 0,
+     "calls": 1,
+     "points": 2200
+    },
+    "spell particles (points)": {
+     "tri": 0,
+     "calls": 1,
+     "points": 9000
+    },
+    "witches": {
+     "tri": 424712,
+     "calls": 43,
+     "points": 0
+    },
+    "witch blades & spell effects": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "creatures (foes and animals)": {
+     "tri": 323585,
+     "calls": 46,
+     "points": 0
+    },
+    "spires, star, altars": {
+     "tri": 264533,
+     "calls": 73,
+     "points": 0
+    },
+    "landmarks (set pieces)": {
+     "tri": 759582,
+     "calls": 15,
+     "points": 0
+    },
+    "valley edge / far scenery": {
+     "tri": 34816,
+     "calls": 2,
+     "points": 0
+    },
+    "other": {
+     "tri": 3846,
+     "calls": 25,
+     "points": 0
+    },
+    "lights": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "other (unclaimed)": {
+     "tri": 216276,
+     "calls": 25,
+     "points": 0
+    }
+   },
+   "drop": {
+    "sky": {
+     "tri": 2208,
+     "calls": 1
+    },
+    "ground (terrain)": {
+     "tri": 2093058,
+     "calls": 1
+    },
+    "grass near": {
+     "tri": 1040000,
+     "calls": 1
+    },
+    "grass far": {
+     "tri": 1200000,
+     "calls": 1
+    },
+    "flowers": {
+     "tri": 181440,
+     "calls": 1
+    },
+    "trees": {
+     "tri": 253232,
+     "calls": 6
+    },
+    "giant mushrooms": {
+     "tri": 22352,
+     "calls": 2
+    },
+    "rocks, stones, crystals": {
+     "tri": 3946,
+     "calls": 6
+    },
+    "bushes and ferns": {
+     "tri": 1386,
+     "calls": 2
+    },
+    "small mushrooms": {
+     "tri": 952,
+     "calls": 2
+    },
+    "lily pads": {
+     "tri": 0,
+     "calls": 0
+    },
+    "water": {
+     "tri": 2,
+     "calls": 1
+    },
+    "fireflies (points)": {
+     "tri": 0,
+     "calls": 1
+    },
+    "spell particles (points)": {
+     "tri": 0,
+     "calls": 1
+    },
+    "witches": {
+     "tri": 424712,
+     "calls": 43
+    },
+    "witch blades & spell effects": {
+     "tri": 0,
+     "calls": 0
+    },
+    "creatures (foes and animals)": {
+     "tri": 323585,
+     "calls": 46
+    },
+    "spires, star, altars": {
+     "tri": 264533,
+     "calls": 73
+    },
+    "landmarks (set pieces)": {
+     "tri": 759582,
+     "calls": 15
+    },
+    "valley edge / far scenery": {
+     "tri": 34816,
+     "calls": 2
+    },
+    "other": {
+     "tri": 3846,
+     "calls": 25
+    },
+    "lights": {
+     "tri": 0,
+     "calls": 0
+    },
+    "other (unclaimed)": {
+     "tri": 216276,
+     "calls": 25
+    }
+   },
+   "kinds": {
+    "oak": {
+     "onScreen": [
+      3,
+      18,
+      154
+     ],
+     "trisEach": [
+      18800,
+      2698,
+      192
+     ],
+     "total": 3131
+    },
+    "birch": {
+     "onScreen": [
+      0,
+      9,
+      469
+     ],
+     "trisEach": [
+      15700,
+      2284,
+      192
+     ],
+     "total": 2975
+    },
+    "willow": {
+     "onScreen": [
+      0,
+      0,
+      0
+     ],
+     "trisEach": [
+      6676,
+      476,
+      100
+     ],
+     "total": 514
+    },
+    "pine": {
+     "onScreen": [
+      0,
+      0,
+      0
+     ],
+     "trisEach": [
+      2358,
+      94,
+      52
+     ],
+     "total": 3403
+    },
+    "thorn": {
+     "onScreen": [
+      0,
+      0,
+      253
+     ],
+     "trisEach": [
+      4956,
+      600,
+      32
+     ],
+     "total": 924
+    },
+    "cap": {
+     "onScreen": [
+      0,
+      18,
+      148
+     ],
+     "trisEach": [
+      2824,
+      288,
+      116
+     ],
+     "total": 2273
+    },
+    "rock": {
+     "onScreen": [
+      0,
+      6,
+      68
+     ],
+     "trisEach": [
+      320,
+      80,
+      20
+     ],
+     "total": 720
+    },
+    "bush": {
+     "onScreen": [
+      0,
+      9,
+      36
+     ],
+     "trisEach": [
+      440,
+      74,
+      20
+     ],
+     "total": 1381
+    },
+    "crystal": {
+     "onScreen": [
+      1,
+      17
+     ],
+     "trisEach": [
+      126,
+      84
+     ],
+     "total": 1430
+    },
+    "stone": {
+     "onScreen": [
+      3,
+      6
+     ],
+     "trisEach": [
+      120,
+      32
+     ],
+     "total": 75
+    },
+    "fern": {
+     "onScreen": [
+      0,
+      0
+     ],
+     "trisEach": [
+      180,
+      18
+     ],
+     "total": 28844
+    },
+    "shroom": {
+     "onScreen": [
+      1,
+      4
+     ],
+     "trisEach": [
+      504,
+      112
+     ],
+     "total": 8504
+    },
+    "lily": {
+     "onScreen": [
+      0,
+      0
+     ],
+     "trisEach": [
+      102,
+      48
+     ],
+     "total": 406
+    }
+   },
+   "grass": {
+    "nearTiles": 32,
+    "farTiles": 200,
+    "flowerTiles": 81,
+    "bladesPerNearTile": 6500,
+    "bladesPerFarTile": 1200,
+    "nearR": 38,
+    "farR": 125,
+    "flowerR": 70,
+    "treeD": [
+     55,
+     200,
+     540
+    ],
+    "smallD": 70,
+    "estVisibleNear": 2173796.653109312
+   },
+   "witches": {
+    "io": 182424,
+    "kore": 229024
+   },
+   "unclaimed": [
+    [
+     "Group",
+     "",
+     1808,
+     [
+      -246,
+      6,
+      -110
+     ]
+    ],
+    [
+     "Group",
+     "",
+     1808,
+     [
+      -261,
+      6,
+      -120
+     ]
+    ],
+    [
+     "Group",
+     "",
+     1808,
+     [
+      109,
+      14,
+      -412
+     ]
+    ],
+    [
+     "Group",
+     "",
+     1808,
+     [
+      160,
+      15,
+      -150
+     ]
+    ],
+    [
+     "Group",
+     "",
+     28050,
+     [
+      132,
+      46,
+      -372
+     ]
+    ],
+    [
+     "Group",
+     "",
+     25104,
+     [
+      98,
+      57,
+      -330
+     ]
+    ],
+    [
+     "Group",
+     "",
+     28892,
+     [
+      140,
+      66,
+      -292
+     ]
+    ],
+    [
+     "Group",
+     "",
+     26994,
+     [
+      104,
+      76,
+      -250
+     ]
+    ],
+    [
+     "Group",
+     "",
+     27070,
+     [
+      146,
+      86,
+      -214
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     160,
+     [
+      132,
+      98,
+      -153
+     ]
+    ],
+    [
+     "Group",
+     "",
+     70844,
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     1920,
+     [
+      -598,
+      0,
+      432
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -598,
+      6,
+      429
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -596,
+      6,
+      429
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -595,
+      7,
+      429
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -593,
+      7,
+      430
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -592,
+      8,
+      430
+     ]
+    ],
+    [
+     "Group",
+     "",
+     79650,
+     [
+      305,
+      22,
+      -525
+     ]
+    ],
+    [
+     "Group",
+     "",
+     144080,
+     [
+      -395,
+      28,
+      -585
+     ]
+    ]
+   ],
+   "neverCulled": {
+    "sky": 2208,
+    "ground (terrain)": 2093058,
+    "grass near": 1040000,
+    "grass far": 1200000,
+    "flowers": 181440,
+    "trees": 253232,
+    "giant mushrooms": 22352,
+    "rocks, stones, crystals": 3946,
+    "bushes and ferns": 1386,
+    "small mushrooms": 952,
+    "lily pads": 0,
+    "creatures (foes and animals)": 323653,
+    "spires, star, altars": 152687,
+    "landmarks (set pieces)": 256,
+    "other (unclaimed)": 2080,
+    "valley edge / far scenery": 34816,
+    "witches": 423128
+   },
+   "cam": [
+    0,
+    9.4,
+    -531.2
+   ]
+  },
+  "spawn_grass": {
+   "0": {
+    "tri": 4585926,
+    "calls": 255
+   },
+   "1": {
+    "tri": 6825926,
+    "calls": 255
+   },
+   "0.7": {
+    "tri": 6153926,
+    "calls": 255
+   },
+   "0.5": {
+    "tri": 5705926,
+    "calls": 255
+   },
+   "0.25": {
+    "tri": 5145926,
+    "calls": 255
+   }
+  },
+  "across": {
+   "frame": {
+    "tri": 5383968,
+    "calls": 238,
+    "points": 11200,
+    "lines": 120
+   },
+   "all": {
+    "tri": 5383954,
+    "calls": 224,
+    "points": 11200
+   },
+   "only": {
+    "sky": {
+     "tri": 2208,
+     "calls": 1,
+     "points": 0
+    },
+    "ground (terrain)": {
+     "tri": 2093058,
+     "calls": 1,
+     "points": 0
+    },
+    "grass near": {
+     "tri": 455000,
+     "calls": 1,
+     "points": 0
+    },
+    "grass far": {
+     "tri": 1206000,
+     "calls": 1,
+     "points": 0
+    },
+    "flowers": {
+     "tri": 120960,
+     "calls": 1,
+     "points": 0
+    },
+    "trees": {
+     "tri": 155980,
+     "calls": 6,
+     "points": 0
+    },
+    "giant mushrooms": {
+     "tri": 16652,
+     "calls": 3,
+     "points": 0
+    },
+    "rocks, stones, crystals": {
+     "tri": 4212,
+     "calls": 5,
+     "points": 0
+    },
+    "bushes and ferns": {
+     "tri": 1412,
+     "calls": 2,
+     "points": 0
+    },
+    "small mushrooms": {
+     "tri": 448,
+     "calls": 1,
+     "points": 0
+    },
+    "lily pads": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "water": {
+     "tri": 2,
+     "calls": 1,
+     "points": 0
+    },
+    "fireflies (points)": {
+     "tri": 0,
+     "calls": 1,
+     "points": 2200
+    },
+    "spell particles (points)": {
+     "tri": 0,
+     "calls": 1,
+     "points": 9000
+    },
+    "witches": {
+     "tri": 424712,
+     "calls": 43,
+     "points": 0
+    },
+    "witch blades & spell effects": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "creatures (foes and animals)": {
+     "tri": 323585,
+     "calls": 46,
+     "points": 0
+    },
+    "spires, star, altars": {
+     "tri": 173891,
+     "calls": 78,
+     "points": 0
+    },
+    "landmarks (set pieces)": {
+     "tri": 257986,
+     "calls": 13,
+     "points": 0
+    },
+    "valley edge / far scenery": {
+     "tri": 34816,
+     "calls": 2,
+     "points": 0
+    },
+    "other": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "lights": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "other (unclaimed)": {
+     "tri": 113032,
+     "calls": 17,
+     "points": 0
+    }
+   },
+   "drop": {
+    "sky": {
+     "tri": 2208,
+     "calls": 1
+    },
+    "ground (terrain)": {
+     "tri": 2093058,
+     "calls": 1
+    },
+    "grass near": {
+     "tri": 455000,
+     "calls": 1
+    },
+    "grass far": {
+     "tri": 1206000,
+     "calls": 1
+    },
+    "flowers": {
+     "tri": 120960,
+     "calls": 1
+    },
+    "trees": {
+     "tri": 155980,
+     "calls": 6
+    },
+    "giant mushrooms": {
+     "tri": 16652,
+     "calls": 3
+    },
+    "rocks, stones, crystals": {
+     "tri": 4212,
+     "calls": 5
+    },
+    "bushes and ferns": {
+     "tri": 1412,
+     "calls": 2
+    },
+    "small mushrooms": {
+     "tri": 448,
+     "calls": 1
+    },
+    "lily pads": {
+     "tri": 0,
+     "calls": 0
+    },
+    "water": {
+     "tri": 2,
+     "calls": 1
+    },
+    "fireflies (points)": {
+     "tri": 0,
+     "calls": 1
+    },
+    "spell particles (points)": {
+     "tri": 0,
+     "calls": 1
+    },
+    "witches": {
+     "tri": 424712,
+     "calls": 43
+    },
+    "witch blades & spell effects": {
+     "tri": 0,
+     "calls": 0
+    },
+    "creatures (foes and animals)": {
+     "tri": 323585,
+     "calls": 46
+    },
+    "spires, star, altars": {
+     "tri": 173891,
+     "calls": 78
+    },
+    "landmarks (set pieces)": {
+     "tri": 257986,
+     "calls": 13
+    },
+    "valley edge / far scenery": {
+     "tri": 34816,
+     "calls": 2
+    },
+    "other": {
+     "tri": 0,
+     "calls": 0
+    },
+    "lights": {
+     "tri": 0,
+     "calls": 0
+    },
+    "other (unclaimed)": {
+     "tri": 113032,
+     "calls": 17
+    }
+   },
+   "kinds": {
+    "oak": {
+     "onScreen": [
+      2,
+      4,
+      172
+     ],
+     "trisEach": [
+      18800,
+      2698,
+      192
+     ],
+     "total": 3131
+    },
+    "birch": {
+     "onScreen": [
+      0,
+      11,
+      205
+     ],
+     "trisEach": [
+      15700,
+      2284,
+      192
+     ],
+     "total": 2975
+    },
+    "willow": {
+     "onScreen": [
+      0,
+      0,
+      0
+     ],
+     "trisEach": [
+      6676,
+      476,
+      100
+     ],
+     "total": 514
+    },
+    "pine": {
+     "onScreen": [
+      0,
+      0,
+      0
+     ],
+     "trisEach": [
+      2358,
+      94,
+      52
+     ],
+     "total": 3403
+    },
+    "thorn": {
+     "onScreen": [
+      0,
+      0,
+      315
+     ],
+     "trisEach": [
+      4956,
+      600,
+      32
+     ],
+     "total": 924
+    },
+    "cap": {
+     "onScreen": [
+      1,
+      17,
+      77
+     ],
+     "trisEach": [
+      2824,
+      288,
+      116
+     ],
+     "total": 2273
+    },
+    "rock": {
+     "onScreen": [
+      0,
+      5,
+      65
+     ],
+     "trisEach": [
+      320,
+      80,
+      20
+     ],
+     "total": 720
+    },
+    "bush": {
+     "onScreen": [
+      0,
+      8,
+      41
+     ],
+     "trisEach": [
+      440,
+      74,
+      20
+     ],
+     "total": 1381
+    },
+    "crystal": {
+     "onScreen": [
+      0,
+      20
+     ],
+     "trisEach": [
+      126,
+      84
+     ],
+     "total": 1430
+    },
+    "stone": {
+     "onScreen": [
+      4,
+      11
+     ],
+     "trisEach": [
+      120,
+      32
+     ],
+     "total": 75
+    },
+    "fern": {
+     "onScreen": [
+      0,
+      0
+     ],
+     "trisEach": [
+      180,
+      18
+     ],
+     "total": 28844
+    },
+    "shroom": {
+     "onScreen": [
+      0,
+      4
+     ],
+     "trisEach": [
+      504,
+      112
+     ],
+     "total": 8504
+    },
+    "lily": {
+     "onScreen": [
+      0,
+      0
+     ],
+     "trisEach": [
+      102,
+      48
+     ],
+     "total": 406
+    }
+   },
+   "grass": {
+    "nearTiles": 14,
+    "farTiles": 201,
+    "flowerTiles": 54,
+    "bladesPerNearTile": 6500,
+    "bladesPerFarTile": 1200,
+    "nearR": 38,
+    "farR": 125,
+    "flowerR": 70,
+    "treeD": [
+     55,
+     200,
+     540
+    ],
+    "smallD": 70,
+    "estVisibleNear": 1592012.887312889
+   },
+   "witches": {
+    "io": 182424,
+    "kore": 229024
+   },
+   "unclaimed": [
+    [
+     "Group",
+     "",
+     1808,
+     [
+      -246,
+      6,
+      -110
+     ]
+    ],
+    [
+     "Group",
+     "",
+     1808,
+     [
+      -261,
+      6,
+      -120
+     ]
+    ],
+    [
+     "Group",
+     "",
+     1808,
+     [
+      109,
+      14,
+      -412
+     ]
+    ],
+    [
+     "Group",
+     "",
+     1808,
+     [
+      160,
+      15,
+      -150
+     ]
+    ],
+    [
+     "Group",
+     "",
+     28050,
+     [
+      132,
+      46,
+      -372
+     ]
+    ],
+    [
+     "Group",
+     "",
+     25104,
+     [
+      98,
+      57,
+      -330
+     ]
+    ],
+    [
+     "Group",
+     "",
+     28892,
+     [
+      140,
+      66,
+      -292
+     ]
+    ],
+    [
+     "Group",
+     "",
+     26994,
+     [
+      104,
+      76,
+      -250
+     ]
+    ],
+    [
+     "Group",
+     "",
+     27070,
+     [
+      146,
+      86,
+      -214
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     160,
+     [
+      132,
+      98,
+      -153
+     ]
+    ],
+    [
+     "Group",
+     "",
+     70844,
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     1920,
+     [
+      -598,
+      0,
+      432
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -598,
+      6,
+      429
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -596,
+      6,
+      429
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -595,
+      7,
+      429
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -593,
+      7,
+      430
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -592,
+      8,
+      430
+     ]
+    ],
+    [
+     "Group",
+     "",
+     79650,
+     [
+      305,
+      22,
+      -525
+     ]
+    ],
+    [
+     "Group",
+     "",
+     144080,
+     [
+      -395,
+      28,
+      -585
+     ]
+    ]
+   ],
+   "neverCulled": {
+    "sky": 2208,
+    "ground (terrain)": 2093058,
+    "grass near": 455000,
+    "grass far": 1206000,
+    "flowers": 120960,
+    "trees": 155980,
+    "giant mushrooms": 16652,
+    "rocks, stones, crystals": 4212,
+    "bushes and ferns": 1412,
+    "small mushrooms": 448,
+    "lily pads": 0,
+    "creatures (foes and animals)": 323653,
+    "spires, star, altars": 152687,
+    "landmarks (set pieces)": 256,
+    "other (unclaimed)": 2080,
+    "valley edge / far scenery": 34816,
+    "witches": 423128
+   },
+   "cam": [
+    0,
+    31.1,
+    -525
+   ]
+  },
+  "across_grass": {
+   "0": {
+    "tri": 3722954,
+    "calls": 224
+   },
+   "1": {
+    "tri": 5383954,
+    "calls": 224
+   },
+   "0.7": {
+    "tri": 4885654,
+    "calls": 224
+   },
+   "0.5": {
+    "tri": 4553454,
+    "calls": 224
+   },
+   "0.25": {
+    "tri": 4138204,
+    "calls": 224
+   }
+  }
+ },
+ "full": {
+  "setup": {
+   "shadowMapOn": false,
+   "autoReset": false,
+   "children": 311
+  },
+  "spawn": {
+   "frame": {
+    "tri": 7696836,
+    "calls": 316,
+    "points": 12100,
+    "lines": 120
+   },
+   "all": {
+    "tri": 7696822,
+    "calls": 302,
+    "points": 12100
+   },
+   "only": {
+    "sky": {
+     "tri": 2208,
+     "calls": 1,
+     "points": 0
+    },
+    "ground (terrain)": {
+     "tri": 2093058,
+     "calls": 1,
+     "points": 0
+    },
+    "grass near": {
+     "tri": 1040000,
+     "calls": 1,
+     "points": 0
+    },
+    "grass far": {
+     "tri": 1200000,
+     "calls": 1,
+     "points": 0
+    },
+    "flowers": {
+     "tri": 181440,
+     "calls": 1,
+     "points": 0
+    },
+    "trees": {
+     "tri": 253232,
+     "calls": 6,
+     "points": 0
+    },
+    "giant mushrooms": {
+     "tri": 22352,
+     "calls": 2,
+     "points": 0
+    },
+    "rocks, stones, crystals": {
+     "tri": 3946,
+     "calls": 6,
+     "points": 0
+    },
+    "bushes and ferns": {
+     "tri": 1386,
+     "calls": 2,
+     "points": 0
+    },
+    "small mushrooms": {
+     "tri": 952,
+     "calls": 2,
+     "points": 0
+    },
+    "lily pads": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "water": {
+     "tri": 2,
+     "calls": 1,
+     "points": 0
+    },
+    "fireflies (points)": {
+     "tri": 0,
+     "calls": 1,
+     "points": 2200
+    },
+    "spell particles (points)": {
+     "tri": 0,
+     "calls": 1,
+     "points": 9000
+    },
+    "witches": {
+     "tri": 1295608,
+     "calls": 90,
+     "points": 900
+    },
+    "witch blades & spell effects": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "creatures (foes and animals)": {
+     "tri": 323585,
+     "calls": 46,
+     "points": 0
+    },
+    "spires, star, altars": {
+     "tri": 264533,
+     "calls": 73,
+     "points": 0
+    },
+    "landmarks (set pieces)": {
+     "tri": 759582,
+     "calls": 15,
+     "points": 0
+    },
+    "valley edge / far scenery": {
+     "tri": 34816,
+     "calls": 2,
+     "points": 0
+    },
+    "other": {
+     "tri": 3846,
+     "calls": 25,
+     "points": 0
+    },
+    "lights": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "other (unclaimed)": {
+     "tri": 216276,
+     "calls": 25,
+     "points": 0
+    }
+   },
+   "drop": {
+    "sky": {
+     "tri": 2208,
+     "calls": 1
+    },
+    "ground (terrain)": {
+     "tri": 2093058,
+     "calls": 1
+    },
+    "grass near": {
+     "tri": 1040000,
+     "calls": 1
+    },
+    "grass far": {
+     "tri": 1200000,
+     "calls": 1
+    },
+    "flowers": {
+     "tri": 181440,
+     "calls": 1
+    },
+    "trees": {
+     "tri": 253232,
+     "calls": 6
+    },
+    "giant mushrooms": {
+     "tri": 22352,
+     "calls": 2
+    },
+    "rocks, stones, crystals": {
+     "tri": 3946,
+     "calls": 6
+    },
+    "bushes and ferns": {
+     "tri": 1386,
+     "calls": 2
+    },
+    "small mushrooms": {
+     "tri": 952,
+     "calls": 2
+    },
+    "lily pads": {
+     "tri": 0,
+     "calls": 0
+    },
+    "water": {
+     "tri": 2,
+     "calls": 1
+    },
+    "fireflies (points)": {
+     "tri": 0,
+     "calls": 1
+    },
+    "spell particles (points)": {
+     "tri": 0,
+     "calls": 1
+    },
+    "witches": {
+     "tri": 1295608,
+     "calls": 90
+    },
+    "witch blades & spell effects": {
+     "tri": 0,
+     "calls": 0
+    },
+    "creatures (foes and animals)": {
+     "tri": 323585,
+     "calls": 46
+    },
+    "spires, star, altars": {
+     "tri": 264533,
+     "calls": 73
+    },
+    "landmarks (set pieces)": {
+     "tri": 759582,
+     "calls": 15
+    },
+    "valley edge / far scenery": {
+     "tri": 34816,
+     "calls": 2
+    },
+    "other": {
+     "tri": 3846,
+     "calls": 25
+    },
+    "lights": {
+     "tri": 0,
+     "calls": 0
+    },
+    "other (unclaimed)": {
+     "tri": 216276,
+     "calls": 25
+    }
+   },
+   "kinds": {
+    "oak": {
+     "onScreen": [
+      3,
+      18,
+      154
+     ],
+     "trisEach": [
+      18800,
+      2698,
+      192
+     ],
+     "total": 3131
+    },
+    "birch": {
+     "onScreen": [
+      0,
+      9,
+      469
+     ],
+     "trisEach": [
+      15700,
+      2284,
+      192
+     ],
+     "total": 2975
+    },
+    "willow": {
+     "onScreen": [
+      0,
+      0,
+      0
+     ],
+     "trisEach": [
+      6676,
+      476,
+      100
+     ],
+     "total": 514
+    },
+    "pine": {
+     "onScreen": [
+      0,
+      0,
+      0
+     ],
+     "trisEach": [
+      2358,
+      94,
+      52
+     ],
+     "total": 3403
+    },
+    "thorn": {
+     "onScreen": [
+      0,
+      0,
+      253
+     ],
+     "trisEach": [
+      4956,
+      600,
+      32
+     ],
+     "total": 924
+    },
+    "cap": {
+     "onScreen": [
+      0,
+      18,
+      148
+     ],
+     "trisEach": [
+      2824,
+      288,
+      116
+     ],
+     "total": 2273
+    },
+    "rock": {
+     "onScreen": [
+      0,
+      6,
+      68
+     ],
+     "trisEach": [
+      320,
+      80,
+      20
+     ],
+     "total": 720
+    },
+    "bush": {
+     "onScreen": [
+      0,
+      9,
+      36
+     ],
+     "trisEach": [
+      440,
+      74,
+      20
+     ],
+     "total": 1381
+    },
+    "crystal": {
+     "onScreen": [
+      1,
+      17
+     ],
+     "trisEach": [
+      126,
+      84
+     ],
+     "total": 1430
+    },
+    "stone": {
+     "onScreen": [
+      3,
+      6
+     ],
+     "trisEach": [
+      120,
+      32
+     ],
+     "total": 75
+    },
+    "fern": {
+     "onScreen": [
+      0,
+      0
+     ],
+     "trisEach": [
+      180,
+      18
+     ],
+     "total": 28844
+    },
+    "shroom": {
+     "onScreen": [
+      1,
+      4
+     ],
+     "trisEach": [
+      504,
+      112
+     ],
+     "total": 8504
+    },
+    "lily": {
+     "onScreen": [
+      0,
+      0
+     ],
+     "trisEach": [
+      102,
+      48
+     ],
+     "total": 406
+    }
+   },
+   "grass": {
+    "nearTiles": 32,
+    "farTiles": 200,
+    "flowerTiles": 81,
+    "bladesPerNearTile": 6500,
+    "bladesPerFarTile": 1200,
+    "nearR": 38,
+    "farR": 125,
+    "flowerR": 70,
+    "treeD": [
+     55,
+     200,
+     540
+    ],
+    "smallD": 70,
+    "estVisibleNear": 2173796.653109312
+   },
+   "witches": {
+    "io": 688014,
+    "kore": 341106
+   },
+   "unclaimed": [
+    [
+     "Group",
+     "",
+     1808,
+     [
+      -246,
+      6,
+      -110
+     ]
+    ],
+    [
+     "Group",
+     "",
+     1808,
+     [
+      -261,
+      6,
+      -120
+     ]
+    ],
+    [
+     "Group",
+     "",
+     1808,
+     [
+      109,
+      14,
+      -412
+     ]
+    ],
+    [
+     "Group",
+     "",
+     1808,
+     [
+      160,
+      15,
+      -150
+     ]
+    ],
+    [
+     "Group",
+     "",
+     28050,
+     [
+      132,
+      46,
+      -372
+     ]
+    ],
+    [
+     "Group",
+     "",
+     25104,
+     [
+      98,
+      57,
+      -330
+     ]
+    ],
+    [
+     "Group",
+     "",
+     28892,
+     [
+      140,
+      66,
+      -292
+     ]
+    ],
+    [
+     "Group",
+     "",
+     26994,
+     [
+      104,
+      76,
+      -250
+     ]
+    ],
+    [
+     "Group",
+     "",
+     27070,
+     [
+      146,
+      86,
+      -214
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     160,
+     [
+      132,
+      98,
+      -153
+     ]
+    ],
+    [
+     "Group",
+     "",
+     70844,
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     1920,
+     [
+      -598,
+      0,
+      432
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -598,
+      6,
+      429
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -596,
+      6,
+      429
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -595,
+      7,
+      429
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -593,
+      7,
+      430
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -592,
+      8,
+      430
+     ]
+    ],
+    [
+     "Group",
+     "",
+     79650,
+     [
+      305,
+      22,
+      -525
+     ]
+    ],
+    [
+     "Group",
+     "",
+     144080,
+     [
+      -395,
+      28,
+      -585
+     ]
+    ]
+   ],
+   "neverCulled": {
+    "sky": 2208,
+    "ground (terrain)": 2093058,
+    "grass near": 1040000,
+    "grass far": 1200000,
+    "flowers": 181440,
+    "trees": 253232,
+    "giant mushrooms": 22352,
+    "rocks, stones, crystals": 3946,
+    "bushes and ferns": 1386,
+    "small mushrooms": 952,
+    "lily pads": 0,
+    "creatures (foes and animals)": 323653,
+    "spires, star, altars": 152687,
+    "landmarks (set pieces)": 256,
+    "other (unclaimed)": 2080,
+    "valley edge / far scenery": 34816,
+    "witches": 1377414
+   },
+   "cam": [
+    0,
+    9.4,
+    -531.2
+   ]
+  },
+  "spawn_grass": {
+   "0": {
+    "tri": 5456822,
+    "calls": 302
+   },
+   "1": {
+    "tri": 7696822,
+    "calls": 302
+   },
+   "0.7": {
+    "tri": 7024822,
+    "calls": 302
+   },
+   "0.5": {
+    "tri": 6576822,
+    "calls": 302
+   },
+   "0.25": {
+    "tri": 6016822,
+    "calls": 302
+   }
+  },
+  "across": {
+   "frame": {
+    "tri": 6254864,
+    "calls": 285,
+    "points": 12100,
+    "lines": 120
+   },
+   "all": {
+    "tri": 6254850,
+    "calls": 271,
+    "points": 12100
+   },
+   "only": {
+    "sky": {
+     "tri": 2208,
+     "calls": 1,
+     "points": 0
+    },
+    "ground (terrain)": {
+     "tri": 2093058,
+     "calls": 1,
+     "points": 0
+    },
+    "grass near": {
+     "tri": 455000,
+     "calls": 1,
+     "points": 0
+    },
+    "grass far": {
+     "tri": 1206000,
+     "calls": 1,
+     "points": 0
+    },
+    "flowers": {
+     "tri": 120960,
+     "calls": 1,
+     "points": 0
+    },
+    "trees": {
+     "tri": 155980,
+     "calls": 6,
+     "points": 0
+    },
+    "giant mushrooms": {
+     "tri": 16652,
+     "calls": 3,
+     "points": 0
+    },
+    "rocks, stones, crystals": {
+     "tri": 4212,
+     "calls": 5,
+     "points": 0
+    },
+    "bushes and ferns": {
+     "tri": 1412,
+     "calls": 2,
+     "points": 0
+    },
+    "small mushrooms": {
+     "tri": 448,
+     "calls": 1,
+     "points": 0
+    },
+    "lily pads": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "water": {
+     "tri": 2,
+     "calls": 1,
+     "points": 0
+    },
+    "fireflies (points)": {
+     "tri": 0,
+     "calls": 1,
+     "points": 2200
+    },
+    "spell particles (points)": {
+     "tri": 0,
+     "calls": 1,
+     "points": 9000
+    },
+    "witches": {
+     "tri": 1295608,
+     "calls": 90,
+     "points": 900
+    },
+    "witch blades & spell effects": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "creatures (foes and animals)": {
+     "tri": 323585,
+     "calls": 46,
+     "points": 0
+    },
+    "spires, star, altars": {
+     "tri": 173891,
+     "calls": 78,
+     "points": 0
+    },
+    "landmarks (set pieces)": {
+     "tri": 257986,
+     "calls": 13,
+     "points": 0
+    },
+    "valley edge / far scenery": {
+     "tri": 34816,
+     "calls": 2,
+     "points": 0
+    },
+    "other": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "lights": {
+     "tri": 0,
+     "calls": 0,
+     "points": 0
+    },
+    "other (unclaimed)": {
+     "tri": 113032,
+     "calls": 17,
+     "points": 0
+    }
+   },
+   "drop": {
+    "sky": {
+     "tri": 2208,
+     "calls": 1
+    },
+    "ground (terrain)": {
+     "tri": 2093058,
+     "calls": 1
+    },
+    "grass near": {
+     "tri": 455000,
+     "calls": 1
+    },
+    "grass far": {
+     "tri": 1206000,
+     "calls": 1
+    },
+    "flowers": {
+     "tri": 120960,
+     "calls": 1
+    },
+    "trees": {
+     "tri": 155980,
+     "calls": 6
+    },
+    "giant mushrooms": {
+     "tri": 16652,
+     "calls": 3
+    },
+    "rocks, stones, crystals": {
+     "tri": 4212,
+     "calls": 5
+    },
+    "bushes and ferns": {
+     "tri": 1412,
+     "calls": 2
+    },
+    "small mushrooms": {
+     "tri": 448,
+     "calls": 1
+    },
+    "lily pads": {
+     "tri": 0,
+     "calls": 0
+    },
+    "water": {
+     "tri": 2,
+     "calls": 1
+    },
+    "fireflies (points)": {
+     "tri": 0,
+     "calls": 1
+    },
+    "spell particles (points)": {
+     "tri": 0,
+     "calls": 1
+    },
+    "witches": {
+     "tri": 1295608,
+     "calls": 90
+    },
+    "witch blades & spell effects": {
+     "tri": 0,
+     "calls": 0
+    },
+    "creatures (foes and animals)": {
+     "tri": 323585,
+     "calls": 46
+    },
+    "spires, star, altars": {
+     "tri": 173891,
+     "calls": 78
+    },
+    "landmarks (set pieces)": {
+     "tri": 257986,
+     "calls": 13
+    },
+    "valley edge / far scenery": {
+     "tri": 34816,
+     "calls": 2
+    },
+    "other": {
+     "tri": 0,
+     "calls": 0
+    },
+    "lights": {
+     "tri": 0,
+     "calls": 0
+    },
+    "other (unclaimed)": {
+     "tri": 113032,
+     "calls": 17
+    }
+   },
+   "kinds": {
+    "oak": {
+     "onScreen": [
+      2,
+      4,
+      172
+     ],
+     "trisEach": [
+      18800,
+      2698,
+      192
+     ],
+     "total": 3131
+    },
+    "birch": {
+     "onScreen": [
+      0,
+      11,
+      205
+     ],
+     "trisEach": [
+      15700,
+      2284,
+      192
+     ],
+     "total": 2975
+    },
+    "willow": {
+     "onScreen": [
+      0,
+      0,
+      0
+     ],
+     "trisEach": [
+      6676,
+      476,
+      100
+     ],
+     "total": 514
+    },
+    "pine": {
+     "onScreen": [
+      0,
+      0,
+      0
+     ],
+     "trisEach": [
+      2358,
+      94,
+      52
+     ],
+     "total": 3403
+    },
+    "thorn": {
+     "onScreen": [
+      0,
+      0,
+      315
+     ],
+     "trisEach": [
+      4956,
+      600,
+      32
+     ],
+     "total": 924
+    },
+    "cap": {
+     "onScreen": [
+      1,
+      17,
+      77
+     ],
+     "trisEach": [
+      2824,
+      288,
+      116
+     ],
+     "total": 2273
+    },
+    "rock": {
+     "onScreen": [
+      0,
+      5,
+      65
+     ],
+     "trisEach": [
+      320,
+      80,
+      20
+     ],
+     "total": 720
+    },
+    "bush": {
+     "onScreen": [
+      0,
+      8,
+      41
+     ],
+     "trisEach": [
+      440,
+      74,
+      20
+     ],
+     "total": 1381
+    },
+    "crystal": {
+     "onScreen": [
+      0,
+      20
+     ],
+     "trisEach": [
+      126,
+      84
+     ],
+     "total": 1430
+    },
+    "stone": {
+     "onScreen": [
+      4,
+      11
+     ],
+     "trisEach": [
+      120,
+      32
+     ],
+     "total": 75
+    },
+    "fern": {
+     "onScreen": [
+      0,
+      0
+     ],
+     "trisEach": [
+      180,
+      18
+     ],
+     "total": 28844
+    },
+    "shroom": {
+     "onScreen": [
+      0,
+      4
+     ],
+     "trisEach": [
+      504,
+      112
+     ],
+     "total": 8504
+    },
+    "lily": {
+     "onScreen": [
+      0,
+      0
+     ],
+     "trisEach": [
+      102,
+      48
+     ],
+     "total": 406
+    }
+   },
+   "grass": {
+    "nearTiles": 14,
+    "farTiles": 201,
+    "flowerTiles": 54,
+    "bladesPerNearTile": 6500,
+    "bladesPerFarTile": 1200,
+    "nearR": 38,
+    "farR": 125,
+    "flowerR": 70,
+    "treeD": [
+     55,
+     200,
+     540
+    ],
+    "smallD": 70,
+    "estVisibleNear": 1592012.887312889
+   },
+   "witches": {
+    "io": 688014,
+    "kore": 341106
+   },
+   "unclaimed": [
+    [
+     "Group",
+     "",
+     1808,
+     [
+      -246,
+      6,
+      -110
+     ]
+    ],
+    [
+     "Group",
+     "",
+     1808,
+     [
+      -261,
+      6,
+      -120
+     ]
+    ],
+    [
+     "Group",
+     "",
+     1808,
+     [
+      109,
+      14,
+      -412
+     ]
+    ],
+    [
+     "Group",
+     "",
+     1808,
+     [
+      160,
+      15,
+      -150
+     ]
+    ],
+    [
+     "Group",
+     "",
+     28050,
+     [
+      132,
+      46,
+      -372
+     ]
+    ],
+    [
+     "Group",
+     "",
+     25104,
+     [
+      98,
+      57,
+      -330
+     ]
+    ],
+    [
+     "Group",
+     "",
+     28892,
+     [
+      140,
+      66,
+      -292
+     ]
+    ],
+    [
+     "Group",
+     "",
+     26994,
+     [
+      104,
+      76,
+      -250
+     ]
+    ],
+    [
+     "Group",
+     "",
+     27070,
+     [
+      146,
+      86,
+      -214
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     160,
+     [
+      132,
+      98,
+      -153
+     ]
+    ],
+    [
+     "Group",
+     "",
+     70844,
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     1920,
+     [
+      -598,
+      0,
+      432
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -598,
+      6,
+      429
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -596,
+      6,
+      429
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -595,
+      7,
+      429
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -593,
+      7,
+      430
+     ]
+    ],
+    [
+     "Mesh",
+     "",
+     2,
+     [
+      -592,
+      8,
+      430
+     ]
+    ],
+    [
+     "Group",
+     "",
+     79650,
+     [
+      305,
+      22,
+      -525
+     ]
+    ],
+    [
+     "Group",
+     "",
+     144080,
+     [
+      -395,
+      28,
+      -585
+     ]
+    ]
+   ],
+   "neverCulled": {
+    "sky": 2208,
+    "ground (terrain)": 2093058,
+    "grass near": 455000,
+    "grass far": 1206000,
+    "flowers": 120960,
+    "trees": 155980,
+    "giant mushrooms": 16652,
+    "rocks, stones, crystals": 4212,
+    "bushes and ferns": 1412,
+    "small mushrooms": 448,
+    "lily pads": 0,
+    "creatures (foes and animals)": 323653,
+    "spires, star, altars": 152687,
+    "landmarks (set pieces)": 256,
+    "other (unclaimed)": 2080,
+    "valley edge / far scenery": 34816,
+    "witches": 1377414
+   },
+   "cam": [
+    0,
+    31.1,
+    -525
+   ]
+  },
+  "across_grass": {
+   "0": {
+    "tri": 4593850,
+    "calls": 271
+   },
+   "1": {
+    "tri": 6254850,
+    "calls": 271
+   },
+   "0.7": {
+    "tri": 5756550,
+    "calls": 271
+   },
+   "0.5": {
+    "tri": 5424350,
+    "calls": 271
+   },
+   "0.25": {
+    "tri": 5009100,
+    "calls": 271
+   }
+  }
+ }
+}
