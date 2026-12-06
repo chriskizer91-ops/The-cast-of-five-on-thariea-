@@ -1,0 +1,202 @@
+[
+{
+"name": "body_front",
+"view": {
+"yaw": 0
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 520,
+"h": 560,
+"mask": true
+},
+{
+"name": "body_q34",
+"view": {
+"yaw": 0.55
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 520,
+"h": 560,
+"mask": true
+},
+{
+"name": "body_side",
+"view": {
+"yaw": 1.5708
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 520,
+"h": 560,
+"mask": true
+},
+{
+"name": "body_back34",
+"view": {
+"yaw": 2.5
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 520,
+"h": 560,
+"mask": true
+},
+{
+"name": "body_back",
+"view": {
+"yaw": 3.1416
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 520,
+"h": 560,
+"mask": true
+},
+{
+"name": "head_front",
+"view": {
+"yaw": 0,
+"pitch": 0,
+"ty": 2.02,
+"fov": 5.2
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 480,
+"h": 480
+},
+{
+"name": "head_q34",
+"view": {
+"yaw": 0.6,
+"pitch": 0,
+"ty": 2.02,
+"fov": 5.2
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 480,
+"h": 480
+},
+{
+"name": "head_side",
+"view": {
+"yaw": 1.5708,
+"pitch": 0,
+"ty": 2.02,
+"fov": 5.2
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 480,
+"h": 480
+},
+{
+"name": "head_sideM",
+"view": {
+"yaw": -1.5708,
+"pitch": 0,
+"ty": 2.02,
+"fov": 5.2
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 480,
+"h": 480
+},
+{
+"name": "head_back34",
+"view": {
+"yaw": 2.5,
+"pitch": 0,
+"ty": 2.02,
+"fov": 5.2
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 480,
+"h": 480
+},
+{
+"name": "head_back",
+"view": {
+"yaw": 3.1416,
+"pitch": 0,
+"ty": 2.02,
+"fov": 5.2
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 480,
+"h": 480
+},
+{
+"name": "head_top",
+"view": {
+"yaw": 0,
+"pitch": 1.25,
+"ty": 2.02,
+"fov": 5.2
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 480,
+"h": 480
+},
+{
+"name": "head_q34top",
+"view": {
+"yaw": 0.6,
+"pitch": 0.5,
+"ty": 2.02,
+"fov": 5.2
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 480,
+"h": 480
+},
+{
+"name": "head_back34L",
+"view": {
+"yaw": -2.5,
+"pitch": 0,
+"ty": 2.02,
+"fov": 5.2
+},
+"pose": {
+"bind": false,
+"sword": false
+},
+"w": 480,
+"h": 480
+}
+]

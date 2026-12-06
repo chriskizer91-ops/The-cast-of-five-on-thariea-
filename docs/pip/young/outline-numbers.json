@@ -1,0 +1,34 @@
+{
+ "before": {
+  "front": 0.916,
+  "three-quarter": 0.885,
+  "side": 0.886,
+  "back three-quarter": 0.804,
+  "back": 0.912,
+  "average": 0.881
+ },
+ "before (head only)": {
+  "front": 0.936,
+  "three-quarter": 0.86,
+  "side": 0.888,
+  "back three-quarter": 0.81,
+  "back": 0.914,
+  "average": 0.882
+ },
+ "after": {
+  "front": 0.909,
+  "three-quarter": 0.885,
+  "side": 0.885,
+  "back three-quarter": 0.804,
+  "back": 0.913,
+  "average": 0.879
+ },
+ "after (head only)": {
+  "front": 0.921,
+  "three-quarter": 0.862,
+  "side": 0.884,
+  "back three-quarter": 0.809,
+  "back": 0.924,
+  "average": 0.88
+ }
+}

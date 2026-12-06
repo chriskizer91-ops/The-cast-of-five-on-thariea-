@@ -1,0 +1,4 @@
+{"mesh": "young-pip-mesh.bin", "atlas": "young-pip-atlas.webp", "rig": "young-pip-rig.json",
+ "swordMesh": "sword-mesh.bin", "swordAtlas": "sword-atlas.webp",
+ "faces": {"neutral": "faces/neutral.webp", "happy": "faces/happy.webp", "determined": "faces/determined.webp", "hurt": "faces/hurt.webp",
+           "surprised": "faces/surprised.webp", "worried": "faces/worried.webp", "smug": "faces/smug.webp", "blink": "faces/blink.webp"}}
