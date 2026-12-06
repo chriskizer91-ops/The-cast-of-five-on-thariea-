@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>young Pip test render</title>
+<style>html,body{margin:0;background:#e3bf95}canvas{display:block}</style></head>
+<body><canvas id="cv"></canvas>
+<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js"}}</script>
+<script type="module">
+// Test bench for the proof pictures: young Pip with the original viewer's lights and camera, nothing else in the scene.
+// ?set=original | touched (or &dir=folder/)   &w=..&h=..  (CSS pixels; the page is shot at deviceScaleFactor 2)
+import * as THREE from 'three';
+import { createYoungPip } from '../../game/pip/young-pip.js';
+const q = new URLSearchParams(location.search), SET = q.get('set') || 'touched';
+const W = +(q.get('w') || 520), H = +(q.get('h') || 560);
+const base = q.get('dir') || ('../../assets/pip/' + (SET === 'original' ? 'original/' : ''));   // dir: any folder with a files.json (test sets)
+const load = url => new Promise((ok, no) => new THREE.TextureLoader().load(url, ok, undefined, no));
+const bin = async url => new Uint8Array(await (await fetch(url)).arrayBuffer());
+const manifest = await (await fetch(base + 'files.json')).json();
+const faces = {}; for (const [k, f] of Object.entries(manifest.faces)) faces[k] = await load(base + f);
+const kit = createYoungPip(THREE, { mesh: await bin(base + manifest.mesh), atlas: await load(base + manifest.atlas), faces,
+  rig: await (await fetch(base + manifest.rig)).json(), swordMesh: await bin(base + manifest.swordMesh), swordAtlas: await load(base + manifest.swordAtlas) });
+const canvas = document.getElementById('cv');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe3bf95);
+scene.add(new THREE.HemisphereLight(0xfff3dc, 0xc89c70, 2.0));
+const sun = new THREE.DirectionalLight(0xfff0d2, 2.4); sun.position.set(3, 6, 4); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(12, W / H, .1, 200);
+const pip = kit.makeYoungPip(); scene.add(pip);
+const cam = { yaw: 0, pitch: 0, dist: 18, ty: 1.45, tx: 0, tz: 0 };
+let t = 0;
+function draw() {
+  pip.userData.anim(pip, t, false, 1 / 60);
+  camera.position.set(cam.tx + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist, cam.ty + Math.sin(cam.pitch) * cam.dist, cam.tz + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist);
+  camera.lookAt(cam.tx, cam.ty, cam.tz); camera.updateProjectionMatrix(); renderer.render(scene, camera);
+}
+window.R = {
+  pip, kit, cam, camera, scene,
+  view(o) { Object.assign(cam, o); if (o.fov) camera.fov = o.fov; draw(); },
+  bg(hex) { scene.background.set(hex); draw(); },
+  pose({ bind = true, face = 'neutral', sword = true, act = null, at = 0 } = {}) {
+    const u = pip.userData; u.bindPose = bind; u.forceFace = face; u.J.sword.visible = sword; u.blinkT = 99;
+    if (act) { kit.play(pip, act); u.freeze = true; u.actT = at; } else { u.act = null; u.freeze = false; }
+    draw();
+  },
+  wire(on) { pip.traverse(o => { if (o.isMesh) { const ex = o.children.find(k => k.isLineSegments); if (ex) ex.removeFromParent();
+    if (on) o.add(new THREE.LineSegments(new THREE.WireframeGeometry(o.geometry), new THREE.LineBasicMaterial({ color: 0x202020, transparent: true, opacity: .5 }))); } }); draw(); },
+  tris: () => ({ total: pip.userData.tris, body: pip.userData.bodyTris, sword: pip.userData.swordTris }),
+  draw
+};
+R.pose(); window.READY = true;
+</script></body></html>

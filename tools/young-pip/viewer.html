@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Young Pip</title>
+<!-- young Pip viewer. Served from the repo it loads assets/pip/ (after) and assets/pip/original/ (before);
+     tools/young-pip/build_viewer.py packs it, three.js and both sets of files into one offline file: play/young-pip-viewer.html -->
+<script type="importmap">{"imports":{"three":"../../lib/three/three.module.min.js","young-pip":"../../game/pip/young-pip.js"}}</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e8c9a0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent; user-select: none; color: #4a2a17; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  .bar { position: fixed; left: 0; right: 0; display: flex; gap: 8px; padding: 12px 14px; pointer-events: none; }
+  .bar > * { pointer-events: auto; }
+  #top { top: 0; align-items: flex-start; justify-content: space-between; }
+  #title { font-weight: 700; font-size: 18px; line-height: 1.15; }
+  #title small { display: block; font-weight: 500; font-size: 12px; opacity: .7; }
+  .seg { display: inline-flex; background: rgba(255, 248, 238, .75); border-radius: 999px; padding: 3px; box-shadow: 0 1px 4px rgba(80, 40, 10, .15); }
+  .seg button { border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: #6b4026; padding: 8px 13px; border-radius: 999px; }
+  .seg button.on { background: #b8541c; color: #fff8ee; }
+  #right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  #bottom { bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 12px calc(14px + env(safe-area-inset-bottom)); }
+  #bottom button { border: 0; font: inherit; font-size: 15px; font-weight: 600; padding: 12px 0; border-radius: 14px; background: rgba(255, 248, 238, .82);
+    color: #5a321c; box-shadow: 0 1px 4px rgba(80, 40, 10, .15); }
+  #bottom button:active { background: #f3d2ad; }
+  #bottom #face { background: #b8541c; color: #fff8ee; }
+  #hint { position: fixed; left: 0; right: 0; bottom: calc(132px + env(safe-area-inset-bottom)); text-align: center; font-size: 14px; opacity: .55; transition: opacity .6s; pointer-events: none; }
+  #err { position: fixed; inset: 30% 10% auto; background: #fff; padding: 12px; border-radius: 10px; display: none; font-size: 13px; }
+</style></head>
+<body>
+<canvas id="cv"></canvas>
+<div class="bar" id="top">
+  <div id="title">Young Pip<small id="tris"></small></div>
+  <div id="right">
+    <div class="seg" id="set"><button data-v="before">Before</button><button data-v="after" class="on">After</button></div>
+    <div class="seg" id="zoom"><button data-v="body" class="on">Whole</button><button data-v="head">Head</button></div>
+  </div>
+</div>
+<div id="hint">drag to spin him</div>
+<div class="bar" id="bottom">
+  <button data-m="idle">Idle</button><button data-m="run">Run</button><button data-m="attack">Attack</button><button data-m="roll">Roll</button>
+  <button data-m="jump">Jump</button><button data-m="hurt">Hurt</button><button data-m="victory">Victory</button><button id="face">Face</button>
+</div>
+<div id="err"></div>
+<script>/*EMBED*/</script>
+<script type="module">
+import * as THREE from 'three';
+import { createYoungPip } from 'young-pip';
+
+const SETS = { before: '../../assets/pip/original/', after: '../../assets/pip/' };
+// files: from the packed copy (window.EMBED) when there is one, else from the repo
+async function bytes(set, path) {
+  if (window.EMBED) { const b = atob(EMBED.blobs[EMBED.sets[set][path]]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  return new Uint8Array(await (await fetch(SETS[set] + path)).arrayBuffer());
+}
+async function texture(set, path) {
+  const type = path.endsWith('.png') ? 'image/png' : 'image/webp';
+  const url = URL.createObjectURL(new Blob([await bytes(set, path)], { type }));
+  const img = new Image(); img.src = url; await img.decode();
+  const t = new THREE.Texture(img); t.needsUpdate = true; return t;
+}
+async function loadSet(set) {
+  const files = JSON.parse(new TextDecoder().decode(await bytes(set, 'files.json')));
+  const faces = {}; for (const [k, p] of Object.entries(files.faces)) faces[k] = await texture(set, p);
+  return { mesh: await bytes(set, files.mesh), atlas: await texture(set, files.atlas), rig: JSON.parse(new TextDecoder().decode(await bytes(set, files.rig))),
+    swordMesh: await bytes(set, files.swordMesh), swordAtlas: await texture(set, files.swordAtlas), faces };
+}
+
+const cv = document.getElementById('cv');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe8c9a0);
+scene.add(new THREE.HemisphereLight(0xfff3dc, 0xc89c70, 2.0));
+const sun = new THREE.DirectionalLight(0xfff0d2, 2.4); sun.position.set(3, 6, 4); scene.add(sun);
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(.75, 40), new THREE.MeshBasicMaterial({ color: 0x8a5a32, transparent: true, opacity: .22 }));
+shadow.rotation.x = -Math.PI / 2; shadow.position.y = .005; scene.add(shadow);
+const camera = new THREE.PerspectiveCamera(28, 1, .05, 100);
+
+// what each view must fit on screen (half width, half height, in metres) and where it looks
+const VIEW = { body: { y: 1.36, w: .95, h: 1.55 }, head: { y: 2.02, w: .78, h: .72 } };
+for (const v of Object.values(VIEW)) v.d = 7;
+const cam = { yaw: 0, pitch: .06, y: VIEW.body.y, d: VIEW.body.d, want: 'body' };
+const pips = {}; let kit = {}, current = 'after', faceI = 0;
+
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  // keep him the same size on a wide screen as on a phone
+  camera.fov = 28; camera.updateProjectionMatrix();
+  const tv = Math.tan(THREE.MathUtils.degToRad(14));
+  for (const v of Object.values(VIEW)) v.d = 1.12 * Math.max(v.h / tv, v.w / (tv * camera.aspect));
+}
+addEventListener('resize', resize); resize();
+
+let drag = null, spun = false;
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (!drag) return; cam.yaw -= (e.clientX - drag.x) * .012; cam.pitch = Math.max(-.25, Math.min(.6, cam.pitch + (e.clientY - drag.y) * .006));
+  drag = { x: e.clientX, y: e.clientY };
+  if (!spun) { spun = true; document.getElementById('hint').style.opacity = 0; }
+});
+cv.addEventListener('pointerup', () => drag = null); cv.addEventListener('pointercancel', () => drag = null);
+
+function seg(id, fn) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v); });
+}
+function show(set) {
+  current = set; for (const k in pips) pips[k].visible = k === set;
+  const t = pips[set].userData.tris; document.getElementById('tris').textContent = t.toLocaleString('en-US') + ' triangles · ' + (set === 'after' ? 'touched up' : 'as it was');
+}
+seg('set', show);
+seg('zoom', v => cam.want = v);
+document.querySelectorAll('#bottom [data-m]').forEach(b => b.addEventListener('click', () => { for (const k in pips) kit[k].play(pips[k], b.dataset.m); }));
+const faceBtn = document.getElementById('face');
+faceBtn.addEventListener('click', () => {
+  const E = kit.after.EXPR.filter(x => x !== 'blink'); faceI = (faceI + 1) % (E.length + 1);
+  const f = faceI === 0 ? null : E[faceI - 1]; for (const k in pips) pips[k].userData.forceFace = f;
+  faceBtn.textContent = f ? f[0].toUpperCase() + f.slice(1) : 'Face';
+});
+
+try {
+  for (const set of ['after', 'before']) {
+    const d = await loadSet(set); kit[set] = createYoungPip(THREE, d); pips[set] = kit[set].makeYoungPip(); scene.add(pips[set]);
+  }
+  show('after');
+} catch (e) { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent = 'Could not load Pip: ' + e; throw e; }
+
+const clock = new THREE.Clock(); let t = 0;
+function frame() {
+  const dt = Math.min(clock.getDelta(), .05); t += dt;
+  for (const k in pips) kit[k].animate(pips[k], t, false, dt);
+  const v = VIEW[cam.want], a = Math.min(1, dt * 6); cam.y += (v.y - cam.y) * a; cam.d += (v.d - cam.d) * a;
+  camera.position.set(Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.d, cam.y + Math.sin(cam.pitch) * cam.d, Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.d);
+  camera.lookAt(0, cam.y, 0);
+  renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+frame();
+// for the test screenshots
+window.PIP = { cam, show, pips, kit, setZoom: v => { cam.want = v; const z = VIEW[v]; cam.y = z.y; cam.d = z.d; } };
+window.READY = true;
+</script>
+</body></html>
