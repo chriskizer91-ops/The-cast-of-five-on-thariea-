@@ -36,3 +36,17 @@ screen: no errors, nothing loaded from outside the file.
 Two things from it for Christopher to weigh: the wide, low brim hides her eyes by itself from a level camera, so the Talk
 view sits a little below her eyes; and the helper reshaped the hat's bent tip (not asked for) so the wide brim would not
 cut through it.
+
+## Christopher's words on the first versions (Dec 6, 2026, 23:15)
+
+> "Ok so I think for Kore the transparent veil should be barely visible while walking around and halfway transparent in
+> talking mode. I think we should attempt to have it drape more softly. The side slit that shows her cheek on both sides
+> should be fixed by pulling the veil more around to the sides of her face. And I I think no shadow just a big hat fixed
+> it 58cm"
+
+What round 2 does with them:
+- **Kore:** a softer drape; the veil carried round past each cheek so the side slits close; the "Talk" button sets the
+  veil halfway see-through. The coordinator's reading of the first sentence is that in "World" her face barely shows
+  through the veil. It could also mean the veil itself is barely there while walking; the slider covers both, and the
+  two buttons are two numbers, easy to swap. To be confirmed with him.
+- **Io:** the brim is fixed at the wide 58 cm and there is no painted shadow.
