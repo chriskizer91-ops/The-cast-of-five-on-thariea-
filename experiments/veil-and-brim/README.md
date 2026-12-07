@@ -50,3 +50,8 @@ What round 2 does with them:
   through the veil. It could also mean the veil itself is barely there while walking; the slider covers both, and the
   two buttons are two numbers, easy to swap. To be confirmed with him.
 - **Io:** the brim is fixed at the wide 58 cm and there is no painted shadow.
+
+## Round 2, Io (done Dec 6, late)
+The brim is fixed at 58 cm and the painted shadow is off (its code is left in the add-on, marked not used). The page has
+only World and Talk. What you see of her face now depends only on how high the camera is: level with her eyes, the brim
+hides her eyes; from above, her whole face; from chest height or lower, all of her face shows.

@@ -1,5 +1,5 @@
 # check.py: does io_brim.js work on three.js r187, through the same bridge the Eleven Altars experiment uses?
-# It builds a small test page in a work folder (never in the repo) and takes four pictures of it.
+# It builds a small test page in a work folder (never in the repo) and takes four pictures of it (today's hat, then the 58 cm hat from the front, side and back).
 #   1. in an empty work folder:  npm install three@0.187.0 esbuild
 #   2. npx esbuild <this folder>/entry.mjs --bundle --format=iife --minify --outfile=three187.bridge.js   (run inside the work folder)
 #   3. python3 -I check.py <work folder> <folder with io_tex.js and io_plus.js> <folder for the pictures>
@@ -15,6 +15,6 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 700, 'height': 700}); pg.set_default_timeout(600000)
     msgs = []; pg.on('pageerror', lambda e: msgs.append('PAGE ' + str(e)[:400])); pg.on('console', lambda m: msgs.append(m.type + ' ' + m.text[:400]) if m.type in ('error', 'warning') and 'GL Driver' not in m.text else None)
     pg.goto('file://' + os.path.abspath(page)); pg.wait_for_function('window.R && R.frames > 2'); print('three.js revision', pg.evaluate('R.rev'))
-    for name, code in [('a_today_none', 'R.brim.setBrim(0); R.brim.setShadow(0)'), ('b_wide_none', 'R.brim.setBrim(1); R.brim.setShadow(0)'), ('c_wide_deep', 'R.brim.setBrim(1); R.brim.setShadow(1)'), ('d_wide_deep_side', 'R.view(1.2, 0.1, 1.6, 1.5)')]:
+    for name, code in [('a_today', 'R.brim.setBrim(0)'), ('b_wide', 'R.brim.setBrim(1)'), ('c_wide_side', 'R.view(1.2, 0.1, 1.6, 1.5)'), ('d_wide_back', 'R.view(3.1, 0.15, 1.6, 1.5)')]:
         pg.evaluate(code); f = pg.evaluate('R.frames'); pg.wait_for_function(f'R.frames >= {f + 3}'); pg.screenshot(path=os.path.join(out, 'r187_' + name + '.png')); print(name, pg.evaluate('R.brim.numbers()'))
     print('messages:', sorted(set(msgs))[:12]); b.close()

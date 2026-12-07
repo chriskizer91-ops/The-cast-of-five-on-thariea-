@@ -17,15 +17,15 @@ def page(b, w, h):
     pg.on('pageerror', lambda e: pg.errs.append(str(e)[:300])); pg.on('console', lambda m: pg.errs.append(m.text[:300]) if m.type == 'error' else None)
     pg.goto(PAGE); pg.wait_for_function('window.VIEW && VIEW.frames > 2'); wait(pg, 3); return pg
 
-FULL = dict(yaw=0, pitch=0.03, dist=3.7); CLOSE = dict(yaw=0, pitch=0.0, dist=1.25); LOW = dict(yaw=0.15, pitch=-0.13, dist=1.0, lift=-0.02)
-STILLS = [  # name, window, settings
-    ('01-before-front-full', (600, 900), dict(brim=0, shadow=0, **FULL)), ('02-after-front-full', (600, 900), dict(brim=1, shadow=1, **FULL)),
-    ('03-before-front-close', (800, 800), dict(brim=0, shadow=0, **CLOSE)), ('04-after-front-close', (800, 800), dict(brim=1, shadow=1, **CLOSE)),
-    ('05-shadow-none', (800, 800), dict(brim=1, shadow=0, **LOW)), ('06-shadow-half', (800, 800), dict(brim=1, shadow=0.5, **LOW)), ('07-shadow-deep', (800, 800), dict(brim=1, shadow=1, **LOW)),
-    ('08-brim-today', (800, 800), dict(brim=0, shadow=1, yaw=0.6, pitch=0.10, dist=1.45, lift=0)), ('09-brim-half', (800, 800), dict(brim=0.5, shadow=1, yaw=0.6, pitch=0.10, dist=1.45)), ('10-brim-wide', (800, 800), dict(brim=1, shadow=1, yaw=0.6, pitch=0.10, dist=1.45)),
-    ('11-three-quarter', (800, 800), dict(brim=1, shadow=1, yaw=0.8, pitch=0.08, dist=2.0)), ('12-side', (800, 800), dict(brim=1, shadow=1, yaw=1.5708, pitch=0.05, dist=2.0)), ('13-back', (800, 800), dict(brim=1, shadow=1, yaw=3.1416, pitch=0.08, dist=2.0)),
-    ('14-from-above', (800, 800), dict(brim=1, shadow=1, yaw=0.35, pitch=0.55, dist=2.6)), ('15-crown-tip', (800, 800), dict(brim=1, shadow=1, yaw=-2.3, pitch=0.25, dist=1.15)),
-    ('16-under-the-brim', (800, 800), dict(brim=1, shadow=1, yaw=-0.9, pitch=-0.3, dist=1.15)),
+FULL = dict(yaw=0, pitch=0.03, dist=3.7); CLOSE = dict(yaw=0, pitch=0.0, dist=1.25)
+EYE = dict(yaw=0, pitch=0.0, dist=1.0, lift=0.011)      # a level camera at the height of her eyes (1.51 m), one metre away
+STILLS = [  # name, window, settings (brim 0 = today's hat, 1 = the 58 cm hat)
+    ('01-today-front-full', (600, 900), dict(brim=0, **FULL)), ('02-wide-front-full', (600, 900), dict(brim=1, **FULL)),
+    ('03-today-front-close', (800, 800), dict(brim=0, **CLOSE)), ('04-wide-front-close', (800, 800), dict(brim=1, **CLOSE)),
+    ('05-today-eye-level', (800, 800), dict(brim=0, **EYE)), ('06-wide-eye-level', (800, 800), dict(brim=1, **EYE)),
+    ('11-three-quarter', (800, 800), dict(brim=1, yaw=0.8, pitch=0.08, dist=2.0, lift=0)), ('12-side', (800, 800), dict(brim=1, yaw=1.5708, pitch=0.05, dist=2.0)), ('13-back', (800, 800), dict(brim=1, yaw=3.1416, pitch=0.08, dist=2.0)),
+    ('14-from-above', (800, 800), dict(brim=1, yaw=0.35, pitch=0.55, dist=2.6)), ('15-crown-tip', (800, 800), dict(brim=1, yaw=-2.3, pitch=0.25, dist=1.15)),
+    ('16-under-the-brim', (800, 800), dict(brim=1, yaw=-0.9, pitch=-0.3, dist=1.15)),
 ]
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS)
@@ -45,9 +45,9 @@ with sync_playwright() as p:
             if tag == 'phone':
                 pg.evaluate("VIEW.io.setFeel('delighted')"); wait(pg, 3); save(pg, '23-phone-talk-delighted'); pg.evaluate("VIEW.io.setFeel(null)")
                 pg.evaluate("VIEW.io.setFace(1, 'smile')"); wait(pg, 3); save(pg, '24-phone-talk-eyes-shut'); pg.evaluate("VIEW.io.setFace(null, null)")
-            print(tag, 'talk move:', pg.evaluate('VIEW.io.move'), 'shadow:', pg.evaluate('VIEW.brim.shadow'), 'errors:', pg.errs[:5], flush=True); pg.close()
-    if 'moves' in want:     # her own moves with the wide brim and deep shadow
-        pg = page(b, 700, 700); pg.evaluate('VIEW.set({ hold: true, ui: false, brim: 1, shadow: 1, pitch: 0.05, dist: 2.0, yaw: 0.5 })')
+            print(tag, 'talk move:', pg.evaluate('VIEW.io.move'), 'numbers:', pg.evaluate('VIEW.brim.numbers()'), 'errors:', pg.errs[:5], flush=True); pg.close()
+    if 'moves' in want:     # her own moves with the 58 cm brim
+        pg = page(b, 700, 700); pg.evaluate('VIEW.set({ hold: true, ui: false, brim: 1, pitch: 0.05, dist: 2.0, yaw: 0.5 })')
         for name, T, yaw in [('hat', 1.2, 0.5), ('win', 2.1, 0.5), ('hit', 0.4, 0.5), ('down', 4.4, 0.2), ('curtsey', 1.5, 0.5), ('walk', 1.0, 0.5)]:
             pg.evaluate("([n, T, yaw]) => { const io = VIEW.io; io.play('idle'); io.animate(0.02); io.play(n); for (let t = 0; t < T; t += 0.02) io.animate(0.02); VIEW.set({ yaw, dist: n === 'down' ? 3.4 : 2.0 }); }", [name, T, yaw])
             wait(pg); save(pg, f'30-move-{name}')

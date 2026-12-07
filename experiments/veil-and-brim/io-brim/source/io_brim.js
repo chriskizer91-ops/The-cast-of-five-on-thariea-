@@ -1,20 +1,20 @@
 // io_brim.js: an add-on for Coven of the Moon Faire's detailed Io (io_lod.js / io_plus.js, unchanged).
-// Experiment, Dec 6, 2026 (Christopher: "detailed io with a larger brim hat and a face Shadow the goal being able to
-// remove the shadow ... for close-ups views and talking").
+// Experiment, Dec 6, 2026. Round 1 (Christopher: "detailed io with a larger brim hat and a face Shadow the goal being able
+// to remove the shadow ... for close-ups views and talking") built a brim that slides from today's size to wide, and a
+// painted shadow under it. Round 2, his call after trying it (Dec 6, 23:15): "I think no shadow just a big hat fixed it 58cm".
 //
-// It does two things to a finished Io, after her model is built. Nothing in her own files is changed.
-//   1. The brim. It moves the points of her hat's brim (and the rolled edge round it) outward and down, by one number:
-//      0 = the brim as it is today (33 cm across), 1 = wide (58 cm across, the front edge down at her eye line).
-//      The band, horns, chain and crosses are not touched. The crown keeps its shape, but its soft bent tip is lifted
-//      so it lies over the wider brim instead of cutting through it (see 1b). The number of triangles does not change.
-//   2. The face shadow. Neither game draws real shadows, so it is painted: her face, glasses, neck and hair are darkened
-//      where they sit under the brim. It follows the brim's size, and its depth is one number: 0 = none, 1 = deep.
-//      It is a few lines added to each of those materials' own shaders, so changing its depth costs nothing.
+// So what it does now, to a finished Io, after her model is built (nothing in her own files is changed):
+//   1. The brim is wide: 58 cm across (today's is 33 cm), its front edge down at her eye line. The points of her hat's
+//      brim, and the rolled edge round it, are moved outward and down. The band, horns, chain and crosses are not touched.
+//      The crown keeps its shape, but its soft bent tip is lifted so it lies over the wide brim instead of cutting
+//      through it (see 1b). The number of triangles does not change.
+//   2. NO painted shadow. Her face, glasses, neck and hair are left exactly as Coven paints them: none of her materials
+//      is touched. The round 1 shadow code is still in this file, marked "NOT USED", so it can be found again. It does
+//      nothing unless a page asks for it by name: IO_BRIM.attach(model, { paintedShadow: true }).
 //
 // Use:   const B = IO_BRIM.attach(model);        // model = makeIo(...) or MF_WITCHES.io.raw('full'), or makeMoonIo(...).model
-//        B.setBrim(1); B.setShadow(1);           // "World"
-//        B.setShadow(0);                         // "Talk": her face fully clear
-// It keeps itself up to date every frame (it listens to her meshes being drawn); the page calls nothing else.
+// That is all: she now wears the 58 cm brim. (B.setBrim(0..1) still moves the brim between today's size and 58 cm; the
+// pictures of today's hat are taken with it.)
 //
 // three.js versions: written for r128 (Coven's), and checked on r187 through the bridge the Eleven Altars experiment
 // uses (coven_chars.js; see r187-check/). There: attach it right after the witch is made and before the bridge's
@@ -42,6 +42,7 @@
       lerp(TODAY.ec, WIDE.ec, w) + lerp(TODAY.eb, WIDE.eb, w) * ca];
   }
 
+  // ---- NOT USED (round 2: "no shadow"). Kept so it can be found again; only read with { paintedShadow: true }. ----
   // The painted shadow, as shader text. P is a point in her head's own space (metres, as she was built: +z in front).
   // "Under the brim" means above a soft surface that hangs from the brim's edge and falls gently toward her face
   // (uIoS.y: how steeply), like the shadow of a low light; plus a faint darkening of everything close under the brim.
@@ -191,7 +192,10 @@ float ioBrimShade( vec3 P ) {
       return w;
     }
 
-    // ---------------------------------------------------------------- 2. the painted shadow
+    // ---------------------------------------------------------------- 2. the painted shadow: NOT USED (round 2: "no shadow")
+    // Off unless the page asks for it by name. When it is off, the loop below does not run: not one of her materials or
+    // meshes is touched, and setShadow() does nothing. The few numbers kept here (U) are only read by the shadow's own shaders.
+    const SHADOW_ON = opts.paintedShadow === true;
     const U = {
       uIoW2H: { value: new THREE.Matrix4() },
       uIoE: { value: new THREE.Vector4(TODAY.ea, TODAY.eb, TODAY.ec, 0) },
@@ -208,7 +212,7 @@ float ioBrimShade( vec3 P ) {
       U.uIoS.value.x = brim.visible ? depth : 0;                        // her hat can fall off ('down'): no hat, no shadow
     }
     const patched = [];
-    for (const key in SHADED) {
+    if (SHADOW_ON) for (const key in SHADED) {
       const mesh = meshes[key]; if (!mesh) continue;
       const kind = SHADED[key];
       for (const mat of (Array.isArray(mesh.material) ? mesh.material : [mesh.material])) {
@@ -231,17 +235,17 @@ float ioBrimShade( vec3 P ) {
       const prev = mesh.onBeforeRender;
       mesh.onBeforeRender = function (renderer) { sync(renderer); if (prev) prev.apply(this, arguments); };
     }
-    function setShadow(d) { depth = Math.max(0, Math.min(1, +d || 0)); U.uIoS.value.x = brim.visible ? depth : 0; return depth; }
+    function setShadow(d) { if (!SHADOW_ON) return 0; depth = Math.max(0, Math.min(1, +d || 0)); U.uIoS.value.x = brim.visible ? depth : 0; return depth; }
 
     // ---------------------------------------------------------------- simple numbers
     function numbers() {
       const pos = bp.array; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, yF = 0, zF = -1e9;
       for (let i = 0; i < nb; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; if (z > zF) { zF = z; yF = y; } }
       let top = 0; if (felt) { const fa = felt.geometry.attributes.position.array; for (let i = 1; i < fa.length; i += 3) if (fa[i] > top) top = fa[i]; }
-      return { brim: brimW, shadow: depth, acrossCm: +((x1 - x0) * 100).toFixed(1), frontToBackCm: +((z1 - z0) * 100).toFixed(1), frontEdgeHeightM: +yF.toFixed(3), frontEdgeAheadOfFaceCm: +((zF - 0.108) * 100).toFixed(1), heightWithHatM: +top.toFixed(3), brimTriangles: bg.index.count / 3, rollPoints: roll.length };
+      return { brim: brimW, paintedShadow: SHADOW_ON ? depth : 'off', acrossCm: +((x1 - x0) * 100).toFixed(1), frontToBackCm: +((z1 - z0) * 100).toFixed(1), frontEdgeHeightM: +yF.toFixed(3), frontEdgeAheadOfFaceCm: +((zF - 0.108) * 100).toFixed(1), heightWithHatM: +top.toFixed(3), brimTriangles: bg.index.count / 3, rollPoints: roll.length };
     }
-    setBrim(opts.brim || 0); setShadow(opts.shadow || 0);
-    return { setBrim, setShadow, numbers, uniforms: U, patched, sync, TAIL, tail, get brim() { return brimW; }, get shadow() { return depth; } };
+    setBrim(opts.brim == null ? 1 : opts.brim); setShadow(opts.shadow || 0);       // the brim is 58 cm unless the page says otherwise
+    return { setBrim, setShadow, numbers, uniforms: U, patched, sync, paintedShadow: SHADOW_ON, TAIL, tail, get brim() { return brimW; }, get shadow() { return depth; } };
   }
   G.IO_BRIM = { attach, TODAY, WIDE, edgeAt };
 })(typeof window !== 'undefined' ? window : globalThis);

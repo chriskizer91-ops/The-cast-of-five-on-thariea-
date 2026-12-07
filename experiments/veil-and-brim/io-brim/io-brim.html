@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Io: wider brim and face shadow (experiment)</title>
+<title>Io: the 58 cm hat (experiment)</title>
 <style>
   :root { --ink: #f3e6cf; --dim: #b9a7c4; --gold: #d6a84e; --goldHi: #f5d98a; --wine: #7a1f43; --panel: rgba(24, 14, 30, 0.72); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -11,21 +11,13 @@
   #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   #c:active { cursor: grabbing; }
   #stat { position: fixed; left: calc(10px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); font: 500 11px/1.35 system-ui, sans-serif; color: var(--dim); letter-spacing: 0.02em; pointer-events: none; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
-  #panel { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(460px, calc(100vw - 20px)); padding: 10px 14px 8px; border-radius: 18px; background: var(--panel); border: 1px solid rgba(214, 168, 78, 0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); user-select: none; -webkit-user-select: none; }
-  .btns { display: flex; gap: 10px; margin-bottom: 4px; }
+  #panel { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(360px, calc(100vw - 20px)); padding: 10px; border-radius: 18px; background: var(--panel); border: 1px solid rgba(214, 168, 78, 0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); user-select: none; -webkit-user-select: none; }
+  .btns { display: flex; gap: 10px; }
   .btns button { flex: 1; height: 46px; border-radius: 12px; border: 1px solid rgba(214, 168, 78, 0.55); background: rgba(122, 31, 67, 0.35); color: var(--ink); font: 600 17px Georgia, serif; letter-spacing: 0.04em; cursor: pointer; }
   .btns button.on { background: var(--gold); color: #24131c; border-color: var(--goldHi); }
-  .row { display: grid; grid-template-columns: 64px 1fr 54px; align-items: center; height: 44px; }
-  .row span { color: var(--ink); } .row output { text-align: right; color: var(--dim); font: 500 12px system-ui, sans-serif; }
-  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; touch-action: pan-y; }
-  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, rgba(214, 168, 78, 0.9), rgba(214, 168, 78, 0.9)) 0 / var(--v, 50%) 100% no-repeat, rgba(243, 230, 207, 0.22); }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--goldHi); border: 2px solid #24131c; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
-  input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(243, 230, 207, 0.22); }
-  input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--gold); }
-  input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--goldHi); border: 2px solid #24131c; }
   #load { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #2a2135; color: var(--ink); font-size: 18px; letter-spacing: 0.04em; transition: opacity 0.4s; }
   /* in a wide window (the laptop, or the phone held sideways) the controls sit in the bottom right corner, clear of her */
-  @media (orientation: landscape) { #panel { left: auto; right: calc(14px + env(safe-area-inset-right)); transform: none; width: min(320px, 42vw); } }
+  @media (orientation: landscape) { #panel { left: auto; right: calc(14px + env(safe-area-inset-right)); transform: none; width: min(280px, 42vw); } }
 </style>
 </head>
 <body>
@@ -33,8 +25,6 @@
 <div id="stat"></div>
 <div id="panel">
   <div class="btns"><button id="bWorld" type="button">World</button><button id="bTalk" type="button">Talk</button></div>
-  <label class="row"><span>Brim</span><input id="sBrim" type="range" min="0" max="100" value="100" aria-label="Brim width"><output id="oBrim"></output></label>
-  <label class="row"><span>Shadow</span><input id="sShadow" type="range" min="0" max="100" value="100" aria-label="Shadow depth"><output id="oShadow"></output></label>
 </div>
 <div id="load">Bringing Io…</div>
 <script>/* three.r128.min.js */
@@ -3187,22 +3177,22 @@ function makeIo(opts) {
 </script>
 <script>/* io_brim.js */
 // io_brim.js: an add-on for Coven of the Moon Faire's detailed Io (io_lod.js / io_plus.js, unchanged).
-// Experiment, Dec 6, 2026 (Christopher: "detailed io with a larger brim hat and a face Shadow the goal being able to
-// remove the shadow ... for close-ups views and talking").
+// Experiment, Dec 6, 2026. Round 1 (Christopher: "detailed io with a larger brim hat and a face Shadow the goal being able
+// to remove the shadow ... for close-ups views and talking") built a brim that slides from today's size to wide, and a
+// painted shadow under it. Round 2, his call after trying it (Dec 6, 23:15): "I think no shadow just a big hat fixed it 58cm".
 //
-// It does two things to a finished Io, after her model is built. Nothing in her own files is changed.
-//   1. The brim. It moves the points of her hat's brim (and the rolled edge round it) outward and down, by one number:
-//      0 = the brim as it is today (33 cm across), 1 = wide (58 cm across, the front edge down at her eye line).
-//      The band, horns, chain and crosses are not touched. The crown keeps its shape, but its soft bent tip is lifted
-//      so it lies over the wider brim instead of cutting through it (see 1b). The number of triangles does not change.
-//   2. The face shadow. Neither game draws real shadows, so it is painted: her face, glasses, neck and hair are darkened
-//      where they sit under the brim. It follows the brim's size, and its depth is one number: 0 = none, 1 = deep.
-//      It is a few lines added to each of those materials' own shaders, so changing its depth costs nothing.
+// So what it does now, to a finished Io, after her model is built (nothing in her own files is changed):
+//   1. The brim is wide: 58 cm across (today's is 33 cm), its front edge down at her eye line. The points of her hat's
+//      brim, and the rolled edge round it, are moved outward and down. The band, horns, chain and crosses are not touched.
+//      The crown keeps its shape, but its soft bent tip is lifted so it lies over the wide brim instead of cutting
+//      through it (see 1b). The number of triangles does not change.
+//   2. NO painted shadow. Her face, glasses, neck and hair are left exactly as Coven paints them: none of her materials
+//      is touched. The round 1 shadow code is still in this file, marked "NOT USED", so it can be found again. It does
+//      nothing unless a page asks for it by name: IO_BRIM.attach(model, { paintedShadow: true }).
 //
 // Use:   const B = IO_BRIM.attach(model);        // model = makeIo(...) or MF_WITCHES.io.raw('full'), or makeMoonIo(...).model
-//        B.setBrim(1); B.setShadow(1);           // "World"
-//        B.setShadow(0);                         // "Talk": her face fully clear
-// It keeps itself up to date every frame (it listens to her meshes being drawn); the page calls nothing else.
+// That is all: she now wears the 58 cm brim. (B.setBrim(0..1) still moves the brim between today's size and 58 cm; the
+// pictures of today's hat are taken with it.)
 //
 // three.js versions: written for r128 (Coven's), and checked on r187 through the bridge the Eleven Altars experiment
 // uses (coven_chars.js; see r187-check/). There: attach it right after the witch is made and before the bridge's
@@ -3230,6 +3220,7 @@ function makeIo(opts) {
       lerp(TODAY.ec, WIDE.ec, w) + lerp(TODAY.eb, WIDE.eb, w) * ca];
   }
 
+  // ---- NOT USED (round 2: "no shadow"). Kept so it can be found again; only read with { paintedShadow: true }. ----
   // The painted shadow, as shader text. P is a point in her head's own space (metres, as she was built: +z in front).
   // "Under the brim" means above a soft surface that hangs from the brim's edge and falls gently toward her face
   // (uIoS.y: how steeply), like the shadow of a low light; plus a faint darkening of everything close under the brim.
@@ -3379,7 +3370,10 @@ float ioBrimShade( vec3 P ) {
       return w;
     }
 
-    // ---------------------------------------------------------------- 2. the painted shadow
+    // ---------------------------------------------------------------- 2. the painted shadow: NOT USED (round 2: "no shadow")
+    // Off unless the page asks for it by name. When it is off, the loop below does not run: not one of her materials or
+    // meshes is touched, and setShadow() does nothing. The few numbers kept here (U) are only read by the shadow's own shaders.
+    const SHADOW_ON = opts.paintedShadow === true;
     const U = {
       uIoW2H: { value: new THREE.Matrix4() },
       uIoE: { value: new THREE.Vector4(TODAY.ea, TODAY.eb, TODAY.ec, 0) },
@@ -3396,7 +3390,7 @@ float ioBrimShade( vec3 P ) {
       U.uIoS.value.x = brim.visible ? depth : 0;                        // her hat can fall off ('down'): no hat, no shadow
     }
     const patched = [];
-    for (const key in SHADED) {
+    if (SHADOW_ON) for (const key in SHADED) {
       const mesh = meshes[key]; if (!mesh) continue;
       const kind = SHADED[key];
       for (const mat of (Array.isArray(mesh.material) ? mesh.material : [mesh.material])) {
@@ -3419,17 +3413,17 @@ float ioBrimShade( vec3 P ) {
       const prev = mesh.onBeforeRender;
       mesh.onBeforeRender = function (renderer) { sync(renderer); if (prev) prev.apply(this, arguments); };
     }
-    function setShadow(d) { depth = Math.max(0, Math.min(1, +d || 0)); U.uIoS.value.x = brim.visible ? depth : 0; return depth; }
+    function setShadow(d) { if (!SHADOW_ON) return 0; depth = Math.max(0, Math.min(1, +d || 0)); U.uIoS.value.x = brim.visible ? depth : 0; return depth; }
 
     // ---------------------------------------------------------------- simple numbers
     function numbers() {
       const pos = bp.array; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, yF = 0, zF = -1e9;
       for (let i = 0; i < nb; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; if (z > zF) { zF = z; yF = y; } }
       let top = 0; if (felt) { const fa = felt.geometry.attributes.position.array; for (let i = 1; i < fa.length; i += 3) if (fa[i] > top) top = fa[i]; }
-      return { brim: brimW, shadow: depth, acrossCm: +((x1 - x0) * 100).toFixed(1), frontToBackCm: +((z1 - z0) * 100).toFixed(1), frontEdgeHeightM: +yF.toFixed(3), frontEdgeAheadOfFaceCm: +((zF - 0.108) * 100).toFixed(1), heightWithHatM: +top.toFixed(3), brimTriangles: bg.index.count / 3, rollPoints: roll.length };
+      return { brim: brimW, paintedShadow: SHADOW_ON ? depth : 'off', acrossCm: +((x1 - x0) * 100).toFixed(1), frontToBackCm: +((z1 - z0) * 100).toFixed(1), frontEdgeHeightM: +yF.toFixed(3), frontEdgeAheadOfFaceCm: +((zF - 0.108) * 100).toFixed(1), heightWithHatM: +top.toFixed(3), brimTriangles: bg.index.count / 3, rollPoints: roll.length };
     }
-    setBrim(opts.brim || 0); setShadow(opts.shadow || 0);
-    return { setBrim, setShadow, numbers, uniforms: U, patched, sync, TAIL, tail, get brim() { return brimW; }, get shadow() { return depth; } };
+    setBrim(opts.brim == null ? 1 : opts.brim); setShadow(opts.shadow || 0);       // the brim is 58 cm unless the page says otherwise
+    return { setBrim, setShadow, numbers, uniforms: U, patched, sync, paintedShadow: SHADOW_ON, TAIL, tail, get brim() { return brimW; }, get shadow() { return depth; } };
   }
   G.IO_BRIM = { attach, TODAY, WIDE, edgeAt };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -3437,7 +3431,8 @@ float ioBrimShade( vec3 P ) {
 </script>
 <script>
 // The viewer page for the experiment: detailed Io (Coven of the Moon Faire's own files, unchanged, on Coven's own three.js r128)
-// with the add-on io_brim.js. Drag or swipe turns her, pinch or scroll zooms.
+// with the add-on io_brim.js: her hat's brim is 58 cm wide, and nothing else about her is changed (no painted shadow).
+// Drag or swipe turns her, pinch or scroll zooms. World shows all of her; Talk comes close and plays her talking move.
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search);
@@ -3504,16 +3499,11 @@ float ioBrimShade( vec3 P ) {
   const up = (e) => { pts.delete(e.pointerId); pinch0 = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', (e) => { e.preventDefault(); want.far = false; want.dist = clamp(want.dist * Math.exp(e.deltaY * 0.0012), LIM.d0, LIM.d1); }, { passive: false });
 
-  // ---- the controls
-  const sB = $('sBrim'), sS = $('sShadow'), state = { brim: 1, shadow: 1, tb: 1, ts: 1 };
-  const paint = () => { sB.style.setProperty('--v', sB.value + '%'); sS.style.setProperty('--v', sS.value + '%');
-    const n = brim.numbers(); $('oBrim').textContent = Math.round(n.acrossCm) + ' cm'; $('oShadow').textContent = +sS.value === 0 ? 'none' : sS.value + '%'; };
+  // ---- the two buttons
   const mark = (id) => { $('bWorld').classList.toggle('on', id === 'bWorld'); $('bTalk').classList.toggle('on', id === 'bTalk'); };
-  sB.addEventListener('input', () => { state.tb = state.brim = sB.value / 100; brim.setBrim(state.brim); mark(null); paint(); });
-  sS.addEventListener('input', () => { state.ts = state.shadow = sS.value / 100; brim.setShadow(state.shadow); mark(null); paint(); });
-  function world() { state.tb = 1; state.ts = 1; Object.assign(want, { yaw: 0.35, pitch: 0.06, dist: FAR, lift: 0, far: true }); io.talk(false); io.play('idle'); mark('bWorld'); }
-  // Talk: the shadow goes, and the camera comes close, a little below her eye line so it sees her whole face under the brim
-  function talk() { state.ts = 0; Object.assign(want, { yaw: 0.22, pitch: -0.13, dist: 1.2, lift: -0.03, far: false }); io.play('talk'); mark('bTalk'); }
+  function world() { Object.assign(want, { yaw: 0.35, pitch: 0.06, dist: FAR, lift: 0, far: true }); io.talk(false); io.play('idle'); mark('bWorld'); }
+  // Talk: the camera comes close, a little below her eye line, so it sees her whole face under the brim
+  function talk() { Object.assign(want, { yaw: 0.22, pitch: -0.13, dist: 1.2, lift: -0.03, far: false }); io.play('talk'); mark('bTalk'); }
   $('bWorld').addEventListener('click', world); $('bTalk').addEventListener('click', talk);
 
   // ---- every frame
@@ -3523,21 +3513,18 @@ float ioBrimShade( vec3 P ) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const k = 1 - Math.exp(-dt * 6);
     cam.yaw += (want.yaw - cam.yaw) * k; cam.pitch += (want.pitch - cam.pitch) * k; cam.dist += (want.dist - cam.dist) * k; cam.lift += (want.lift - cam.lift) * k;
-    // the presets slide the brim and the shadow to their places; the sliders follow
-    if (Math.abs(state.tb - state.brim) > 0.002) { state.brim += (state.tb - state.brim) * Math.min(1, dt * 5); if (Math.abs(state.tb - state.brim) <= 0.002) state.brim = state.tb; brim.setBrim(state.brim); sB.value = Math.round(state.brim * 100); paint(); }
-    if (Math.abs(state.ts - state.shadow) > 0.002) { state.shadow += (state.ts - state.shadow) * Math.min(1, dt * 5); if (Math.abs(state.ts - state.shadow) <= 0.002) state.shadow = state.ts; brim.setShadow(state.shadow); sS.value = Math.round(state.shadow * 100); paint(); }
     if (!hold) io.animate(dt);
     place(); renderer.render(scene, camera);
     frames++; if (now - fpsAt >= 500) { fps = Math.round(frames * 1000 / (now - fpsAt)); frames = 0; fpsAt = now;
       $('stat').textContent = fps + (fps === 1 ? ' frame' : ' frames') + ' a second · ' + renderer.info.render.triangles.toLocaleString('en-US') + ' triangles'; }
   }
-  brim.setBrim(1); brim.setShadow(1); mark('bWorld'); paint(); place();
+  mark('bWorld'); place();
   requestAnimationFrame((t) => { last = t; frame(t); setTimeout(() => { const l = $('load'); l.style.opacity = 0; setTimeout(() => l.remove(), 450); }, 250); });
 
   // for the tests and screenshots (nothing here is needed to use the page)
-  window.VIEW = { io, brim, cam, want, state, renderer, scene, camera, buildMs,
-    set(o) { if (o.brim != null) { state.tb = state.brim = o.brim; brim.setBrim(o.brim); sB.value = Math.round(o.brim * 100); } if (o.shadow != null) { state.ts = state.shadow = o.shadow; brim.setShadow(o.shadow); sS.value = Math.round(o.shadow * 100); }
-      for (const n of ['yaw', 'pitch', 'dist', 'lift']) if (o[n] != null) cam[n] = want[n] = o[n]; if (o.dist != null) want.far = false; if (o.hold != null) hold = o.hold; if (o.ui != null) { $('panel').style.display = o.ui ? '' : 'none'; size(); } paint(); },
+  window.VIEW = { io, brim, cam, want, renderer, scene, camera, buildMs,
+    set(o) { if (o.brim != null) brim.setBrim(o.brim);       // only the pictures of today's hat use this
+      for (const n of ['yaw', 'pitch', 'dist', 'lift']) if (o[n] != null) cam[n] = want[n] = o[n]; if (o.dist != null) want.far = false; if (o.hold != null) hold = o.hold; if (o.ui != null) { $('panel').style.display = o.ui ? '' : 'none'; size(); } },
     get frames() { return renderer.info.render.frame; }, get fps() { return fps; } };
 })();
 </script>

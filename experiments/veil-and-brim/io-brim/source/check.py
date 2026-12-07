@@ -39,10 +39,10 @@ CLEAR = r"""(ws) => {
 """
 NUMBERS = r"""() => { const V = VIEW, io = V.io; let all = 0, shown = 0;
   io.root.traverse((o) => { if (o.isMesh && o.geometry) { const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3; all += n; let vis = true; for (let q = o; q; q = q.parent) if (!q.visible) vis = false; if (vis) shown += n; } });
-  const r = { trianglesInHerWholeModel: Math.round(all), trianglesOfHerBodyAndClothes: io.triangles, trianglesDrawnNow: Math.round(shown), buildMs: V.buildMs, materialsWithTheShadow: V.brim.patched };
+  const r = { trianglesInHerWholeModel: Math.round(all), trianglesOfHerBodyAndClothes: io.triangles, trianglesDrawnNow: Math.round(shown), buildMs: V.buildMs, materialsTheAddOnTouched: V.brim.patched, paintedShadow: V.brim.paintedShadow };
   for (const w of [0, 0.5, 1]) { V.set({ brim: w }); r['brim ' + w] = V.brim.numbers(); }
   const t0 = performance.now(); for (let i = 0; i < 50; i++) V.brim.setBrim(i / 49); r.msToMoveTheBrimOnce = +((performance.now() - t0) / 50).toFixed(2);
-  V.set({ brim: 0 }); const g = io.meshes.brim.geometry.attributes.position.array; let s = 0; for (let i = 0; i < g.length; i++) s += g[i]; r.brimPointsSumAtToday = s; return r; }"""
+  r.faceMaterialTouched = /uIoS|ioBrimShade/.test(String(io.meshes.face.material.onBeforeCompile)) || !!io.meshes.face.material.__ioBrim; V.set({ brim: 1 }); return r; }"""
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': 300, 'height': 300}); pg.set_default_timeout(600000)
