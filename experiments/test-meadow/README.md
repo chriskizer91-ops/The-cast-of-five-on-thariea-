@@ -1,0 +1,35 @@
+# Experiment: the test meadow (started Dec 7, 2026)
+
+A test location for Altars of Thariea: "an exploration into the concepts we're going to use" (Christopher, Dec 7).
+It lives only on the branch `experiment/test-meadow` of this repo until he decides what goes into the actual game.
+**Coven of the Moon Faire and Eleven Altars are only read, never written to.**
+
+## What he asked for (his words, Dec 7, 2026)
+
+> "let's build a test location that is an exploration into the concepts we're going to use. So coven of the moonfaire
+> environment populated with 11 altars environmental objects. Maybe making some more natural looking 3D tree models and I
+> think we could have areas that are close to the like corrupted areas that are more of the colors of 11 altars"
+
+> "I don't know if we even need a lighter model, I think we should use the full size model"
+
+> "Yes I like your suggestion for where it should be the whole meadow And I would like to do the walking and looking and
+> combat And I think maybe real time curing animals that attack and cutscene combat arena fighting the like like full
+> beasties that are not just corrupted animals but the entity things with the lesser versions of them and then still the
+> 2 sub bosses and bosses for each of the five level Gates"
+
+> "I think that there should be corrupted animals that you like, heal and help and then there should be also beasties
+> throughout the wild that are random encounters that take you to a battle."
+
+Where: the home meadow by the Faire, with one edge running into a corrupted patch (Claude's suggestion, which he accepted).
+World size: Coven's one third. The faceted witches are out; the detailed Io (58 cm hat, no shadow) and Kore (face veil) are used.
+
+## The steps
+
+| Step | Folder | What it is | Who |
+|---|---|---|---|
+| 1 | `world/` | The meadow to walk and look at: Coven's land and colours, Eleven Altars' plants and objects and movement, the two detailed witches, a corrupted patch at one edge. | Opus 5.5, high effort |
+| 2 | `arena/` | The staged fight as its own small page: Coven's battle screen with Io and Kore against beasties. | Opus 5.5, high effort |
+| 3 | (later) | Join them: corrupted animals in the meadow that are cured in real time, and random encounters that open the arena. | to be set |
+| 4 | (later) | More natural trees. | Opus 5.5, high effort |
+
+Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a, 60 on the MSI laptop.
