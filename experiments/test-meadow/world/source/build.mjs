@@ -1,0 +1,60 @@
+// Builds the test meadow: one self-contained HTML file, test-meadow.html (opens offline).
+//   cd /home/claude/work/meadow && node <this folder>/build.mjs
+// Needs: /home/claude/work/meadow/node_modules (three 0.187, esbuild, three-mesh-bvh: Eleven Altars' own versions),
+// Coven's witch files copied to /home/claude/work/meadow/coven/ (with io_plus.js made by Coven's make-io, and the two
+// add-ons io_brim.js and kore_face_veil.js), and the small ground textures (make_tex.py).
+// Eleven Altars' and Coven's files are read where they are and never written: the few changes to Eleven Altars' files
+// (meadow_patches.mjs) are made while bundling, each found exactly once or the build stops.
+import { createRequire } from 'module';
+import fs from 'fs';
+import path from 'path';
+import { execFileSync } from 'child_process';
+import { fileURLToPath } from 'url';
+import { PATCHES } from './meadow_patches.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const WORK = '/home/claude/work/meadow';
+const esbuild = createRequire(path.join(WORK, 'package.json'))('esbuild');
+const EA = '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src';
+const OUT = path.resolve(HERE, '..', 'test-meadow.html');
+if (!fs.existsSync(path.join(WORK, 'gen', 'meadow_tex.js'))) execFileSync('python3', ['-I', path.join(HERE, 'make_tex.py')], { stdio: 'inherit' });
+
+const plugin = {
+  name: 'meadow',
+  setup(b) {
+    // the ground textures, made by make_tex.py
+    b.onResolve({ filter: /^\.\/meadow_tex\.js$/ }, () => ({ path: path.join(WORK, 'gen', 'meadow_tex.js') }));
+    // Experiment: the patches to Eleven Altars' files (meadow_patches.mjs)
+    const byFile = {}; for (const [f, a, c] of PATCHES) (byFile[f] = byFile[f] || []).push([a, c]);
+    b.onLoad({ filter: /io-and-kore-lighting-the-alters-[\\/]game[\\/]src[\\/](world|landmarks)\.js$/ }, (a) => {
+      let s = fs.readFileSync(a.path, 'utf8'); const f = path.basename(a.path);
+      for (const [from, to] of byFile[f] || []) {
+        const n = s.split(from).length - 1;
+        if (n !== 1) throw new Error(f + ': expected once, found ' + n + ': ' + from.slice(0, 60));
+        s = s.replace(from, () => to);
+      }
+      return { contents: s, loader: 'js', resolveDir: path.dirname(a.path) };
+    });
+    // Coven's files come in as plain text and are run by the bridge (coven_chars.js), as in experiment 1
+    b.onLoad({ filter: /[\\/]work[\\/]meadow[\\/]coven[\\/][^\\/]+\.js$/ }, (a) => ({ contents: fs.readFileSync(a.path, 'utf8'), loader: 'text' }));
+    // the creatures: only the deer's body is carried (the red deer hind, for step 3); every other creature's data, and
+    // Chris's M7 creatures' data, are left out, as Eleven Altars' own build.mjs does for its chapter pages
+    const stub = (contents) => ({ contents, loader: 'js' });
+    b.onLoad({ filter: /[\\/]src[\\/]m7data\.js$/ }, () => stub('export default {};'));
+    b.onLoad({ filter: /[\\/]creatures2[\\/].*\.data\.js$/ }, (a) => /[\\/]common[\\/]deer\.data\.js$/.test(a.path) ? undefined : stub('export default null;'));
+    b.onLoad({ filter: /[\\/]src[\\/]edges[\\/]farland_data\.js$/ }, () => stub('export const FARLAND = null;'));
+  },
+};
+
+const r = await esbuild.build({
+  stdin: { contents: "import { boot } from './meadow_play.js'; boot();", resolveDir: HERE, loader: 'js' },
+  nodePaths: [path.join(WORK, 'node_modules')], bundle: true, minify: true, format: 'iife', write: false, target: 'es2020', legalComments: 'none',
+  plugins: [plugin], metafile: true, logLevel: 'warning',
+});
+const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+const html = fs.readFileSync(path.join(HERE, 'page.html'), 'utf8').split('/*BUNDLE*/').join(js);
+fs.writeFileSync(OUT, html);
+// what is in it, biggest first (for the report)
+const ins = Object.entries(r.metafile.outputs)[0][1].inputs, big = Object.entries(ins).sort((a, b) => b[1].bytesInOutput - a[1].bytesInOutput).slice(0, 14);
+fs.writeFileSync(path.join(WORK, 'gen', 'bundle-parts.txt'), big.map(([k, v]) => (v.bytesInOutput / 1048576).toFixed(2) + ' MB  ' + k).join('\n') + '\n');
+console.log('built', OUT, (fs.statSync(OUT).size / 1e6).toFixed(1), 'MB');

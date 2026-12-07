@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>The test meadow · Altars of Thariea (experiment)</title>
+<style>
+/* Experiment: Eleven Altars' region test page (game/src/regions/index.html), cut down: no map, no web fonts (it opens
+   offline), the numbers small in the top left corner, the move controls, and Talk and the witch swap. */
+:root{--night:#0d0816;--gold:#f0c97a;--moss:#8fc79a;--rose:#ff8ad6;--ink:#efe6f7;--serif:'Cormorant Garamond',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font:17px/1.45 var(--serif);overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#game canvas{position:fixed;inset:0;display:block}
+.gone{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+#start,#loading{position:fixed;inset:0;display:grid;place-items:center;padding:24px;z-index:20;
+  background:radial-gradient(120% 80% at 70% 15%,#3a3a6a 0%,#1d1a36 45%,#07060e 100%)}
+.plate{position:relative;z-index:1;max-width:560px;text-align:center}
+h1{font:700 clamp(32px,7vw,54px)/1.05 Georgia,serif;margin:0;color:var(--gold);text-shadow:0 0 30px rgba(240,201,122,.35)}
+h1 small{display:block;font:italic 500 clamp(17px,3.6vw,23px)/1.25 var(--serif);color:#d8c8f0;margin-top:10px;text-shadow:none}
+.q{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:26px 0 8px}
+.q button{min-height:72px;padding:10px;border-radius:16px;border:1px solid rgba(240,201,122,.45);background:rgba(42,30,70,.8)}
+.q button b{display:block;font:700 19px var(--serif);color:var(--gold)}
+.q button span{font-size:14px;color:#cdbfdb}
+.hint{font-size:14px;color:#b9a9c9;margin:6px 0 0}
+#loading .plate{width:min(420px,86vw)}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+#loadBar{height:100%;width:0;background:linear-gradient(90deg,var(--moss),var(--gold));transition:width .2s}
+#loadMsg{margin:0 0 12px;font-style:italic;color:#e2d6ee}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+/* the numbers: small, top left */
+#stats{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));pointer-events:auto;cursor:pointer;
+  font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;background:rgba(8,6,18,.45);padding:4px 8px;border-radius:9px;color:#e6dcf0}
+#stats b{color:var(--gold)}
+#stats #more{display:none}#stats.more #more{display:block;color:#cbbfe0;max-width:46vw}
+/* top right: who you play, and Talk */
+.corner{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;gap:8px;pointer-events:auto}
+.corner button{min-width:56px;height:40px;padding:0 12px;border-radius:20px;border:1px solid rgba(240,201,122,.55);background:rgba(24,16,40,.55);font:600 15px var(--serif);color:#f6ead4}
+.corner button.on{background:rgba(240,201,122,.4);color:#fff}
+#toast{position:fixed;left:50%;bottom:62px;transform:translate(-50%,10px);max-width:86vw;text-align:center;font:italic 600 19px var(--serif);
+  color:#fff3df;text-shadow:0 2px 10px #000;opacity:0;transition:.4s;pointer-events:none;z-index:6}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(pointer:coarse){#toast{bottom:auto;top:58px;font-size:17px}}
+#touch{position:fixed;inset:0;pointer-events:none;z-index:5}
+#joy{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.25);opacity:0;transition:opacity .15s}
+#joy.on{opacity:1}#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(240,201,122,.45)}
+.pad{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:170px;height:120px;pointer-events:none}
+.pad button{position:absolute;pointer-events:auto;border-radius:50%;border:1.5px solid rgba(240,201,122,.6);background:rgba(30,10,44,.55);font-size:13px;font-weight:700;display:grid;place-items:center}
+.pad button.press{background:rgba(240,201,122,.45)}
+#bJump{right:0;bottom:0;width:84px;height:84px;font-size:15px}
+#bDash{right:100px;bottom:8px;width:60px;height:60px}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<section id="start"><div class="plate">
+  <h1>The home meadow<small>A test location for Altars of Thariea: Coven's meadow, Eleven Altars' things, a blight to the east</small></h1>
+  <div class="q">
+    <button data-q="phone"><b>Phone</b><span>light</span></button>
+    <button data-q="laptop"><b>Laptop</b><span>most laptops</span></button>
+    <button data-q="ultra"><b>10M View</b><span>the full view</span></button>
+  </div>
+  <p class="hint" id="controlsHint"></p>
+</div></section>
+<section id="loading" class="gone"><div class="plate"><p id="loadMsg">Reading the map…</p><div class="bar"><div id="loadBar"></div></div></div></section>
+<div id="hud" class="gone">
+  <div id="stats"><b id="fps">…</b> fps · <b id="tris">…</b> tris<span id="more"></span></div>
+  <div class="corner"><button id="bSwap" aria-label="Swap witch">Io</button><button id="bTalk">Talk</button></div>
+</div>
+<div id="touch" class="gone"><div id="joy"><div id="knob"></div></div><div class="pad"><button id="bDash">Dash</button><button id="bJump">Jump</button></div></div>
+<div id="toast"></div>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
