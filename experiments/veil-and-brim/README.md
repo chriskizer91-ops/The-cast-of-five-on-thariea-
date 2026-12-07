@@ -55,3 +55,8 @@ What round 2 does with them:
 The brim is fixed at 58 cm and the painted shadow is off (its code is left in the add-on, marked not used). The page has
 only World and Talk. What you see of her face now depends only on how high the camera is: level with her eyes, the brim
 hides her eyes; from above, her whole face; from chest height or lower, all of her face shows.
+
+## Round 2, Kore (done Dec 6, late)
+The veil comes out from under the cap with soft folds and no sewn top line, goes round past each cheek so the side
+slits are closed, and "Talk" sets it halfway see-through. Each layer is now 14,256 triangles. `kore-veil/REPORT.md`
+starts with round 2. Still rough: closed and straight on it is still a tall dark panel.

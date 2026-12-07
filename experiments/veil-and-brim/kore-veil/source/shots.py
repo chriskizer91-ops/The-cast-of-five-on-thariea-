@@ -1,4 +1,5 @@
 # shots.py: takes the pictures in ../screenshots from ../kore-veil.html, then builds ../kore-veil-sheet.jpg.
+# (Round 1's pictures are kept in ../screenshots/round1; the sheet sets them beside round 2's.)
 #   python3 -I shots.py [scratch folder for the raw PNGs]
 # Headless Chrome with software drawing (this workspace has no graphics card), so each picture takes a few seconds.
 # The page is opened with ?shot=1: it then draws only when this script tells it to, so every picture is a settled frame.
@@ -10,6 +11,7 @@ PAGE = 'file://' + os.path.normpath(os.path.join(HERE, '..', 'kore-veil.html')) 
 OUT = os.path.normpath(os.path.join(HERE, '..', 'screenshots'))
 RAW = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/work/kore/final'
 os.makedirs(OUT, exist_ok=True); os.makedirs(RAW, exist_ok=True)
+TRIS_PER_LAYER = 14256      # round 2's sheet (round 1's was 9,504); printed by the page as veil.trianglesPerLayer
 ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 
 SET = '''(o) => { const K = __KV, V = K.veil, J = K.J;
@@ -18,7 +20,7 @@ SET = '''(o) => { const K = __KV, V = K.veil, J = K.J;
   if (o.walk != null) K.walking = !!o.walk;
   if (o.sheer != null) V.sheer = o.sheer; if (o.layers) V.layers = o.layers; if (o.on != null) V.on = o.on;
   K.tick(2, 1 / 30); K.cam.go = null;
-  if (o.yaw != null) K.cam.yaw = o.yaw * Math.PI / 180; if (o.pitch != null) K.cam.pitch = o.pitch * Math.PI / 180;
+  if (o.yaw != null) K.cam.yaw = o.yaw * Math.PI / 180; if (o.yaw != null || o.pitch != null) K.cam.pitch = (o.pitch != null ? o.pitch : 2.9) * Math.PI / 180;
   if (o.dist != null) K.cam.dist = typeof o.dist === 'number' ? o.dist : o.dist === 'talk' ? K.cam.talk : o.dist === 'bust' ? K.cam.talk * 1.45 : K.cam.fit;
   K.show(); K.tick(o.settle || 24, 1 / 30);
   // wait for a frame that suits the picture: eyes open, and (when asked) her mouth open or smiling
@@ -42,19 +44,25 @@ def session(vw, vh, jobs, whole=False):
         print('page errors:', errs); b.close()
 
 def sheet():
-    # one tall picture for a phone: 1080 wide, large labels
+    # one tall picture for a phone: 1080 wide, large labels. Round 2 leads with what changed since round 1.
     W, PAD, BG, INK, SUB = 1080, 18, (27, 20, 38), (241, 226, 192), (205, 187, 150)
     F = lambda px, bold=True: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf' % ('-Bold' if bold else ''), px)
     shot = lambda n: Image.open(os.path.join(OUT, n + '.jpg')).convert('RGB')
     rows = [
-        ('Before and after', 'The detailed Kore from the front. Left: as she is today. Right: with the veil, closed.',
+        ('The drape: round 1, round 2', 'Closed, straight on. Round 2 comes out from under the cap in gathers and soft folds.',
+         [('round1/close-world', 'Round 1', None), ('close-world', 'Round 2', None)]),
+        ('The side slit: her left side', 'Round 1 left a strip of cheek showing. Round 2 goes round to her ear, under the side cloth.',
+         [('round1/side', 'Round 1', None), ('side', 'Round 2', None)]),
+        ('The side slit: her right side', 'The same from the other side.',
+         [('round1/side-other', 'Round 1', None), ('side-other', 'Round 2', None)]),
+        ('The two buttons, up close', 'World: her face barely shows. Talk: half see-through, the cloth still reads as cloth.',
+         [('close-world', 'World', None), ('close-talk', 'Talk, mid-word', None)]),
+        ('All of her: today, and with the veil', 'From the front. Left: as she is in Coven today. Right: with the veil, closed.',
          [('front-before', 'Today', (150, 30, 750, 1070)), ('front-after', 'With the veil', (150, 30, 750, 1070))]),
-        ('Up close: World and Talk', 'World: the veil closed, her face barely shows. Talk: the veil open, her face reads through it.',
-         [('close-world', 'World (closed)', None), ('close-talk', 'Talk (open), mid-word', None)]),
-        ('One, two or three layers', 'Each set half open. More layers: each sheet is thinner, the hems stack like tiers.',
+        ('One, two or three layers', 'Each set a little under half open. More layers: each sheet is thinner, the hems stack like tiers.',
          [('layers-1', '1 layer', None), ('layers-2', '2 layers', None), ('layers-3', '3 layers', None)]),
-        ('Turned: three-quarter, side, back', 'Closed, one layer. From behind the veil does not show at all.',
-         [('three-quarter', 'Three-quarter', None), ('side', 'Side', None), ('back', 'Back', None)]),
+        ('Turned: three-quarter, behind the ear, back', 'Closed, one layer. From behind the veil does not show at all.',
+         [('three-quarter', 'Three-quarter', None), ('back-three-quarter', 'Behind the ear', None), ('back', 'Back', None)]),
         ('Walking, and the page on a phone', 'Left: walking on the spot, the veil closed. Right: the page with its controls.',
          [('walk-three-quarter', 'Walking', None), ('phone-world', 'World', None), ('phone-talk', 'Talk', None)]),
     ]
@@ -64,14 +72,12 @@ def sheet():
         for name, label, crop in cells:
             im = shot(name); im = im.crop(crop) if crop else im; ims.append((im.resize((cw, round(im.height * cw / im.width)), Image.LANCZOS), label))
         h = max(i.height for i, _ in ims); blocks.append((y, title, sub, ims, cw, h)); y += 100 + h + 56 + 26
-    foot = ['Triangles (her own count): 584,458 today. Each veil layer adds 9,504 (1.6%).', 'The page is one file, 2.5 MB. Pictures taken in Claude\'s workspace, Dec 6, 2026.']
+    foot = ['Triangles (her own count): 584,458 today. Each veil layer adds %s (%.1f%%).' % (format(TRIS_PER_LAYER, ','), TRIS_PER_LAYER / 5844.58), 'The page is one file, 2.5 MB. Pictures taken in Claude\'s workspace, Dec 6, 2026.']
     S = Image.new('RGB', (W, y + 110), BG); d = ImageDraw.Draw(S)
-    d.text((PAD, 22), "Kore's veil", font=F(54), fill=INK); d.text((PAD, 92), 'Experiment: a see-through veil over the detailed Kore\'s face', font=F(26, False), fill=SUB)
+    d.text((PAD, 22), "Kore's veil, round 2", font=F(54), fill=INK); d.text((PAD, 92), 'Experiment: a see-through veil over the detailed Kore\'s face', font=F(26, False), fill=SUB)
     for y0, title, sub, ims, cw, h in blocks:
         d.text((PAD, y0), title, font=F(36), fill=(233, 196, 106))
-        # the note under the title, wrapped to the sheet's width
-        words, line, yy = sub.split(), '', y0 + 48
-        lines = []
+        words, line, yy, lines = sub.split(), '', y0 + 48, []
         for w in words:
             if d.textlength(line + ' ' + w, font=F(22, False)) > W - 2 * PAD and line: lines.append(line); line = w
             else: line = (line + ' ' + w).strip()
@@ -97,6 +103,8 @@ if __name__ == '__main__':
         ('close-before', dict(on=False, dist='talk', yaw=0)),
         ('close-world', dict(on=True, sheer=0, layers=1, dist='talk', yaw=0)),
         ('close-half', dict(on=True, sheer=0.5, layers=1, dist='talk', yaw=0)),
+        ('close-open', dict(on=True, sheer=1, layers=1, dist='talk', yaw=0)),
+        ('from-below', dict(on=True, sheer=0, layers=1, dist='talk', yaw=25, pitch=-22)),
         ('layers-1', dict(on=True, sheer=0.45, layers=1, dist='talk', yaw=28)),
         ('layers-2', dict(on=True, sheer=0.45, layers=2, dist='talk', yaw=28)),
         ('layers-3', dict(on=True, sheer=0.45, layers=3, dist='talk', yaw=28)),

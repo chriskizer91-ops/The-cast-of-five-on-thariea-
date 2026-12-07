@@ -14,6 +14,101 @@ This is a test, not a decision. Coven of the Moon Faire and Eleven Altars were o
 - `kore-veil-sheet.jpg`: one tall picture with everything, made for a phone.
 - `kore-veil.html`: the page to play with. One file, 2.5 MB. It opens with no internet, in Edge on the laptop and Chrome on the phone.
 
+## Round 2 (Dec 6, late): read this first
+
+**Christopher's words, Dec 6, 23:15:** "for Kore the transparent veil should be barely visible while walking around and
+halfway transparent in talking mode. I think we should attempt to have it drape more softly. The side slit that shows her
+cheek on both sides should be fixed by pulling the veil more around to the sides of her face."
+
+**The reading taken of his first sentence:** in World her *face* barely shows through the veil; in Talk the veil is half
+see-through. It could also be read the other way (the veil itself barely there while walking). If that is what he meant,
+it is one line to swap in `source/viewer.js`. To be confirmed with him.
+
+### What changed
+- **The two buttons.** World: the veil closed, hiding about nine tenths. Talk: the slider's middle, hiding about half, so
+  the cloth still reads as cloth. Talk used to open it fully. The slider still goes further either way.
+- **A softer drape.**
+  - The veil now comes out from under the cap's edge. The sewn gold line across the top is gone.
+  - Fine gathers under the cap open into a few broad, uneven folds. The top 4 cm is denser, as gathered cloth is.
+  - The hem is scallops of uneven width and depth, and it dips and rises a few millimetres.
+  - It hangs straight down from the cap and rests over her nose. At the hem its front is about 8 mm closer to her than
+    in round 1. Its sides fall back toward her cheeks instead of making a box.
+- **The side slits are closed.** The veil goes 88 degrees round each side (it was 60), to just in front of her ears. Its
+  sides hang under the cloth that falls beside her face. No cheek shows from either side.
+- **Layers and on/off** are as before. The gap between layers is now 4 mm (was 4.5), and smaller under the cap and under the side cloth.
+
+Round 1's pictures are kept in `screenshots/round1/`, and round 1's veil file as `source/kore_face_veil.round1.js`.
+The sheet sets round 1 beside round 2 for the drape and for both sides.
+
+### The numbers now
+
+| | Triangles (her model's own count) | Drawn each frame |
+|---|---|---|
+| Kore today, no veil | 584,458 | 696,210 |
+| Veil, 1 layer | 598,714 (+14,256, +2.4%) | 724,722 |
+| Veil, 2 layers | 612,970 (+4.9%) | 753,234 |
+| Veil, 3 layers | 627,226 (+7.3%) | 781,746 |
+
+- **Each layer adds 14,256 triangles** (round 1: 9,504). The sheet is half again as wide, because it now goes round her cheeks.
+- The veil is worked out from 851 moving points (round 1: 575). Her other cloth uses 15,268.
+- Time for a frame's motion in the test browser: 16.7 thousandths of a second with the veil off, 18.8 with one layer, 18.4 with three, then 22.8 with it off again. The machine's own noise is bigger than the veil's cost.
+- The veil's two pictures are 1760 by 896 each, shared by all layers. The page is **2.53 MB**.
+
+**Does it cut through her?** Tested through the same eleven moves. Closest distances, in millimetres:
+
+| | Standing | Closest in any move |
+|---|---|---|
+| Nose | 7.6 | 3.1 (jump) |
+| Face, neck, hair | 4.9 (her brow, just under the cap) | 1.9 (dance) |
+| Ruff | 15.9 | 10.2 (dance) |
+| The cloth beside her face | 12.6 | 6.3 (dance) |
+
+No point of the veil went inside her nose, face, hair or ruff in any move. One point, for one frame of the jump, sat
+1.8 mm inside the cap's front corner; it is under the cap's rolled edge.
+
+### Drawing order now
+- **Between the veil's own layers: nothing flickers.**
+- The veil is drawn as three parts: the front panel and the two sides. Each side lies under the cloth beside her face, so
+  it is drawn just before that cloth. The front panel is drawn after it. From behind her ears, all of the veil is drawn first.
+- **Going once round her there are four changes of order:** each side part at about 20 to 28 degrees round to the far
+  side of her face, and everything at about 95 to 101 degrees, behind her ears. Both sides of each change were pictured
+  (`screenshots/order-changes.jpg`). No pop shows in the stills.
+- From behind the veil does not show at all.
+- **Steadiness.** Standing, the hem moves 0.025 mm a frame on average; 14 of its 851 points twitch by up to 0.45 mm,
+  under half a pixel up close. Walking, the hem moves about half as far a frame as the cloth beside her cheek (1.8 mm
+  against 4.0), but less smoothly (roughness 0.54 against 0.31; at 30 frames a second, 0.94 against 0.59).
+
+### What is rough now
+1. **Closed and straight on, it is still a tall dark panel.** It fills the cap's face opening. Its top line is now the cap's own edge. (Coordinator: softer than round 1, but not yet the concept painting's drape.)
+2. **It is narrower at the brow than round 1,** so the cap's side straps show beside it.
+3. **Walking, it may read as a slight flutter.** It moves less than the cloth beside it but less smoothly. This needs eyes on a real device.
+4. **At Talk the gold dotted lines stay fairly solid** (about four fifths) and cross her face.
+5. **The veil and the cloth beside it are still not checked against each other.** They stayed at least 6 mm apart in the tests (round 1: 2 mm).
+6. **No cords,** for the same reason as round 1.
+7. **The painting is repeated in mirror** toward the sides to cover the wider sheet. Those parts are under the side cloth.
+8. **The lighting is this page's own,** and the page has no shadows.
+
+### Calls made in round 2 (overrule any of these)
+1. The veil fills the cap's face opening and goes round to just in front of her ears. In front it stops at the top of her ruff (1.37 m); at the sides it lifts to 1.41 m to sit on the ruff.
+2. The side edges carry no trim. They are under the side cloth, and a gold line there showed through from the front.
+3. World (closed) lets a tenth through. Talk is the slider's middle and lets about half through. Fully open still keeps a sixth.
+4. The walking wind on the veil is four tenths of what her other veils get. At full strength it pressed the veil flat onto her nose and mouth.
+5. The veil tucks under the cloth beside her face and does not join it. The costume's own cloth is not changed.
+6. Folds only push outward, so a fold can never dip into her face.
+7. No sewn line at the top: the veil comes out from under the cap's edge.
+
+### How round 2 is made (for a later session)
+- **Made like her other cloth** (the kit's `makeCloth`, ported): a sheet of 37 by 23 points pinned to the head bone, a soft pull to its laid-out shape, and fine folds drawn three times finer than the points. Each column starts 4 mm above the cap's edge, between cap and skin, comes out under the rolled edge, and hangs straight down. The cap's edge and her head's shape are copied from the kit (`CAP_EDGE`, `headPoint`) so the veil follows them exactly.
+- **What it cannot pass through:** capsules for her nose, lips-and-chin and chest; two rounded shapes for her face and skull; a flat-topped drum for her ruff. A last pass down each column stops the hanging cloth stretching under its own weight.
+- **Drawing order:** three parts (front, left, right), each with insides then outsides. A side part is drawn at order 9.6 (just before the cloth beside her face) or 11 when seen from the far side; the front panel at 11; everything at 5.2 from behind her ears. `order()` and `facing()` hold the rules.
+- **The numbers that shape it** are near the top of the file: `A_HALF` (88 degrees each side), `HEM_FRONT`, `HEM_SIDE`, `NOSE_OUT` (how far it is carried over her nose), `FLARE`, `BROAD` and `FINE` (fold depths), `GAP`, `SHORTER`, `A_CLOSED`, `A_OPEN`, `SHADE_CLOSED`, `WALK_WIND`, `SRC`.
+- **Round 2 was also run on three.js r187** through yesterday's bridge with no change (`screenshots/r187-check.jpg`). `source/tests/t4-r187.html` needs `npm install three@0.187.0` beside it and a small web server to run.
+- New pictures in `screenshots/`: `close-open`, `from-below`, and `order-changes` (which replaces `side-order-change`). `round1/` holds round 1's.
+
+---
+
+**Everything below this line is the round 1 report, as first written.** Where it differs from round 2 above, round 2 is how the page is now.
+
 ## What was built
 
 **A sheer veil over her face.** It hangs from the front edge of her cap, temple to temple, down to her collar.

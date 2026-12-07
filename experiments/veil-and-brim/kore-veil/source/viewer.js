@@ -83,8 +83,10 @@
   }
   function setMode(m, quick) {
     mode = m;
+    // Round 2 (Christopher, Dec 6): World is the veil closed, so her face barely shows; Talk is the slider's middle, half see-through,
+    // so the cloth still reads as cloth. The slider goes further either way.
     if (m === 'world') { veil.sheer = 0; if (J.stop) J.stop(); glide({ yaw: 0, pitch: 0.05, dist: cam.fit }, quick ? 0.01 : 1.0); }
-    else if (m === 'talk') { veil.sheer = 1; glide({ yaw: 0.20, pitch: 0.03, dist: cam.talk }, quick ? 0.01 : 1.0); J.play('talk', true); talkWait = 0; }
+    else if (m === 'talk') { veil.sheer = 0.5; glide({ yaw: 0.20, pitch: 0.03, dist: cam.talk }, quick ? 0.01 : 1.0); J.play('talk', true); talkWait = 0; }
     show();
   }
   sheer.addEventListener('input', () => { veil.sheer = sheer.value / 100; mode = mode === 'talk' ? 'talk' : ''; show(); });

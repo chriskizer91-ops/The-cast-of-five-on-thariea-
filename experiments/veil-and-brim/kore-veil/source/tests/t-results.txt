@@ -1,3 +1,31 @@
+ROUND 2 (Dec 6, late). Round 1's results are further down.
+
+t1-clearance
+closest the veil comes, in mm (points inside in brackets):  nose | face, neck, hair | cap | ruff | the falls beside her face
+standing      nose   7.6 (0) | face   4.9 (0) at [-0.041, 1.542, 0.095] | cap    -      at None | ruff  15.9 (0) at [-0.074, 1.367, 0.067] | falls  12.6
+talk          nose   7.2 (0) | face   4.9 (0) at [-0.041, 1.542, 0.095] | cap    -      at None | ruff  13.3 (0) at [-0.074, 1.371, 0.066] | falls  12.0
+walk          nose   6.8 (0) | face   4.2 (0) at [-0.032, 1.539, 0.1] | cap    -      at None | ruff  11.0 (0) at [-0.068, 1.366, 0.066] | falls   7.3
+bow           nose   7.1 (0) | face   3.9 (0) at [-0.033, 1.539, 0.099] | cap    -      at None | ruff  13.4 (0) at [-0.072, 1.367, 0.064] | falls  12.7
+laugh         nose   6.8 (0) | face   4.7 (0) at [-0.041, 1.542, 0.094] | cap    -      at None | ruff  12.6 (0) at [-0.073, 1.37, 0.065] | falls  12.5
+look_around   nose   7.1 (0) | face   4.8 (0) at [-0.033, 1.542, 0.1] | cap    -      at None | ruff  14.6 (0) at [-0.075, 1.368, 0.068] | falls   9.7
+twirl         nose   6.9 (0) | face   4.5 (0) at [-0.033, 1.539, 0.1] | cap    -      at None | ruff  14.4 (0) at [0.048, 1.361, 0.079] | falls  12.4
+dance         nose   3.8 (0) | face   1.9 (0) at [0.05, 1.535, 0.079] | cap   7.7 (0) at [0.07, 1.536, 0.073] | ruff  10.2 (0) at [0.05, 1.357, 0.078] | falls   6.3
+jump          nose   3.1 (0) | face   2.6 (0) at [0.023, 1.545, 0.103] | cap  -1.8 (1) at [-0.063, 1.537, 0.067] | ruff  10.8 (0) at [0.072, 1.364, 0.057] | falls  12.7
+wave          nose   7.1 (0) | face   4.9 (0) at [-0.041, 1.542, 0.095] | cap    -      at None | ruff  15.0 (0) at [-0.073, 1.367, 0.066] | falls  11.8
+curtain_call  nose   6.8 (0) | face   3.9 (0) at [-0.032, 1.539, 0.1] | cap    -      at None | ruff  13.7 (0) at [-0.074, 1.372, 0.066] | falls  10.7
+
+t2-steadiness
+standing, 60 frames a second {'veilHem': {'step_mm': 0.025, 'maxStep_mm': 0.44, 'roughness': 0.27}, 'veilMiddle': {'step_mm': 0.004, 'maxStep_mm': 0.07, 'roughness': 0.16}, 'herOwnFallAtChinHeight': {'step_mm': 0.115, 'maxStep_mm': 0.2, 'roughness': 0.03}}
+standing, 30 a second {'veilHem': {'step_mm': 0.047, 'maxStep_mm': 1.09, 'roughness': 0.5}, 'veilMiddle': {'step_mm': 0.007, 'maxStep_mm': 0.13, 'roughness': 0.21}, 'herOwnFallAtChinHeight': {'step_mm': 0.243, 'maxStep_mm': 0.41, 'roughness': 0.05}}
+talking, 60 {'veilHem': {'step_mm': 0.112, 'maxStep_mm': 1.52, 'roughness': 0.32}, 'veilMiddle': {'step_mm': 0.047, 'maxStep_mm': 0.65, 'roughness': 0.41}, 'herOwnFallAtChinHeight': {'step_mm': 1.042, 'maxStep_mm': 5.3, 'roughness': 0.07}}
+walking, 60 {'veilHem': {'step_mm': 1.837, 'maxStep_mm': 7.66, 'roughness': 0.54}, 'veilMiddle': {'step_mm': 0.921, 'maxStep_mm': 4.21, 'roughness': 0.64}, 'herOwnFallAtChinHeight': {'step_mm': 3.993, 'maxStep_mm': 8.79, 'roughness': 0.31}}
+walking, 30 {'veilHem': {'step_mm': 3.832, 'maxStep_mm': 16.33, 'roughness': 0.94}, 'veilMiddle': {'step_mm': 1.675, 'maxStep_mm': 8.2, 'roughness': 1.07}, 'herOwnFallAtChinHeight': {'step_mm': 7.977, 'maxStep_mm': 16.23, 'roughness': 0.59}}
+
+t3-draw-order
+talk changes of drawing order, going round from behind her right to behind her left [angle, state after]: [[-151, 'behind Rl'], [-95, 'front Rl'], [-20, 'front RL'], [28, 'front rL'], [101, 'behind rL'], [157, 'behind RL']]
+fit changes of drawing order, going round from behind her right to behind her left [angle, state after]: [[-153, 'behind Rl'], [-99, 'front Rl'], [-24, 'front RL'], [25, 'front rL'], [99, 'behind rL'], [156, 'behind RL']]
+
+ROUND 1
 idle          face/cap clearance min    7.7 mm at [-0.002, 1.567, 0.115, 0.107] (frame 41, points inside: 0) | falls min  10.1 mm at [0.085, 1.399, 0.064, 0.095, 1.4, 0.064]
 talk          face/cap clearance min    7.7 mm at [-0.002, 1.567, 0.115, 0.107] (frame 253, points inside: 0) | falls min   6.2 mm at [0.067, 1.389, 0.073, 0.07, 1.39, 0.078]
 walk          face/cap clearance min    6.8 mm at [-0.002, 1.561, 0.118, 0.111] (frame 97, points inside: 0) | falls min   6.4 mm at [0.092, 1.344, 0.089, 0.098, 1.346, 0.087]
