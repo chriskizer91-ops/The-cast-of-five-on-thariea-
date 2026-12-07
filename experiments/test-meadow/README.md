@@ -42,4 +42,5 @@ Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a
 
 - Step 1: done and sent to Christopher. "This is all beautiful. I love it!" Page, sheet, pictures and report in `world/`.
 - Step 1b: being built.
-- Step 2: the page is built; its pictures and report are still being made (the helper was cut off twice by restarts).
+- Step 2: done and sent to Christopher. Page, sheet, pictures and report in `arena/`. Some checks were cut short by
+  restarts and are listed in its report (the meadow-to-arena messages are untested; a loss and a flee were not played).

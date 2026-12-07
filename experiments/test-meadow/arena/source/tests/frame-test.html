@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Arena in a frame: test</title>
+<style>html,body{margin:0;height:100%;background:#222;color:#eee;font:14px system-ui}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}#log{position:fixed;left:0;bottom:0;z-index:2;background:rgba(0,0,0,.7);padding:4px 8px;font:12px monospace;pointer-events:none}</style></head>
+<body>
+<!-- frame-test.html: the arena inside a frame, as the meadow will hold it. ?src= the arena page's path.
+     window.send(msg) posts msg to the arena; window.__heard lists every message the arena sends back. -->
+<iframe id="arena" title="Arena"></iframe>
+<div id="log"></div>
+<script>
+window.__heard = [];
+const f = document.getElementById('arena'), src = new URLSearchParams(location.search).get('src') || '../../arena.html';
+f.src = src.startsWith('/') ? 'file://' + src : src;
+window.send = (msg) => f.contentWindow.postMessage(msg, '*');
+window.addEventListener('message', (e) => { if (e.source !== f.contentWindow) return; window.__heard.push(e.data); document.getElementById('log').textContent = 'heard: ' + JSON.stringify(e.data); });
+</script>
+</body></html>

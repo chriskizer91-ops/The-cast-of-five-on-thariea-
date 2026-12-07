@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Altars of Thariea: the arena (test)</title>
+<link rel="stylesheet" href="../battle/screen-layer.css">
+<style>
+/* Experiment (Altars of Thariea's test meadow, step 2): the arena's one screen of its own, the choice of three fights.
+   Everything else on this page is Coven of the Moon Faire's battle. */
+html,body{margin:0;height:100%;background:#0d0a14;color:#f0ecff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#pick{box-sizing:border-box;min-height:100%;max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:center}
+#pick h1{margin:0 0 6px;font:400 30px/1.15 Georgia,"Times New Roman",serif;color:#ffe6a8}
+#pick p{margin:0 0 18px;font-size:15px;line-height:1.4;color:#cfc8ee}
+#pick h2{margin:0 0 8px;font:600 12.5px system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#a9a4d6}
+#fights{display:flex;flex-direction:column;gap:10px}
+#fights button{appearance:none;font:inherit;text-align:left;min-height:64px;padding:10px 16px;border-radius:14px;border:1px solid rgba(214,222,255,.3);background:rgba(34,28,62,.7);color:#f0ecff;cursor:pointer}
+#fights button:hover,#fights button:focus-visible{border-color:#ffe6a8;outline:none}
+#fights button b{display:block;font:400 19px Georgia,serif;color:#fff3d6}
+#fights button small{display:block;margin-top:2px;font-size:13.5px;color:#b8b4e0}
+#last{margin:16px 0 0;min-height:1.3em;font-size:14px;color:#d8d4f4}
+/* the fight's end card, shorter: the experience, shards and next-level bar mean nothing in a test arena, so they are hidden */
+.coven-battle #xpBox,.coven-battle #lvlBox{display:none!important}
+</style>
+</head>
+<body>
+<div id="pick">
+  <h1 id="title"></h1>
+  <p id="lead"></p>
+  <h2 id="hint"></h2>
+  <div id="fights"></div>
+  <p id="last" aria-live="polite"></p>
+</div>
+<!-- Coven of the Moon Faire's battle, only the pieces this test uses (each file read from Coven at commit 0c74ab6) -->
+<script src="../lib/three.r128.min.js"></script>
+<script src="../witches/io/meshopt_simplifier.js"></script>
+<script src="../witches/io/palette.js"></script>
+<script src="../witches/io/io_tex.js"></script>
+<script src="../witches/io/io_plus.js"></script>
+<script src="../witches/kore/jester_tex.js"></script>
+<script src="../witches/kore/jester_kit.js"></script>
+<script src="../witches/kore/lod.js"></script>
+<script src="../witches/io/witch_levels.js"></script>
+<script src="../witches/io/moon-io.js"></script>
+<script src="../witches/kore/moon-jester.js"></script>
+<!-- the two add-ons Christopher approved (experiments/veil-and-brim): Io's 58 cm hat, Kore's face veil -->
+<script src="../arena-test/io_brim.js"></script>
+<script src="../arena-test/kore_face_veil.js"></script>
+<!-- zone 1's meadow stage, and the foes and summons the fights use -->
+<script src="../battle/stage/arena-river-glade.js"></script>
+<script src="../battle/models/wraith.js"></script>
+<script src="../battle/models/wisp.js"></script>
+<script src="../battle/models/lunara.js"></script>
+<script src="../battle/models/envoi.js"></script>
+<script src="../battle/models/stand-in.js"></script>
+<script src="../battle/models/m7/meshopt-decoder.js"></script>
+<script src="../battle/models/m7/m7-foe.js"></script>
+<script src="../battle/models/m7/moves/mushroom.js"></script>
+<script src="../battle/models/m7/moves/walkers.js"></script>
+<script src="../battle/models/m7/glowcap/light.js"></script>
+<script src="../battle/models/m7/glowcap/glowcap.js"></script>
+<script src="../battle/models/m7/rotwarden/light.js"></script>
+<script src="../battle/models/m7/rotwarden/rotwarden.js"></script>
+<!-- the battle itself -->
+<script src="../battle/fx/battle-fx.js"></script>
+<script src="../battle/fx/battlefield.js"></script>
+<script src="../battle/fx/arena.js"></script>
+<script src="../battle/fx/io-spells.js"></script>
+<script src="../battle/witch-look.js"></script>
+<script src="../battle/trance.js"></script>
+<script src="../battle/rules.js"></script>
+<script src="../battle/engine.js"></script>
+<script src="../battle/sim.js"></script>
+<script src="../sound/sound.js"></script>
+<script src="../battle/screen.js"></script>
+<script src="../battle/fights.js"></script>
+<script src="../battle/start.js"></script>
+<script src="../encounters/words.js"></script>
+<script src="../encounters/slots.js"></script>
+<!-- the arena's own -->
+<script src="../arena-test/arena-words.js"></script>
+<script src="../arena-test/arena-page.js"></script>
+</body>
+</html>
