@@ -21,3 +21,9 @@ high effort for the environment and most other work.
 - The faceted Io's hat is wide and already hides her eyes. The detailed Io's hat is small and sits back on her head.
 - The faceted Kore's veil is a solid dark panel over her face. The detailed Kore has sheer cloth beside her face and none over it.
 - From behind, in this light, the detailed Kore is nearly black; the faceted Kore reads clearly.
+- A correction to the picture's label: the detailed Kore's 341,000 triangles count her body only. Her 14 cloth sheets are
+  another 248,000, so her model's own count is about 584,000 (found by the veil helper; see `kore-veil/REPORT.md`).
+
+## Step 2: Kore's veil (done Dec 6)
+`kore-veil/kore-veil.html` is the page to play with (2.5 MB), `kore-veil/kore-veil-sheet.jpg` the pictures,
+`kore-veil/REPORT.md` the numbers, the rough spots and how it is made.

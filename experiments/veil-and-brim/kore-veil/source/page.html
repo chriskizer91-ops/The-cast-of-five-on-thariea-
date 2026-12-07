@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Kore's veil (experiment)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b1426; overflow: hidden; }
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; font: 600 15px/1.2 Georgia, 'Times New Roman', serif; color: #f1e2c0; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #stage { position: relative; flex: 1 1 auto; min-height: 0; }
+  #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #stat { position: absolute; left: 10px; top: calc(8px + env(safe-area-inset-top, 0px)); font: 500 11px/1 system-ui, sans-serif; color: rgba(241, 226, 192, .78); pointer-events: none; }
+  #hint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 500 13px/1.2 system-ui, sans-serif; color: rgba(241, 226, 192, .85); opacity: 0; transition: opacity .8s; pointer-events: none; }
+  #load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; color: #f1e2c0; pointer-events: none; }
+  #bar { flex: 0 0 auto; background: #1b1426; border-top: 1px solid rgba(233, 196, 106, .28); padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .row { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 620px; margin: 0 auto; }
+  .row + .row { margin-top: 8px; }
+  .lab { font-size: 13px; color: #cdbb96; min-width: 46px; text-align: center; }
+  button { all: unset; box-sizing: border-box; min-height: 46px; padding: 0 14px; border-radius: 12px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(233, 196, 106, .32); color: #f1e2c0; font: inherit; text-align: center; cursor: pointer; }
+  button.on { background: #e9c46a; color: #23162f; border-color: #e9c46a; }
+  #bWorld, #bTalk { flex: 1 1 0; }
+  #bVeil { flex: 1 1 0; white-space: nowrap; padding: 0 8px; }
+  .seg { display: flex; align-items: center; gap: 0; }
+  .seg .cap { font-size: 13px; color: #cdbb96; margin-right: 6px; }
+  .seg button { min-width: 40px; padding: 0 6px; border-radius: 0; border-left-width: 0; }
+  .seg button:first-of-type { border-radius: 12px 0 0 12px; border-left-width: 1px; }
+  .seg button:last-of-type { border-radius: 0 12px 12px 0; }
+  input[type=range] { -webkit-appearance: none; appearance: none; flex: 1 1 auto; height: 46px; margin: 0; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #5a0c3a, #c98aa6 70%, #f3dfe6); border: 1px solid rgba(233, 196, 106, .4); }
+  input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #5a0c3a, #c98aa6 70%, #f3dfe6); border: 1px solid rgba(233, 196, 106, .4); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 50%; background: #e9c46a; border: 2px solid #23162f; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+  input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #e9c46a; border: 2px solid #23162f; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas><div id="stat"></div><div id="hint">Drag to turn her. Pinch or scroll to come closer.</div><div id="load">Dressing Kore, one moment…</div></div>
+<div id="bar">
+  <div class="row"><span class="lab">Closed</span><input id="sheer" type="range" min="0" max="100" value="0" aria-label="How see-through the veil is"><span class="lab">Open</span></div>
+  <div class="row">
+    <button id="bWorld" class="on">World</button>
+    <button id="bTalk">Talk</button>
+    <div class="seg" id="layers"><span class="cap">Layers</span><button data-n="1" class="on">1</button><button data-n="2">2</button><button data-n="3">3</button></div>
+    <button id="bVeil" class="on">Veil on</button>
+  </div>
+</div>
+<!-- three.js r128, as Coven of the Moon Faire ships it (game/lib/three.r128.min.js) -->
+<script>/*THREE*/</script>
+<!-- Coven's Kore, unchanged: her painted pictures (game/witches/kore/jester_tex.js) and her model (jester_kit.js) -->
+<script>/*JESTER_TEX*/</script>
+<script>/*JESTER_KIT*/</script>
+<!-- the experiment: the face veil add-on, and this page -->
+<script>/*FACE_VEIL*/</script>
+<script>/*VIEWER*/</script>
+</body>
+</html>

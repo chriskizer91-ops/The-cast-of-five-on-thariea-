@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#6f6484}canvas{display:block;width:100%;height:100%}</style></head><body><canvas id="c"></canvas>
+<script type="module">
+// t4 (r187): to run it, `npm install three@0.187.0` beside this file, serve the folder that holds both repos over http
+// (python3 -m http.server), and open this page; the paths below start at that folder.
+// The test: the face veil on Coven's Kore under three.js r187, through the same bridge as experiments/coven-in-eleven-altars/source/coven_chars.js
+import * as THREE from './node_modules/three/build/three.module.js';
+const txt = (u) => fetch(u).then((r) => r.text());
+const C = '/chriskizer91-ops/coven-of-the-moon-faire/game/witches/';
+const [TEX, KIT, VEIL] = await Promise.all([txt(C + 'kore/jester_tex.js'), txt(C + 'kore/jester_kit.js'), txt('/the-cast-of-five-on-thariea-/experiments/veil-and-brim/kore-veil/source/kore_face_veil.js')]);
+const T = Object.assign({}, THREE, { sRGBEncoding: 3001, LinearEncoding: 3000 });
+if (!Object.getOwnPropertyDescriptor(THREE.Texture.prototype, 'encoding')) Object.defineProperty(THREE.Texture.prototype, 'encoding', { get() { return this.colorSpace === THREE.SRGBColorSpace ? 3001 : 3000; }, set(v) { this.colorSpace = v === 3001 ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace; } });
+window.THREE = T; const run = (0, eval); for (const s of [TEX, KIT, VEIL]) run(s);
+const BASE_OBC = THREE.Material.prototype.onBeforeCompile;
+function bridgeMats(root) { root.traverse((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { if (!m || m.__cv || m.isShaderMaterial || m.isRawShaderMaterial) continue; m.__cv = true; const ob = m.onBeforeCompile; if (typeof ob !== 'function' || ob === BASE_OBC) continue;
+  m.onBeforeCompile = function (sh, r) { ob.call(this, sh, r); sh.fragmentShader = '#define mapTexelToLinear(x) (x)\n' + sh.fragmentShader.replace(/\bvUv\b/g, 'vMapUv'); }; m.needsUpdate = true; } }); }
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); renderer.setSize(innerWidth, innerHeight, false); renderer.setClearColor(0x6f6484, 1);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 60);
+scene.add(new THREE.HemisphereLight(0x9a92c8, 0x3a2c36, 3.0)); const key = new THREE.DirectionalLight(0xfff0e0, 2.6); key.position.set(2.5, 5, 8); scene.add(key);
+const J = window.makeJester({ detail: 1, textureScale: 1 }); scene.add(J.root); scene.add(J.fx); J.camera = camera;
+const V = window.addKoreFaceVeil(J, { camera }); bridgeMats(J.root); bridgeMats(J.fx);
+window.__T = { J, V, shot(yaw, dist, sheer, layers) { V.sheer = sheer; V.layers = layers; const a = yaw * Math.PI / 180; camera.position.set(Math.sin(a) * dist, 1.49, Math.cos(a) * dist); camera.lookAt(0, 1.49, 0); camera.updateMatrixWorld(true); for (let i = 0; i < 30; i++) J.animate(0, 0, (window.__t = (window.__t || 0) + 1 / 30), 1 / 30, 0); renderer.render(scene, camera); return renderer.info.render.triangles; }, rev: THREE.REVISION };
+window.__ready = true;
+</script></body></html>

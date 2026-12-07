@@ -1,0 +1,20 @@
+idle          face/cap clearance min    7.7 mm at [-0.002, 1.567, 0.115, 0.107] (frame 41, points inside: 0) | falls min  10.1 mm at [0.085, 1.399, 0.064, 0.095, 1.4, 0.064]
+talk          face/cap clearance min    7.7 mm at [-0.002, 1.567, 0.115, 0.107] (frame 253, points inside: 0) | falls min   6.2 mm at [0.067, 1.389, 0.073, 0.07, 1.39, 0.078]
+walk          face/cap clearance min    6.8 mm at [-0.002, 1.561, 0.118, 0.111] (frame 97, points inside: 0) | falls min   6.4 mm at [0.092, 1.344, 0.089, 0.098, 1.346, 0.087]
+bow           face/cap clearance min    7.7 mm at [-0.002, 1.567, 0.115, 0.107] (frame 43, points inside: 0) | falls min   9.4 mm at [0.076, 1.419, 0.08, 0.085, 1.417, 0.079]
+laugh         face/cap clearance min    5.8 mm at [0.003, 1.485, 0.121, 0.115] (frame 13, points inside: 0) | falls min   7.2 mm at [0.089, 1.402, 0.062, 0.095, 1.405, 0.062]
+look_around   face/cap clearance min    7.7 mm at [0.002, 1.567, 0.115, 0.107] (frame 38, points inside: 0) | falls min   2.2 mm at [0.106, 1.385, 0.039, 0.105, 1.385, 0.038]
+twirl         face/cap clearance min    6.2 mm at [0.003, 1.486, 0.122, 0.116] (frame 15, points inside: 0) | falls min   5.3 mm at [0.089, 1.34, 0.079, 0.094, 1.34, 0.08]
+dance         face/cap clearance min    3.2 mm at [-0.001, 1.493, 0.118, 0.115] (frame 9, points inside: 0) | falls min   4.1 mm at [0.073, 1.449, 0.076, 0.073, 1.445, 0.076]
+jump          face/cap clearance min    2.6 mm at [-0.0, 1.484, 0.118, 0.116] (frame 4, points inside: 0) | falls min   9.7 mm at [0.08, 1.862, 0.039, 0.088, 1.862, 0.034]
+wave          face/cap clearance min    7.7 mm at [-0.002, 1.567, 0.115, 0.107] (frame 57, points inside: 0) | falls min   9.2 mm at [0.073, 1.403, 0.06, 0.082, 1.403, 0.058]
+curtain_call  face/cap clearance min    6.0 mm at [0.004, 1.487, 0.122, 0.116] (frame 140, points inside: 0) | falls min   3.3 mm at [0.069, 1.376, 0.116, 0.07, 1.374, 0.118]
+
+standing, 60 frames a second {'veilHem': {'step_mm': 0.01, 'maxStep_mm': 0.02, 'roughness': 0.04}, 'veilMiddle': {'step_mm': 0.005, 'maxStep_mm': 0.02, 'roughness': 0.05}, 'herOwnFallAtChinHeight': {'step_mm': 0.115, 'maxStep_mm': 0.2, 'roughness': 0.03}}
+standing, 30 a second {'veilHem': {'step_mm': 0.021, 'maxStep_mm': 0.04, 'roughness': 0.07}, 'veilMiddle': {'step_mm': 0.009, 'maxStep_mm': 0.02, 'roughness': 0.07}, 'herOwnFallAtChinHeight': {'step_mm': 0.243, 'maxStep_mm': 0.41, 'roughness': 0.05}}
+talking, 60 {'veilHem': {'step_mm': 0.088, 'maxStep_mm': 0.61, 'roughness': 0.34}, 'veilMiddle': {'step_mm': 0.061, 'maxStep_mm': 0.54, 'roughness': 0.37}, 'herOwnFallAtChinHeight': {'step_mm': 1.042, 'maxStep_mm': 5.3, 'roughness': 0.07}}
+walking, 60 {'veilHem': {'step_mm': 4.012, 'maxStep_mm': 9.88, 'roughness': 0.37}, 'veilMiddle': {'step_mm': 2.645, 'maxStep_mm': 7.07, 'roughness': 0.41}, 'herOwnFallAtChinHeight': {'step_mm': 3.993, 'maxStep_mm': 8.79, 'roughness': 0.31}}
+walking, 30 {'veilHem': {'step_mm': 7.659, 'maxStep_mm': 19.53, 'roughness': 0.71}, 'veilMiddle': {'step_mm': 4.858, 'maxStep_mm': 11.84, 'roughness': 0.73}, 'herOwnFallAtChinHeight': {'step_mm': 7.977, 'maxStep_mm': 16.23, 'roughness': 0.59}}
+
+talk the veil changes its place in the drawing order at these angles (degrees): [-80, 86]
+fit the veil changes its place in the drawing order at these angles (degrees): [-89, 87]
