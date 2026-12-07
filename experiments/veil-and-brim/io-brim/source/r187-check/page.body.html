@@ -1,0 +1,18 @@
+<script>
+(function () {
+  const cv = document.getElementById('c'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+  renderer.setSize(innerWidth, innerHeight, false);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a2135);
+  const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 60);
+  scene.add(new THREE.HemisphereLight(0xb4b0d8, 0x2c2230, 2.4)); const key = new THREE.DirectionalLight(0xfff0e0, 2.2); key.position.set(2.2, 4.5, 5); scene.add(key);
+  const io = makeIo({ detail: 1, textureScale: 1 }); scene.add(io.root);
+  if (io.spellFx) { io.spellFx.dummy.visible = false; io.spellFx.ally.visible = false; io.spellFx.ally2.visible = false; }
+  const brim = IO_BRIM.attach(io);          // first the add-on ...
+  bridgeMats(io.root);                      // ... then the bridge, as coven_chars.js does after making a witch
+  io.play('idle'); io.animate(0.02);
+  let frames = 0;
+  window.R = { io, brim, rev: THREE_REV, get frames() { return frames; }, view(yaw, pitch, dist, ty) { camera.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); camera.lookAt(0, ty, 0); } };
+  R.view(0.2, -0.1, 1.2, 1.49);
+  (function loop() { requestAnimationFrame(loop); renderer.render(scene, camera); frames++; })();
+})();
+</script>

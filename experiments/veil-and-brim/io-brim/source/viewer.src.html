@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Io: wider brim and face shadow (experiment)</title>
+<style>
+  :root { --ink: #f3e6cf; --dim: #b9a7c4; --gold: #d6a84e; --goldHi: #f5d98a; --wine: #7a1f43; --panel: rgba(24, 14, 30, 0.72); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a2135; color: var(--ink); font: 500 15px/1.2 Georgia, 'Times New Roman', serif; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #c:active { cursor: grabbing; }
+  #stat { position: fixed; left: calc(10px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); font: 500 11px/1.35 system-ui, sans-serif; color: var(--dim); letter-spacing: 0.02em; pointer-events: none; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+  #panel { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(460px, calc(100vw - 20px)); padding: 10px 14px 8px; border-radius: 18px; background: var(--panel); border: 1px solid rgba(214, 168, 78, 0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); user-select: none; -webkit-user-select: none; }
+  .btns { display: flex; gap: 10px; margin-bottom: 4px; }
+  .btns button { flex: 1; height: 46px; border-radius: 12px; border: 1px solid rgba(214, 168, 78, 0.55); background: rgba(122, 31, 67, 0.35); color: var(--ink); font: 600 17px Georgia, serif; letter-spacing: 0.04em; cursor: pointer; }
+  .btns button.on { background: var(--gold); color: #24131c; border-color: var(--goldHi); }
+  .row { display: grid; grid-template-columns: 64px 1fr 54px; align-items: center; height: 44px; }
+  .row span { color: var(--ink); } .row output { text-align: right; color: var(--dim); font: 500 12px system-ui, sans-serif; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; touch-action: pan-y; }
+  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, rgba(214, 168, 78, 0.9), rgba(214, 168, 78, 0.9)) 0 / var(--v, 50%) 100% no-repeat, rgba(243, 230, 207, 0.22); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--goldHi); border: 2px solid #24131c; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+  input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(243, 230, 207, 0.22); }
+  input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--gold); }
+  input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--goldHi); border: 2px solid #24131c; }
+  #load { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #2a2135; color: var(--ink); font-size: 18px; letter-spacing: 0.04em; transition: opacity 0.4s; }
+  /* in a wide window (the laptop, or the phone held sideways) the controls sit in the bottom right corner, clear of her */
+  @media (orientation: landscape) { #panel { left: auto; right: calc(14px + env(safe-area-inset-right)); transform: none; width: min(320px, 42vw); } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="stat"></div>
+<div id="panel">
+  <div class="btns"><button id="bWorld" type="button">World</button><button id="bTalk" type="button">Talk</button></div>
+  <label class="row"><span>Brim</span><input id="sBrim" type="range" min="0" max="100" value="100" aria-label="Brim width"><output id="oBrim"></output></label>
+  <label class="row"><span>Shadow</span><input id="sShadow" type="range" min="0" max="100" value="100" aria-label="Shadow depth"><output id="oShadow"></output></label>
+</div>
+<div id="load">Bringing Io…</div>
+<script src="three.r128.min.js"></script>
+<script src="io_tex.js"></script>
+<script src="io_plus.js"></script>
+<script src="io_brim.js"></script>
+<script>
+// The viewer page for the experiment: detailed Io (Coven of the Moon Faire's own files, unchanged, on Coven's own three.js r128)
+// with the add-on io_brim.js. Drag or swipe turns her, pinch or scroll zooms.
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search);
+  const cv = $('c'), TEST = Q.has('test');
+  const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+  const DPR = TEST ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(DPR); renderer.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a2135);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
+
+  // a soft room for her shiny parts to reflect (after Coven's own walking scenes), and plain lights
+  { const es = new THREE.Scene(), sg = new THREE.SphereGeometry(10, 24, 12), col = [], c = new THREE.Color();
+    const top = new THREE.Color(0.30, 0.28, 0.42), mid = new THREE.Color(0.12, 0.10, 0.16), bot = new THREE.Color(0.04, 0.03, 0.05);
+    for (let i = 0; i < sg.attributes.position.count; i++) { const y = sg.attributes.position.getY(i) / 10; if (y > 0) c.copy(mid).lerp(top, Math.pow(y, 0.7)); else c.copy(mid).lerp(bot, Math.pow(-y, 0.5)); col.push(c.r, c.g, c.b); }
+    sg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); es.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+    const panel = (x, y, z, w, h, r, g, b) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 1, 0); es.add(m); };
+    panel(4, 6, 5, 4, 3, 4.2, 3.9, 3.8); panel(-6, 3, 2, 2, 4, 0.8, 0.9, 1.6); panel(-2, 5, -7, 5, 2.5, 2.2, 1.2, 3.6);
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, 0.03).texture; pm.dispose(); }
+  scene.add(new THREE.HemisphereLight(0xb4b0d8, 0x2c2230, 0.80));
+  const key = new THREE.DirectionalLight(0xfff0e0, 0.70); key.position.set(2.2, 4.5, 5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xc8a8ff, 0.40); rim.position.set(-3, 4, -6); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xc0c8ff, 0.22); scene.add(fill); scene.add(fill.target);
+  // a soft dark patch under her feet, so she stands on something
+  { const k = document.createElement('canvas'); k.width = k.height = 128; const g = k.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(8,4,12,0.55)'); gr.addColorStop(0.6, 'rgba(8,4,12,0.22)'); gr.addColorStop(1, 'rgba(8,4,12,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(k), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.002; scene.add(m); }
+
+  // ---- Io, at full detail, and the add-on
+  const t0 = performance.now();
+  const io = makeIo({ detail: 1, textureScale: 1 });
+  scene.add(io.root);
+  if (io.spellFx) { io.spellFx.dummy.visible = false; io.spellFx.ally.visible = false; io.spellFx.ally2.visible = false; }       // her grey practice friends, as in a fight
+  const brim = IO_BRIM.attach(io);
+  const buildMs = Math.round(performance.now() - t0);
+  io.play('idle');
+
+  // ---- the camera: it circles a point on her; that point climbs to her face as you zoom in
+  const cam = { yaw: 0.35, pitch: 0.06, dist: 4, lift: 0 }, want = Object.assign({ far: true }, cam);
+  const LIM = { d0: 0.55, d1: 8, p0: -0.75, p1: 1.25 };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+  // how far back the camera stands to show all of her, hat and robe, in the part of the window the controls leave free
+  let FAR = 4;
+  function place() {
+    const k = sm(1.2, FAR, cam.dist), ty = 1.50 + (0.93 - 1.50) * k + cam.lift, cp = Math.cos(cam.pitch);
+    camera.position.set(Math.sin(cam.yaw) * cp * cam.dist, ty + Math.sin(cam.pitch) * cam.dist, Math.cos(cam.yaw) * cp * cam.dist);
+    camera.lookAt(0, ty, 0); fill.position.copy(camera.position); fill.target.position.set(0, ty, 0);
+  }
+  function size() {
+    const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+    // in a tall phone window the controls sit under her: the picture's middle is moved up to stay clear of them
+    const ph = $('panel').getBoundingClientRect(), under = ph.width > w * 0.7 ? (h - ph.top) : 0;
+    camera.setViewOffset(w, h, 0, under * 0.5, w, h); camera.fov = w < h ? 36 : 30; camera.updateProjectionMatrix();
+    const th = Math.tan(camera.fov * Math.PI / 360); FAR = Math.max(2.05 / (2 * th * (h - under) / h), 1.0 / (2 * th * camera.aspect));
+    if (want.far) want.dist = FAR;
+  }
+  window.addEventListener('resize', size); size(); cam.dist = want.dist = FAR;
+
+  // drag, swipe, pinch, scroll
+  const pts = new Map(); let pinch0 = 0, dist0 = 0;
+  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); dist0 = want.dist; want.far = false; } });
+  cv.addEventListener('pointermove', (e) => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
+    if (pts.size === 1) { want.yaw -= dx * 0.0085; want.pitch = clamp(want.pitch + dy * 0.006, LIM.p0, LIM.p1); }
+    else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch0 > 0 && d > 0) want.dist = clamp(dist0 * pinch0 / d, LIM.d0, LIM.d1); } });
+  const up = (e) => { pts.delete(e.pointerId); pinch0 = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); want.far = false; want.dist = clamp(want.dist * Math.exp(e.deltaY * 0.0012), LIM.d0, LIM.d1); }, { passive: false });
+
+  // ---- the controls
+  const sB = $('sBrim'), sS = $('sShadow'), state = { brim: 1, shadow: 1, tb: 1, ts: 1 };
+  const paint = () => { sB.style.setProperty('--v', sB.value + '%'); sS.style.setProperty('--v', sS.value + '%');
+    const n = brim.numbers(); $('oBrim').textContent = Math.round(n.acrossCm) + ' cm'; $('oShadow').textContent = +sS.value === 0 ? 'none' : sS.value + '%'; };
+  const mark = (id) => { $('bWorld').classList.toggle('on', id === 'bWorld'); $('bTalk').classList.toggle('on', id === 'bTalk'); };
+  sB.addEventListener('input', () => { state.tb = state.brim = sB.value / 100; brim.setBrim(state.brim); mark(null); paint(); });
+  sS.addEventListener('input', () => { state.ts = state.shadow = sS.value / 100; brim.setShadow(state.shadow); mark(null); paint(); });
+  function world() { state.tb = 1; state.ts = 1; Object.assign(want, { yaw: 0.35, pitch: 0.06, dist: FAR, lift: 0, far: true }); io.talk(false); io.play('idle'); mark('bWorld'); }
+  // Talk: the shadow goes, and the camera comes close, a little below her eye line so it sees her whole face under the brim
+  function talk() { state.ts = 0; Object.assign(want, { yaw: 0.22, pitch: -0.13, dist: 1.2, lift: -0.03, far: false }); io.play('talk'); mark('bTalk'); }
+  $('bWorld').addEventListener('click', world); $('bTalk').addEventListener('click', talk);
+
+  // ---- every frame
+  let last = performance.now(), frames = 0, fpsAt = last, fps = 0, hold = false;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const k = 1 - Math.exp(-dt * 6);
+    cam.yaw += (want.yaw - cam.yaw) * k; cam.pitch += (want.pitch - cam.pitch) * k; cam.dist += (want.dist - cam.dist) * k; cam.lift += (want.lift - cam.lift) * k;
+    // the presets slide the brim and the shadow to their places; the sliders follow
+    if (Math.abs(state.tb - state.brim) > 0.002) { state.brim += (state.tb - state.brim) * Math.min(1, dt * 5); if (Math.abs(state.tb - state.brim) <= 0.002) state.brim = state.tb; brim.setBrim(state.brim); sB.value = Math.round(state.brim * 100); paint(); }
+    if (Math.abs(state.ts - state.shadow) > 0.002) { state.shadow += (state.ts - state.shadow) * Math.min(1, dt * 5); if (Math.abs(state.ts - state.shadow) <= 0.002) state.shadow = state.ts; brim.setShadow(state.shadow); sS.value = Math.round(state.shadow * 100); paint(); }
+    if (!hold) io.animate(dt);
+    place(); renderer.render(scene, camera);
+    frames++; if (now - fpsAt >= 500) { fps = Math.round(frames * 1000 / (now - fpsAt)); frames = 0; fpsAt = now;
+      $('stat').textContent = fps + (fps === 1 ? ' frame' : ' frames') + ' a second · ' + renderer.info.render.triangles.toLocaleString('en-US') + ' triangles'; }
+  }
+  brim.setBrim(1); brim.setShadow(1); mark('bWorld'); paint(); place();
+  requestAnimationFrame((t) => { last = t; frame(t); setTimeout(() => { const l = $('load'); l.style.opacity = 0; setTimeout(() => l.remove(), 450); }, 250); });
+
+  // for the tests and screenshots (nothing here is needed to use the page)
+  window.VIEW = { io, brim, cam, want, state, renderer, scene, camera, buildMs,
+    set(o) { if (o.brim != null) { state.tb = state.brim = o.brim; brim.setBrim(o.brim); sB.value = Math.round(o.brim * 100); } if (o.shadow != null) { state.ts = state.shadow = o.shadow; brim.setShadow(o.shadow); sS.value = Math.round(o.shadow * 100); }
+      for (const n of ['yaw', 'pitch', 'dist', 'lift']) if (o[n] != null) cam[n] = want[n] = o[n]; if (o.dist != null) want.far = false; if (o.hold != null) hold = o.hold; if (o.ui != null) { $('panel').style.display = o.ui ? '' : 'none'; size(); } paint(); },
+    get frames() { return renderer.info.render.frame; }, get fps() { return fps; } };
+})();
+</script>
+</body>
+</html>

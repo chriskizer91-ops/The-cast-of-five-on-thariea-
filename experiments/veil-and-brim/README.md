@@ -27,3 +27,12 @@ high effort for the environment and most other work.
 ## Step 2: Kore's veil (done Dec 6)
 `kore-veil/kore-veil.html` is the page to play with (2.5 MB), `kore-veil/kore-veil-sheet.jpg` the pictures,
 `kore-veil/REPORT.md` the numbers, the rough spots and how it is made.
+
+## Step 3: Io's wider brim and face shadow (done Dec 6)
+`io-brim/io-brim.html` is the page to play with (2.75 MB), `io-brim/io-brim-sheet.jpg` the pictures,
+`io-brim/REPORT.md` the numbers, the rough spots and how it is made. The coordinator opened the page on a phone-sized
+screen: no errors, nothing loaded from outside the file.
+
+Two things from it for Christopher to weigh: the wide, low brim hides her eyes by itself from a level camera, so the Talk
+view sits a little below her eyes; and the helper reshaped the hat's bent tip (not asked for) so the wide brim would not
+cut through it.
