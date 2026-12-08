@@ -1,0 +1,38 @@
+move                                         phone: fits whole      laptop: fits whole     witches turned from foes, most (deg)
+Io: Harvest Crescent                         yes (x1)               yes (x1)               io 180 jester 0
+Io: Flame Bolt                               yes (x1)               yes (x1)               io 0 jester 0
+Io: Crescent Blades                          yes (x4)               yes (x3)               io 0 jester 0
+Io: Nightbloom Briars                        yes (x1)               yes (x1)               io 0 jester 0
+Io: Lunar Mend                               yes (x1)               yes (x1)               io 0 jester 0
+Io: Waxing Light                             NO, 13 px, 2 of 21 looks (x1) NO, 65 px, 2 of 21 looks (x1) io 0 jester 0
+Io: Moonsteel                                yes (x1)               yes (x1)               io 82 jester 0
+Io: Harvest Moon                             yes (x1)               yes (x1)               io 82 jester 0
+Io: Thornwake                                NO, 20 px, 4 of 54 looks (x1) yes (x1)               io 180 jester 0
+Io: Silverleaf Salve                         yes (x1)               yes (x1)               io 0 jester 0
+Io: Moonflower Garden                        yes (x1)               yes (x1)               io 0 jester 0
+Io: Rootbound Return                         NO, 15 px, 1 of 92 looks (x1) yes (x1)               io 142 jester 0
+Io: Bramble Cradle                           yes (x2)               yes (x2)               io 0 jester 0
+Io: summon Lunara (she arrives)              yes (x2)               yes (x2)               io 0 jester 0
+Lunara strikes                               yes (x2)               yes (x1)               io 0 jester 0
+Io: summon Envoi (it arrives)                yes (x2)               yes (x2)               io 0 jester 99
+Io: summon the Elderwood Guardian            yes (x3)               yes (x3)               io 180 jester 3
+Io: trance begins (Lunar Trance)             yes (x2)               yes (x2)               io 0 jester 0
+Io: Moonlight (in trance)                    yes (x2)               yes (x2)               io 0 jester 0
+Kore: Gilded Rebuke                          yes (x16)              yes (x14)              io 0 jester 90
+Kore: Attack Taunt                           yes (x6)               yes (x4)               io 0 jester 90
+Kore: Heal Taunt                             yes (x2)               yes (x3)               io 0 jester 90
+Kore: Sealed Fate                            yes (x2)               yes (x1)               io 11 jester 113
+Kore: Curtain Call                           yes (x3)               yes (x3)               io 0 jester 90
+Kore: trance begins (Doom Dance)             yes (x2)               yes (x2)               io 0 jester 0
+heavyOne:bigBlow                             NO, 64 px, 6 of 22 looks (x2) yes (x2)               io 4 jester 1
+heavyOne:charge                              yes (x4)               yes (x6)               io 0 jester 0
+heavyOne:swipe                               NO, 66 px, 9 of 61 looks (x6) yes (x3)               io 4 jester 49
+swarmling1:dart                              yes (x1)               not seen               io 0 jester 1
+swarmling2:dart                              NO, 33 px, 1 of 14 looks (x1) not seen               io 1 jester 0
+swarmling:nip                                NO, 16 px, 1 of 19 looks (x2) yes (x1)               io 1 jester 0
+wisp:cling                                   NO, 74 px, 2 of 17 looks (x1) not seen               io 0 jester 0
+wraith:bolts                                 NO, 8 px, 1 of 9 looks (x1) yes (x1)               io 0 jester 7
+wraith:grasp                                 yes (x1)               not seen               io 0 jester 0
+wraith:sweep                                 NO, 77 px, 4 of 15 looks (x1) NO, 171 px, 5 of 39 looks (x1) io 5 jester 1
+look shots: 147, shortest 0.80 s, longest 0.85 s
+whole shots: 148, shortest 0.95 s, longest 16.95 s

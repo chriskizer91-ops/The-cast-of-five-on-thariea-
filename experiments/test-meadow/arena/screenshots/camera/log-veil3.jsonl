@@ -1,0 +1,4 @@
+{"move": "g_curtain", "t": 15.12, "head_speed_m_s": 0.1, "action": "g_curtain", "sheer": 0.5}
+{"move": "g_curtain", "t": 15.62, "head_speed_m_s": 0.24, "action": "g_curtain", "sheer": 0.5}
+{"move": "g_curtain", "t": 15.72, "head_speed_m_s": 0.47, "action": "g_curtain", "sheer": 0.5}
+{"tag": "veil3", "steps": 364, "best": {"g_curtain": 0.47}, "errors": [], "n_errors": 0, "secs": 47}

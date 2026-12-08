@@ -52,4 +52,7 @@ Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a
   `veil-sheet.jpg`. `?glide=old` and `?veil=old` bring back the earlier look.
 - Step 2: done and sent to Christopher. Page, sheet, pictures and report in `arena/`. Some checks were cut short by
   restarts and are listed in its report (the meadow-to-arena messages are untested; a loss and a flee were not played).
-- Step 2b: being built. Open: the fights ran at 10 to 12 frames a second for Christopher, worst when summoning.
+- Step 2b: done and sent to Christopher. `arena/CAMERA-REPORT.md`, `camera-sheet.jpg`. `?camera=old` gives the earlier
+  camera; `?witches=light` is a test switch for Coven's lighter witch models. Open: the fights ran at 10 to 12 frames a
+  second on his Pixel, worst when summoning (the cloth re-lay was measured and is NOT the cause in the arena); Kore's
+  body is side-on when she casts, which is a model job.

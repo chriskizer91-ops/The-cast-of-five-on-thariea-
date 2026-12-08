@@ -1,0 +1,13 @@
+{"move": "taunt_attack", "t": 10.02, "head_speed_m_s": 0.21, "action": "taunt_attack", "sheer": 0.5}
+{"move": "taunt_attack", "t": 10.12, "head_speed_m_s": 0.31, "action": "taunt_attack", "sheer": 0.5}
+{"move": "taunt_attack", "t": 10.22, "head_speed_m_s": 0.94, "action": "taunt_attack", "sheer": 0.5}
+{"move": "hit", "t": 25.32, "head_speed_m_s": 0.19, "action": "hit_laugh", "sheer": 0.5}
+{"move": "hit", "t": 25.42, "head_speed_m_s": 1.2, "action": "hit_laugh", "sheer": 0.5}
+{"move": "g_rebuke", "t": 31.12, "head_speed_m_s": 0.12, "action": "g_rebuke", "sheer": 0.5}
+{"move": "g_rebuke", "t": 31.22, "head_speed_m_s": 0.23, "action": "g_rebuke", "sheer": 0.5}
+{"move": "g_rebuke", "t": 32.52, "head_speed_m_s": 0.29, "action": "g_rebuke", "sheer": 0.5}
+{"move": "g_rebuke", "t": 32.62, "head_speed_m_s": 0.55, "action": "g_rebuke", "sheer": 0.5}
+{"move": "g_rebuke", "t": 32.72, "head_speed_m_s": 0.64, "action": "g_rebuke", "sheer": 0.5}
+{"move": "dance", "t": 43.22, "head_speed_m_s": 0.48, "action": "dance", "sheer": 0.5}
+{"move": "dance", "t": 43.62, "head_speed_m_s": 0.69, "action": "dance", "sheer": 0.5}
+{"tag": "veil2", "steps": 820, "best": {"taunt_attack": 0.94, "hit": 1.2, "g_rebuke": 0.64, "dance": 0.69}, "errors": [], "n_errors": 0, "secs": 110}

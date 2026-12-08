@@ -31,7 +31,12 @@
   const ORDER = ['pair', 'mixed', 'tough'];
 
   // ---- the witches as this game has them (fights.js, marked "Experiment", calls these) ----
-  window.ARENA_WEIGHT = 'full';
+  // (the camera pass, Dec 7, 2026) two switches in the page's address, both for trying things, neither a decision:
+  //   ?witches=light   both witches at Coven's own next-lighter level (hat and veil still on). Left out: full detail, as before
+  //   ?camera=old      the camera as it was before the camera pass. Left out: the staged camera (screen.js, "STAGED")
+  const ASK = (k) => { const m = new RegExp('[?&]' + k + '=([a-z]+)').exec(location.search); return m ? m[1] : ''; };
+  window.ARENA_WEIGHT = ASK('witches') === 'light' ? 'light' : 'full';
+  window.ARENA_CAMERA = ASK('camera') === 'old' ? 'old' : 'new';
   window.ARENA_TWO = true;
   window.ARENA_DRESS = (id, m) => {
     if (id === 'io') { m.brim = window.IO_BRIM.attach(m.model); return m; }

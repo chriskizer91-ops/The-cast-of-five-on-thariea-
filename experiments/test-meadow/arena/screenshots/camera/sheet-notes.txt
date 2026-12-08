@@ -1,0 +1,4 @@
+Each move is now two shots: a 0.8 s look at who makes it, then one wide
+shot that holds the whole effect until the move is over. Both witches
+are always in the wide shot. Old camera: add ?camera=old to the address.
+Pictures from a machine with no graphics card: stills only, no motion.

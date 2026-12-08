@@ -1,0 +1,2 @@
+{"move": "hit", "t": 25.22, "head_speed_m_s": 1.2, "action": "hit_laugh", "sheer": 0.5}
+{"tag": "veil", "steps": 958, "best": {"hit": 1.2}, "errors": [], "n_errors": 0, "secs": 64}

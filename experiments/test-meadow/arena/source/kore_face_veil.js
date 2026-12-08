@@ -28,6 +28,23 @@
 // three.js versions: written for r128 (Coven's). It names nothing that the r187 bridge of the earlier experiment
 // (experiments/coven-in-eleven-altars/source/coven_chars.js) does not already bridge. The see-through amount is read
 // through the veil's own shader lines (its own uv, so neither `vUv` nor `vMapUv` is used). See "version" notes below.
+//
+// Experiment: (Dec 7, 2026, the test meadow) THE VEIL NOW STAYS OVER HER FACE WHEN SHE MOVES.
+// Christopher, Dec 7, after playing the meadow at 10 to 12 frames a second: "Also Kores veil is flopping so much when she
+// moves that her face ends up showing." This is the veil-and-brim file (round 2) with four changes; that file is untouched.
+// The interface is exactly the same: addKoreFaceVeil(model) and its handle (sheer, layers, on, camera, triangles, remove).
+//   1. It rides with her head (CARRY). The cloth used to be loose in the still air of the world, so every stop, turn, jump,
+//      fall and dash threw it about with her full speed. Now nine tenths of her head's own movement is given to the cloth
+//      as well; it feels only the last tenth, so it still sways and lags, but gently.
+//   2. A leash (LEASH). No point of the veil may stray from its own laid-out place on her face by more than a set
+//      distance, measured in her head's own space: at the hem 3 cm out from her face, 2 cm to either side, 2 cm down,
+//      1 cm up; less higher up the cloth, nothing at the sewn edge. The hem hangs 4.5 cm below her chin, so whatever
+//      she does, and however slow the frames are, the cloth cannot lift or swing clear of her face.
+//   3. While she flies in the meadow's flying pose (the model's `fly.k`, if the host gives one; the arena does not, and
+//      that is fine) the cloth is also held nearer its laid-out shape (HOLD), as if her hood kept the wind off it.
+//   4. A long step in one frame (a dash at slow frames) no longer lays the veil afresh unless she moved over 3 m (it was 1 m).
+// Every changed line is marked "Experiment:". The numbers are together just below (VEIL_FIX); opts.fix = false turns all
+// four off (the veil as it was), which is how the before-and-after pictures were made.
 function addKoreFaceVeil(J, opts) {
   'use strict';
   opts = opts || {};
@@ -145,12 +162,17 @@ function addKoreFaceVeil(J, opts) {
     tgt0.set(tgt); const e = HEAD.matrixWorld.elements;
     for (let i = 0; i < n; i++) { const a = i * 3, x = loc[a], y = loc[a + 1], z = loc[a + 2]; tgt[a] = e[0] * x + e[4] * y + e[8] * z + e[12]; tgt[a + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; tgt[a + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
   }
+  // Experiment: the numbers of the fix (see the note at the top of this file)
+  const FIX = opts.fix !== false, VEIL_FIX = { carry: FIX ? 0.90 : 0, leash: FIX, out: 0.030, inn: 0.015, side: 0.020, down: 0.020, up: 0.010, hold: FIX ? 0.35 : 0, far: FIX ? 3.0 : 1.0 };
+  const tl = new Float32Array(n * 3); let HOLD = 0;       // Experiment: tl: where each point's laid-out place was at the last small step; HOLD: the extra hold while she flies
   const WIND = new T.Vector3(), WALK_WIND = opts.walkWind == null ? 0.4 : opts.walkWind, H_SUB = 1 / 120, GRAV = 0.62 * 9.81, KEEP = 1 - 0.018, FLUT = 0.6;
   function substep(h, f, time, iters) {
     const h2 = h * h, gy = -GRAV * h2, wx = WIND.x * h2, wy = WIND.y * h2, wz = WIND.z * h2;
     for (let i = 0; i < n; i++) {
-      const a = i * 3, p = pin[i];
+      const a = i * 3, p = Math.max(pin[i], HOLD);       // Experiment: HOLD (0 unless she is flying)
       const tx = tgt0[a] + (tgt[a] - tgt0[a]) * f, ty = tgt0[a + 1] + (tgt[a + 1] - tgt0[a + 1]) * f, tz = tgt0[a + 2] + (tgt[a + 2] - tgt0[a + 2]) * f;
+      // Experiment: the cloth rides with her head: most of the way its laid-out place has just moved is given to the point (and to where it was, so no speed is added)
+      { const k = VEIL_FIX.carry, cx = (tx - tl[a]) * k, cy = (ty - tl[a + 1]) * k, cz = (tz - tl[a + 2]) * k; pos[a] += cx; pos[a + 1] += cy; pos[a + 2] += cz; prev[a] += cx; prev[a + 1] += cy; prev[a + 2] += cz; tl[a] = tx; tl[a + 1] = ty; tl[a + 2] = tz; }
       if (p >= 1) { prev[a] = pos[a]; prev[a + 1] = pos[a + 1]; prev[a + 2] = pos[a + 2]; pos[a] = tx; pos[a + 1] = ty; pos[a + 2] = tz; continue; }
       const x = pos[a], y = pos[a + 1], z = pos[a + 2], fr = rowF[i];
       const g = FLUT * fr * (0.55 * Math.sin(time * 1.7 + x * 5.1 + y * 3.3) + 0.45 * Math.sin(time * 2.9 + z * 6.3 - y * 2.1));
@@ -201,6 +223,21 @@ function addKoreFaceVeil(J, opts) {
         }
       }
       if (hit) { pos[a] = x; pos[a + 1] = y; pos[a + 2] = z; prev[a] += (x - prev[a]) * 0.35; prev[a + 1] += (y - prev[a + 1]) * 0.35; prev[a + 2] += (z - prev[a + 2]) * 0.35; }
+    }
+    // Experiment: the leash. How far a point is from its laid-out place is measured in her head's own space (x: to her side,
+    // y: up, z: out from her face) and held inside a rounded limit that grows from nothing at the sewn edge to its full size at the hem.
+    if (VEIL_FIX.leash) for (let i = 0; i < n; i++) {
+      if (pin[i] >= 1) continue;
+      const a = i * 3, fr = rowF[i], sx = pos[a] - tl[a], sy = pos[a + 1] - tl[a + 1], sz = pos[a + 2] - tl[a + 2];
+      const lx = he[0] * sx + he[4] * sy + he[8] * sz, ly = he[1] * sx + he[5] * sy + he[9] * sz, lz = he[2] * sx + he[6] * sy + he[10] * sz;
+      const rx = VEIL_FIX.side * fr + 0.002, ry = (ly > 0 ? VEIL_FIX.up : VEIL_FIX.down) * fr + 0.002, rz = (lz > 0 ? VEIL_FIX.out : VEIL_FIX.inn) * fr + 0.002;
+      const q2 = (lx / rx) * (lx / rx) + (ly / ry) * (ly / ry) + (lz / rz) * (lz / rz);
+      if (q2 > 1) {
+        const s = 1 / Math.sqrt(q2), mx = lx * s, my = ly * s, mz = lz * s;
+        const x = tl[a] + hw[0] * mx + hw[4] * my + hw[8] * mz, y = tl[a + 1] + hw[1] * mx + hw[5] * my + hw[9] * mz, z = tl[a + 2] + hw[2] * mx + hw[6] * my + hw[10] * mz;
+        prev[a] += (x - pos[a]) * 0.8; prev[a + 1] += (y - pos[a + 1]) * 0.8; prev[a + 2] += (z - pos[a + 2]) * 0.8;       // most of the speed that carried it out is taken off, so it does not bounce on the limit
+        pos[a] = x; pos[a + 1] = y; pos[a + 2] = z;
+      }
     }
   }
 
@@ -418,8 +455,8 @@ function addKoreFaceVeil(J, opts) {
   function step(dt, time, wb, rb) {
     if (!S.on) { ready = false; return; }
     J.root.getWorldPosition(_p);
-    if (!ready || Math.hypot(_p.x - lastX, _p.y - lastY, _p.z - lastZ) > 1.0) {                      // first frame, or she was moved far: lay the sheet afresh and let it settle
-      updateColliders(true); targets(); tgt0.set(tgt); pos.set(tgt); prev.set(tgt); lerpColliders(1);
+    if (!ready || Math.hypot(_p.x - lastX, _p.y - lastY, _p.z - lastZ) > VEIL_FIX.far) {       // Experiment: 3 m now (VEIL_FIX.far)                      // first frame, or she was moved far: lay the sheet afresh and let it settle
+      updateColliders(true); targets(); tgt0.set(tgt); pos.set(tgt); prev.set(tgt); tl.set(tgt); lerpColliders(1);       // Experiment: tl
       for (let k = 0; k < 120; k++) substep(H_SUB, 1, time, 3);
       ready = true;
     }
@@ -427,6 +464,7 @@ function addKoreFaceVeil(J, opts) {
     // the apparent wind the kit gives her other veils when she walks, at four tenths of its strength (at full strength it pressed the
     // veil flat onto her nose and mouth), plus whatever wind the host has set on her
     J.root.getWorldQuaternion(_rq); WIND.set(0, 0, -1).applyQuaternion(_rq).multiplyScalar(WALK_WIND * (2.6 * (wb || 0) + 3.2 * (rb || 0))); if (J.wind) WIND.add(J.wind);
+    HOLD = J.fly ? VEIL_FIX.hold * (J.fly.k || 0) : 0;       // Experiment: firmer while she flies (the meadow's flying pose)
     updateColliders(false); targets();
     let nsub = Math.round(cl(dt, 0, 0.05) / H_SUB); nsub = cl(nsub, dt > 0 ? 1 : 0, 5);
     for (let s = 1; s <= nsub; s++) { const f = s / nsub; lerpColliders(f); substep(H_SUB, f, time, 3); }
@@ -446,7 +484,7 @@ function addKoreFaceVeil(J, opts) {
     get triangles() { return S.on ? TRIS * cl(S.layers | 0, 1, MAXL) : 0; },
     get front() { return !S.back; }, get orderState() { return (S.back ? 'behind' : 'front') + (S.near[-1] ? ' R' : ' r') + (S.near[1] ? 'L' : 'l'); },
     remove() { J.animate = animate0; if (reset0) J.reset = reset0; if (group.parent) group.parent.remove(group); },
-    debug: { pos, pin, COLL, layers, textures: { colour: cCol, mask: cMask }, U, restPt, NC, NR, FC, FR, K, capEdge, headPt, angOf, size: [ARC, LREF] }
+    debug: { VEIL_FIX, pos, pin, COLL, layers, textures: { colour: cCol, mask: cMask }, U, restPt, NC, NR, FC, FR, K, capEdge, headPt, angOf, size: [ARC, LREF] }
   };
   J.faceVeil = api;
   return api;
