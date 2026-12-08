@@ -77,3 +77,5 @@ Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a
 - Step 4 pilot: done and sent to Christopher (Dec 8). `trees/REPORT.md`, `trees-pilot-sheet.jpg`, `trees-pilot.html`.
   Waiting for his choice of look. The coordinator's view: Look A is the better base, but the colour is too blue and
   the pilot is not yet at the level of the item models.
+- Step 4: Christopher chose: "Look A oh my goodness it's beautiful". Stage 2 started (all the kinds in Look A,
+  planted in the meadow, one wind for grass and trees). His colours are kept as in the pilot.
