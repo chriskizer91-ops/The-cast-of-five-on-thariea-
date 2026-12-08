@@ -28,6 +28,13 @@ It lives only on the branch `experiment/test-meadow` of this repo until he decid
 > the size of her full black hole the big circle. And the witches should be facing the foes And the camera can look at
 > them as they cast." (Dec 7, after playing step 2; he suggested a Fable 5.2 helper at medium or high effort)
 
+> "Yes, let's begin step 3." ... "use the trees that are already in coven of the moonfaire as the reference there
+> already are 3D models of trees. We just need to make them look. You know a little more realistic or a little more
+> stylized like the trees we've pulled from 11 Altars and I think that we should reduce the amount of grass by half the
+> amount that is currently as long as there's enough grass to like show wind effects because the wind is a big part of
+> how things are going to happen. Narratively the ship arriving different beasties obviously the witches walking
+> around" ... "Yes kores body Not being side on when she casts" (Dec 8, morning)
+
 Where: the home meadow by the Faire, with one edge running into a corrupted patch (Claude's suggestion, which he accepted).
 World size: Coven's one third. The faceted witches are out; the detailed Io (58 cm hat, no shadow) and Kore (face veil) are used.
 
@@ -39,8 +46,9 @@ World size: Coven's one third. The faceted witches are out; the detailed Io (58 
 | 2 | `arena/` | The staged fight as its own small page: Coven's battle screen with Io and Kore against beasties. | Opus 5.5, high effort |
 | 1b | `world/` | A real flying posture for the glide, matched to the picture he sent (`world/reference/`). | Fable 5.2, high effort |
 | 2b | `arena/` | Camera and facing pass: every move fits in the frame, the witches face the foes, the camera can look at them as they cast. | Fable 5.2, high effort |
-| 3 | (later) | Join them: corrupted animals in the meadow that are cured in real time, and random encounters that open the arena. | to be set |
-| 4 | (later) | More natural trees. | Opus 5.5, high effort |
+| 3 | `world/` | Join them: corrupted animals in the meadow that are cured in real time, and random encounters that open the arena. Also half the grass, keeping the wind readable. | Opus 5.5, high effort |
+| 2c | `arena/kore-casts/` | Kore faces the foes when she casts (her model casts side-on today). | Fable 5.2, high effort |
+| 4 | (after step 3) | Trees: Coven's own tree models as the reference, made a little more realistic or stylized to sit with Eleven Altars' trees. | Opus 5.5, high effort |
 
 Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a, 60 on the MSI laptop.
 
@@ -56,3 +64,4 @@ Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a
   camera; `?witches=light` is a test switch for Coven's lighter witch models. Open: the fights ran at 10 to 12 frames a
   second on his Pixel, worst when summoning (the cloth re-lay was measured and is NOT the cause in the arena); Kore's
   body is side-on when she casts, which is a model job.
+- Dec 8, morning: step 3 and step 2c started. Step 4 waits for step 3.
