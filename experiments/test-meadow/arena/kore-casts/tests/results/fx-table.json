@@ -1,0 +1,357 @@
+[
+ {
+  "action": "g_rebuke",
+  "move": "Gilded Rebuke",
+  "pieces": 11,
+  "looks": 180,
+  "stayed_pct": 73.3,
+  "rides_pct": 8.3,
+  "between_pct": 18.3,
+  "rides_moved_cm": 68,
+  "between_near_her_moved_cm": 94,
+  "between_on_the_way_moved_cm": 6.4,
+  "at_target_moved_cm": 2.0,
+  "worst": {
+   "rides": [
+    0.55,
+    39,
+    [
+     -0.48,
+     1.31,
+     0.04
+    ],
+    [
+     0.03,
+     1.31,
+     0.48
+    ]
+   ],
+   "between_near": [
+    0.65,
+    26,
+    [
+     -0.83,
+     1.42,
+     0.01
+    ],
+    [
+     -0.17,
+     1.41,
+     0.67
+    ]
+   ],
+   "stayed": [
+    0.8,
+    39,
+    [
+     -0.0,
+     1.7,
+     -0.0
+    ],
+    [
+     -0.01,
+     1.7,
+     -0.02
+    ]
+   ],
+   "between_far": [
+    1.05,
+    41,
+    [
+     2.26,
+     1.04,
+     0.14
+    ],
+    [
+     2.24,
+     1.0,
+     0.1
+    ]
+   ]
+  }
+ },
+ {
+  "action": "taunt_attack",
+  "move": "Attack Taunt",
+  "pieces": 12,
+  "looks": 499,
+  "stayed_pct": 63.5,
+  "rides_pct": 34.9,
+  "between_pct": 1.6,
+  "rides_moved_cm": 15,
+  "between_near_her_moved_cm": 7,
+  "between_on_the_way_moved_cm": 4.8,
+  "at_target_moved_cm": 2.1,
+  "worst": {
+   "rides": [
+    1.25,
+    26,
+    [
+     0.15,
+     1.72,
+     0.14
+    ],
+    [
+     0.24,
+     1.72,
+     0.02
+    ]
+   ],
+   "between_near": [
+    2.95,
+    46,
+    [
+     1.1,
+     2.03,
+     0.14
+    ],
+    [
+     1.07,
+     1.99,
+     0.1
+    ]
+   ],
+   "between_far": [
+    3,
+    46,
+    [
+     2.16,
+     2.54,
+     0.11
+    ],
+    [
+     2.14,
+     2.52,
+     0.08
+    ]
+   ],
+   "stayed": [
+    3.1,
+    46,
+    [
+     4.28,
+     3.1,
+     0.05
+    ],
+    [
+     4.27,
+     3.09,
+     0.04
+    ]
+   ]
+  }
+ },
+ {
+  "action": "taunt_heal",
+  "move": "Heal Taunt",
+  "pieces": 40,
+  "looks": 3180,
+  "stayed_pct": 88.8,
+  "rides_pct": 6.2,
+  "between_pct": 5.0,
+  "rides_moved_cm": 4,
+  "between_near_her_moved_cm": 4,
+  "between_on_the_way_moved_cm": 0.0,
+  "at_target_moved_cm": 0,
+  "worst": {
+   "stayed": [
+    5.95,
+    94,
+    [
+     -0.91,
+     1.94,
+     0.32
+    ],
+    [
+     -0.89,
+     1.94,
+     0.3
+    ]
+   ],
+   "rides": [
+    3.4,
+    78,
+    [
+     -0.76,
+     1.97,
+     -0.05
+    ],
+    [
+     -0.74,
+     1.97,
+     -0.08
+    ]
+   ],
+   "between_near": [
+    6.45,
+    91,
+    [
+     -0.33,
+     0.99,
+     0.71
+    ],
+    [
+     -0.29,
+     0.99,
+     0.68
+    ]
+   ]
+  }
+ },
+ {
+  "action": "g_seal",
+  "move": "Sealed Fate",
+  "pieces": 27,
+  "looks": 961,
+  "stayed_pct": 48.9,
+  "rides_pct": 45.7,
+  "between_pct": 5.4,
+  "rides_moved_cm": 56,
+  "between_near_her_moved_cm": 46,
+  "between_on_the_way_moved_cm": 3.5,
+  "at_target_moved_cm": 1.5,
+  "worst": {
+   "rides": [
+    1.45,
+    26,
+    [
+     -0.38,
+     1.61,
+     0.11
+    ],
+    [
+     0.11,
+     1.61,
+     0.38
+    ]
+   ],
+   "between_near": [
+    2.55,
+    99,
+    [
+     -0.31,
+     1.54,
+     0.1
+    ],
+    [
+     0.1,
+     1.54,
+     0.31
+    ]
+   ],
+   "between_far": [
+    3.1,
+    99,
+    [
+     1.79,
+     1.45,
+     0.19
+    ],
+    [
+     1.77,
+     1.47,
+     0.18
+    ]
+   ],
+   "stayed": [
+    3.15,
+    99,
+    [
+     3.12,
+     1.36,
+     0.13
+    ],
+    [
+     3.1,
+     1.38,
+     0.13
+    ]
+   ]
+  }
+ },
+ {
+  "action": "g_curtain",
+  "move": "Curtain Call",
+  "pieces": 62,
+  "looks": 2700,
+  "stayed_pct": 69.1,
+  "rides_pct": 23.1,
+  "between_pct": 7.8,
+  "rides_moved_cm": 56,
+  "between_near_her_moved_cm": 46,
+  "between_on_the_way_moved_cm": 3.5,
+  "at_target_moved_cm": 1.5,
+  "worst": {
+   "rides": [
+    1.45,
+    107,
+    [
+     -0.47,
+     1.75,
+     0.2
+    ],
+    [
+     0.02,
+     1.75,
+     0.47
+    ]
+   ],
+   "between_near": [
+    2.55,
+    99,
+    [
+     -0.31,
+     1.54,
+     0.1
+    ],
+    [
+     0.1,
+     1.54,
+     0.31
+    ]
+   ],
+   "between_far": [
+    3.1,
+    99,
+    [
+     1.79,
+     1.45,
+     0.19
+    ],
+    [
+     1.77,
+     1.47,
+     0.18
+    ]
+   ],
+   "stayed": [
+    8.6,
+    130,
+    [
+     -0.02,
+     2.56,
+     0.0
+    ],
+    [
+     0.0,
+     2.56,
+     0.02
+    ]
+   ]
+  }
+ },
+ {
+  "action": "dance",
+  "move": "Her trance (the Doom Dance)",
+  "pieces": 2,
+  "looks": 206,
+  "stayed_pct": 100.0,
+  "rides_pct": 0.0,
+  "between_pct": 0.0,
+  "rides_moved_cm": 0,
+  "between_near_her_moved_cm": 0,
+  "between_on_the_way_moved_cm": 0.0,
+  "at_target_moved_cm": 0,
+  "worst": {}
+ }
+]

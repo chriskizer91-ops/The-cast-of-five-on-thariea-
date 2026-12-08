@@ -69,3 +69,6 @@ Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a
   half the grass, five corrupted deer cured in real time (Cure and Blade buttons), random fights that open the arena
   and return to the same spot. Switches: `?grass=old`, `?creatures=off`, `?encounters=off`, `?encounter=now`,
   `?witches=light`. The buttons, the Blade push-back and all encounter numbers are proposals.
+- Step 2c: done, merged into `arena/` and sent to Christopher (Dec 8). Kore's hips and chest face the foe when she
+  casts; the spells land where they did. `arena/kore-casts/REPORT.md`. `?kore=old` gives the side-on casting. The
+  joined meadow page was rebuilt to carry it. Next: step 4, the trees.

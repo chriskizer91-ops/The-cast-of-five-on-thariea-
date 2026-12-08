@@ -1,0 +1,11 @@
+Gilded Rebuke  phone 412x892    fits whole: yes (16 looks, 2.3 s)
+Gilded Rebuke  laptop 1280x720  fits whole: yes (14 looks, 2.2 s)
+Attack Taunt   phone 412x892    fits whole: yes (57 looks, 6.2 s)
+Attack Taunt   laptop 1280x720  fits whole: yes (57 looks, 6.2 s)
+Heal Taunt     phone 412x892    fits whole: yes (73 looks, 8.3 s)
+Heal Taunt     laptop 1280x720  fits whole: yes (73 looks, 8.4 s)
+Sealed Fate    phone 412x892    fits whole: yes (52 looks, 5.7 s)
+Sealed Fate    laptop 1280x720  fits whole: yes (51 looks, 5.7 s)
+Curtain Call   phone 412x892    fits whole: yes (134 looks, 13.1 s)
+Curtain Call   laptop 1280x720  fits whole: yes (133 looks, 13.1 s)
+page errors: {'log-A-1280x720.jsonl': 0, 'log-A-412x892.jsonl': 0, 'log-D-1280x720.jsonl': 0, 'log-D-412x892.jsonl': 0, 'log-E-1280x720.jsonl': 0, 'log-E-412x892.jsonl': 0}

@@ -287,6 +287,9 @@
     // for each move, how far its effect reaches in eight directions round whoever it lands on (or whoever makes it, when
     // it lands on nobody), along the line from the party to the foes, and how high. One table for an upright phone and
     // one for a wide screen, because some effects (Curtain Call's black moon) stand where the camera looks from.
+    // Experiment: (Kore faces her target, Dec 8, 2026) on when the page asks for it (window.ARENA_KORE === 'new'; the arena's ?kore=old
+    // and Coven's own pages leave it off): see koreTurn
+    const KORE_FACES = window.ARENA_KORE === 'new';
     const STAGED = {
       on: !!AF && window.ARENA_CAMERA === 'new', look: 0.8, least: 0.7, eye: -3, scan: 0.1, pad: 0.25, back: 120, turnHome: true,
       pre: window.ARENA_CAMERA_PRE || {},        // { tall: { move: { r: [8 reaches], h } }, wide: { ... } }: an upright phone's and a wide screen's (the page's camera-pre.js)
@@ -567,7 +570,12 @@
           // and where her target stands: her face three-quarters on, her casting arm toward the foe
           if (actor && actor.key === 'jester' && actor.m.root.visible && !o.noLook && /^(rebuke|jab|hheal|seal|curtain)$/.test(X.id)) {
             const tg = ts0.find((f) => f.side === 'foe') || enemies()[0];
-            if (tg) { const to = flat(new V3(tg.pos.x - actor.pos.x, 0, tg.pos.z - actor.pos.z)), front = new V3(-to.z, 0, to.x); c = closePlan(actor.pos, { f: actor, dir: dirOf(front, to, 38, STAGED.eye) }); if (blocked(c, c.subjects)) c = null; }
+            // Experiment: (Kore faces her target, Dec 8, 2026) her body now faces the foe she casts at (or the middle of the foes), so she is
+            // looked at as Io is: from the foes' side, a little below eye height, 35 degrees round to the side the fight is watched
+            // from. It is measured from her own line to her target, so her face is three-quarters on wherever her target stands.
+            // (The old side-on casting, ?kore=old, keeps the camera pass's look: from between where she faces and her target)
+            if (tg && KORE_FACES) { const one = ts0.find((f) => f.side === 'foe'), at = one ? one.pos : center(enemies()), to = flat(new V3(at.x - actor.pos.x, 0, at.z - actor.pos.z)); c = closePlan(actor.pos, { f: actor, dir: dirOf(to, axes().side, 35, STAGED.eye) }); if (blocked(c, c.subjects)) c = null; }
+            else if (tg) { const to = flat(new V3(tg.pos.x - actor.pos.x, 0, tg.pos.z - actor.pos.z)), front = new V3(-to.z, 0, to.x); c = closePlan(actor.pos, { f: actor, dir: dirOf(front, to, 38, STAGED.eye) }); if (blocked(c, c.subjects)) c = null; }
           }
           if (!c && actor && actor.m && actor.m.root.visible && !o.noLook) { c = closeOn(actor, false); if (blocked(c, c.subjects)) { c = closeOn(actor, true); if (blocked(c, c.subjects)) c = null; } }
           if (c) { go('look', c, 3, { cut: true, push: C.push, subject: actor, track: actor.pos }); B.act = 'look'; B.subjects = c.subjects; logShot('look'); phase('act'); }
@@ -1546,10 +1554,27 @@
 
     // ---------- the Jester (Moon Faire's moves, on her own model) ----------
     // She turns her casting side (her left) to her target, as on her own pages; her model knows how far off it stands
-    const jAim = (h, t) => { const dx = t.pos.x - h.pos.x, dz = t.pos.z - h.pos.z; h.tyaw = Math.atan2(-dz, dx); h.m.targetDist = Math.hypot(dx, dz); };
+    const jAim = (h, t) => { const dx = t.pos.x - h.pos.x, dz = t.pos.z - h.pos.z; h.tyaw = Math.atan2(-dz, dx); h.m.targetDist = Math.hypot(dx, dz); if (KORE_FACES && h.key === 'jester') { h.kfT = faceYaw(h.pos, t.pos); h.kfLive = true; } }; // Experiment: (Kore faces her target) kfT: the way her body is to face while her frame is side-on (koreTurn, below)
+    // Experiment: (Kore faces her target, Dec 8, 2026) Christopher: "the witches should be facing the foes"; "Yes kores body Not being
+    // side on when she casts". Her model still casts to its left, so her frame (root) is still turned side-on and every effect
+    // is placed as before; what is new is that her body is turned back toward her target inside that frame (jester_kit.js,
+    // turnPose). Each frame: the way her body faces glides (as fast as her frame turns) to her target while she is aimed, and
+    // after the cast to the way her frame is being sent (home); the difference between the two is the turn her model is
+    // given. Her frame and her body turn against each other at the same speed, so on the field she simply keeps facing the foe.
+    // ARENA_KORE = 'old' (the page's ?kore=old) leaves all of this out: the side-on casting as it was.
+    const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    function koreTurn(f, dt) {
+      if (!f.kfLive) { f.kfY = f.yaw; return; }                         // (waiting: the way she faces is remembered, to start the next cast's turn from)
+      if (f.tyaw === f.home.yaw) f.kfT = null;                         // the cast is over: her frame has been sent home
+      if (f.kfB == null) f.kfB = f.kfY != null ? f.kfY : f.yaw;       // her body starts from where she faced before her frame began to turn
+      f.kfB += wrapA((f.kfT != null ? f.kfT : f.tyaw) - f.kfB) * Math.min(1, dt * 10);      // (after the cast: straight to where her frame is going, so she does not swing away and back)
+      let tau = wrapA(f.kfB - f.yaw);
+      if (f.kfT == null && Math.abs(tau) < 0.004) { tau = 0; f.kfB = null; f.kfLive = false; }
+      f.m.turn = tau;
+    }
     async function jesterCast(h, t, ev, anim, o) {
       o = o || {};
-      if (t && t !== h) jAim(h, t); else { h.m.targetDist = 0; const f = firstFoe(); if (f) jAim(h, f); }
+      if (t && t !== h) jAim(h, t); else { h.m.targetDist = 0; const f = firstFoe(); if (f) jAim(h, f); if (h.kfLive) { const fs = living('foe').filter((g) => g.m.root.visible); if (fs.length) h.kfT = faceYaw(h.pos, centerOf(fs.map((g) => g.pos))); } } // Experiment: (Kore faces her target) no single target: her body faces the middle of the foes
       await wait(0.25);
       if (t && t !== h) shotBoth(h.pos, t.pos, 1.1, 2.5); else shotAt(h.pos, 1.6, 2.5);
       const m = h.m, A = m.ACTIONS[anim]; m.play(anim, true); if (o.sfx) SND.sfx[o.sfx]();
@@ -3182,6 +3207,7 @@
           if (f.key === 'sol' && d) { f.m.state.heat = d.heat / 100; f.m.state.sunburn = d.heat >= 70 || d.inTrance ? 1 : 0; f.m.state.trance = f.trance; }
         }
         f.m.root.position.set(f.pos.x, f.y || 0, f.pos.z); f.m.root.rotation.y = f.yaw;
+        if (f.key === 'jester' && KORE_FACES) koreTurn(f, dt); // Experiment: (Kore faces her target)
         if (f.key === 'jester' && f.m.game && E) {
           // Moon Faire's Fate, shown as it shows it: dust falling round each foe like sand, thicker as its Fate grows; locked into a ring once sealed
           f.m.game.fates = foes.map((g2) => { const u = E.unit(g2.key), d2 = D[g2.key]; if (!u || d2.hp <= 0 || g2.out) return null; const fate = d2.fate || 0; return { x: g2.pos.x, y: 0, z: g2.pos.z, r: (g2.look && g2.look.halfW) || 0.6, h: g2.tall, k: fate > 0 ? Math.min(1, fate / Math.max(1, d2.hp)) : 0, sealed: fate > 0 && fate >= d2.hp }; });
@@ -3456,7 +3482,13 @@
         draw() { const was = clock.turbo; clock.turbo = 0; advance(0, true); clock.turbo = was; },
         get staged() { return DIR.staged(); }, get stagedCloud() { return DIR.stagedCloud(); }, get stagedSet() { return STAGED; },
         facing() { const fs = living('foe').filter((f) => f.m.root.visible), c = fs.length ? centerOf(fs.map((f) => f.pos)) : null, deg = (a) => Math.round(Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * 180 / Math.PI);
-          return heroes.map((h) => ({ key: h.key, yaw: +h.yaw.toFixed(3), toFoes: c ? deg(h.yaw - faceYaw(h.pos, c)) : null, action: h.m.action || '', busy: !!h.m.busy, aim: h.aim ? h.aim.key : null })); },
+          return heroes.map((h) => { const o = { key: h.key, yaw: +h.yaw.toFixed(3), toFoes: c ? deg(h.yaw - faceYaw(h.pos, c)) : null, action: h.m.action || '', busy: !!h.m.busy, aim: h.aim ? h.aim.key : null };
+            // Experiment: (Kore faces her target) for the checks: which way her hips, chest and head really point (read from her bones), as degrees off the middle of the foes and off the foe she is aimed at
+            const SK = h.m.raw && h.m.raw.debug && h.m.raw.debug.SK;
+            if (SK && SK.hips && SK.spine3) { h.m.root.updateMatrixWorld(true); const q = new THREE.Quaternion(), v = new THREE.Vector3(), yw = (b) => { SK[b].getWorldQuaternion(q); v.set(0, 0, 1).applyQuaternion(q); return Math.atan2(v.x, v.z); };
+              const aimYaw = h.kfT != null ? h.kfT : h.key === 'jester' && h.tyaw !== h.home.yaw ? h.tyaw + Math.PI / 2 : null;
+              o.body = { hips: c ? deg(yw('hips') - faceYaw(h.pos, c)) : null, chest: c ? deg(yw('spine3') - faceYaw(h.pos, c)) : null, head: c ? deg(yw('head') - faceYaw(h.pos, c)) : null, hipsAim: aimYaw != null ? deg(yw('hips') - aimYaw) : null, chestAim: aimYaw != null ? deg(yw('spine3') - aimYaw) : null, headAim: aimYaw != null ? deg(yw('head') - aimYaw) : null, turn: h.m.turn != null ? +(+h.m.turn).toFixed(3) : null }; }
+            return o; }); },
         screenOf(x, y, z) { camera.updateMatrixWorld(); return toScreen(new THREE.Vector3(x, y, z)).map((q) => Math.round(q)); },
         // fight-camera, for the checks: the camera sent at once to a named shot (DIR.test: 'rest', 'front', 'profile', 'shoulder',
         // 'victim', 'target', 'clash', 'all', 'fit'), on fighter a (and b, the other one); where a move's beat stands; the

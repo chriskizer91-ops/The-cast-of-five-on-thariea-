@@ -1,0 +1,590 @@
+[
+ {
+  "move": "Gilded Rebuke",
+  "action": "g_rebuke",
+  "run": "A",
+  "old": {
+   "hips": {
+    "max": 90,
+    "mean": 82
+   },
+   "chest": {
+    "max": 104,
+    "mean": 71
+   },
+   "head": {
+    "max": 82,
+    "mean": 54
+   },
+   "chest_to_middle_of_foes": {
+    "max": 104,
+    "mean": 71
+   }
+  },
+  "new": {
+   "hips": {
+    "max": 4,
+    "mean": 2
+   },
+   "chest": {
+    "max": 16,
+    "mean": 7
+   },
+   "head": {
+    "max": 8,
+    "mean": 5
+   },
+   "chest_to_middle_of_foes": {
+    "max": 16,
+    "mean": 7
+   }
+  },
+  "fx_pieces": 13,
+  "fx_near_her_moved_cm": 96.2,
+  "fx_near_at": 0.65,
+  "fx_far_moved_cm": 13.7,
+  "fx_far_at": 1.05,
+  "box_moved_cm": 66.0,
+  "anchors_moved_cm": {
+   "handR": 72.3,
+   "handL": 73.3,
+   "bells": 45.9,
+   "chest": 9.2,
+   "head": 12.6
+  },
+  "speed_old": {
+   "hand_m_s": 4.4,
+   "foot_m_s": 0.58,
+   "head_m_s": 1.0
+  },
+  "speed_new": {
+   "hand_m_s": 4.7,
+   "foot_m_s": 0.58,
+   "head_m_s": 1.01
+  },
+  "steps": [
+   42,
+   42
+  ]
+ },
+ {
+  "move": "Gilded Rebuke at a foe off to one side",
+  "action": "g_rebuke",
+  "run": "P",
+  "old": {
+   "hips": {
+    "max": 90,
+    "mean": 82
+   },
+   "chest": {
+    "max": 104,
+    "mean": 71
+   },
+   "head": {
+    "max": 82,
+    "mean": 54
+   },
+   "chest_to_middle_of_foes": {
+    "max": 105,
+    "mean": 72
+   }
+  },
+  "new": {
+   "hips": {
+    "max": 4,
+    "mean": 2
+   },
+   "chest": {
+    "max": 16,
+    "mean": 7
+   },
+   "head": {
+    "max": 8,
+    "mean": 5
+   },
+   "chest_to_middle_of_foes": {
+    "max": 14,
+    "mean": 7
+   }
+  },
+  "fx_pieces": 13,
+  "fx_near_her_moved_cm": 96.1,
+  "fx_near_at": 0.65,
+  "fx_far_moved_cm": 13.9,
+  "fx_far_at": 1.05,
+  "box_moved_cm": 66.0,
+  "anchors_moved_cm": {
+   "handR": 72.2,
+   "handL": 73.2,
+   "bells": 45.1,
+   "chest": 9.3,
+   "head": 12.7
+  },
+  "speed_old": {
+   "hand_m_s": 4.4,
+   "foot_m_s": 0.58,
+   "head_m_s": 0.98
+  },
+  "speed_new": {
+   "hand_m_s": 4.7,
+   "foot_m_s": 0.58,
+   "head_m_s": 1.0
+  },
+  "steps": [
+   42,
+   42
+  ]
+ },
+ {
+  "move": "Attack Taunt",
+  "action": "taunt_attack",
+  "run": "A",
+  "old": {
+   "hips": {
+    "max": 96,
+    "mean": 88
+   },
+   "chest": {
+    "max": 99,
+    "mean": 83
+   },
+   "head": {
+    "max": 90,
+    "mean": 71
+   },
+   "chest_to_middle_of_foes": {
+    "max": 99,
+    "mean": 83
+   }
+  },
+  "new": {
+   "hips": {
+    "max": 2,
+    "mean": 1
+   },
+   "chest": {
+    "max": 10,
+    "mean": 3
+   },
+   "head": {
+    "max": 9,
+    "mean": 7
+   },
+   "chest_to_middle_of_foes": {
+    "max": 10,
+    "mean": 3
+   }
+  },
+  "fx_pieces": 18,
+  "fx_near_her_moved_cm": 62.9,
+  "fx_near_at": 0.3,
+  "fx_far_moved_cm": 7.2,
+  "fx_far_at": 3,
+  "box_moved_cm": 472.0,
+  "anchors_moved_cm": {
+   "handR": 73.6,
+   "handL": 75.1,
+   "bells": 45.4,
+   "chest": 9.3,
+   "head": 13.2
+  },
+  "speed_old": {
+   "hand_m_s": 4.1,
+   "foot_m_s": 2.79,
+   "head_m_s": 1.86
+  },
+  "speed_new": {
+   "hand_m_s": 6.5,
+   "foot_m_s": 2.79,
+   "head_m_s": 1.85
+  },
+  "steps": [
+   123,
+   123
+  ]
+ },
+ {
+  "move": "Heal Taunt",
+  "action": "taunt_heal",
+  "run": "A",
+  "old": {
+   "hips": {
+    "max": 96,
+    "mean": 90
+   },
+   "chest": {
+    "max": 90,
+    "mean": 90
+   },
+   "head": {
+    "max": 94,
+    "mean": 90
+   },
+   "chest_to_middle_of_foes": {
+    "max": 90,
+    "mean": 90
+   }
+  },
+  "new": {
+   "hips": {
+    "max": 2,
+    "mean": 1
+   },
+   "chest": {
+    "max": 0,
+    "mean": 0
+   },
+   "head": {
+    "max": 10,
+    "mean": 9
+   },
+   "chest_to_middle_of_foes": {
+    "max": 0,
+    "mean": 0
+   }
+  },
+  "fx_pieces": 46,
+  "fx_near_her_moved_cm": 49.8,
+  "fx_near_at": 6.4,
+  "fx_far_moved_cm": 1.6,
+  "fx_far_at": 5.75,
+  "box_moved_cm": 0,
+  "anchors_moved_cm": {
+   "handR": 84.6,
+   "handL": 84.3,
+   "bells": 52.7,
+   "chest": 8.7,
+   "head": 11.5
+  },
+  "speed_old": {
+   "hand_m_s": 3.3,
+   "foot_m_s": 2.67,
+   "head_m_s": 0.83
+  },
+  "speed_new": {
+   "hand_m_s": 3.3,
+   "foot_m_s": 2.67,
+   "head_m_s": 0.86
+  },
+  "steps": [
+   161,
+   161
+  ]
+ },
+ {
+  "move": "Sealed Fate",
+  "action": "g_seal",
+  "run": "E",
+  "old": {
+   "hips": {
+    "max": 90,
+    "mean": 86
+   },
+   "chest": {
+    "max": 100,
+    "mean": 75
+   },
+   "head": {
+    "max": 95,
+    "mean": 65
+   },
+   "chest_to_middle_of_foes": {
+    "max": 113,
+    "mean": 91
+   }
+  },
+  "new": {
+   "hips": {
+    "max": 3,
+    "mean": 1
+   },
+   "chest": {
+    "max": 12,
+    "mean": 5
+   },
+   "head": {
+    "max": 9,
+    "mean": 7
+   },
+   "chest_to_middle_of_foes": {
+    "max": 21,
+    "mean": 12
+   }
+  },
+  "fx_pieces": 11,
+  "fx_near_her_moved_cm": 88.6,
+  "fx_near_at": 2.8,
+  "fx_far_moved_cm": 661.2,
+  "fx_far_at": 0.7,
+  "box_moved_cm": 55.0,
+  "anchors_moved_cm": {
+   "handR": 56.1,
+   "handL": 41.9,
+   "bells": 40.9,
+   "chest": 8.5,
+   "head": 11.6
+  },
+  "speed_old": {
+   "hand_m_s": 5.6,
+   "foot_m_s": 0.02,
+   "head_m_s": 0.46
+  },
+  "speed_new": {
+   "hand_m_s": 4.5,
+   "foot_m_s": 0.02,
+   "head_m_s": 0.53
+  },
+  "steps": [
+   111,
+   111
+  ]
+ },
+ {
+  "move": "Curtain Call",
+  "action": "g_curtain",
+  "run": "D",
+  "old": {
+   "hips": {
+    "max": 90,
+    "mean": 89
+   },
+   "chest": {
+    "max": 103,
+    "mean": 86
+   },
+   "head": {
+    "max": 121,
+    "mean": 85
+   },
+   "chest_to_middle_of_foes": {
+    "max": 100,
+    "mean": 79
+   }
+  },
+  "new": {
+   "hips": {
+    "max": 3,
+    "mean": 0
+   },
+   "chest": {
+    "max": 12,
+    "mean": 2
+   },
+   "head": {
+    "max": 15,
+    "mean": 9
+   },
+   "chest_to_middle_of_foes": {
+    "max": 12,
+    "mean": 4
+   }
+  },
+  "fx_pieces": 58,
+  "fx_near_her_moved_cm": 56.2,
+  "fx_near_at": 1.4,
+  "fx_far_moved_cm": 13.8,
+  "fx_far_at": 3.1,
+  "box_moved_cm": 52.0,
+  "anchors_moved_cm": {
+   "handR": 89.4,
+   "handL": 90.0,
+   "bells": 40.2,
+   "chest": 9.0,
+   "head": 15.6
+  },
+  "speed_old": {
+   "hand_m_s": 5.6,
+   "foot_m_s": 0.35,
+   "head_m_s": 0.48
+  },
+  "speed_new": {
+   "hand_m_s": 5.6,
+   "foot_m_s": 0.35,
+   "head_m_s": 0.53
+  },
+  "steps": [
+   276,
+   276
+  ]
+ },
+ {
+  "move": "Her trance (the Doom Dance)",
+  "action": "dance",
+  "run": "B",
+  "old": {
+   "hips": {
+    "max": 6,
+    "mean": 3
+   },
+   "chest": {
+    "max": 2,
+    "mean": 1
+   },
+   "head": {
+    "max": 2,
+    "mean": 1
+   }
+  },
+  "new": {
+   "hips": {
+    "max": 6,
+    "mean": 3
+   },
+   "chest": {
+    "max": 2,
+    "mean": 1
+   },
+   "head": {
+    "max": 2,
+    "mean": 1
+   }
+  },
+  "fx_pieces": 2,
+  "fx_near_her_moved_cm": 0,
+  "fx_near_at": null,
+  "fx_far_moved_cm": 0,
+  "fx_far_at": null,
+  "box_moved_cm": 25.0,
+  "anchors_moved_cm": {
+   "handR": 1.2,
+   "handL": 1.1,
+   "bells": 23.4,
+   "chest": 0.7,
+   "head": 0.5
+  },
+  "speed_old": {
+   "hand_m_s": 3.3,
+   "foot_m_s": 2.69,
+   "head_m_s": 1.38
+  },
+  "speed_new": {
+   "hand_m_s": 3.4,
+   "foot_m_s": 2.69,
+   "head_m_s": 1.38
+  },
+  "steps": [
+   96,
+   96
+  ]
+ },
+ {
+  "move": "Being hit (laughing)",
+  "action": "hit_laugh",
+  "run": "A",
+  "old": {
+   "hips": {
+    "max": 5,
+    "mean": 0
+   },
+   "chest": {
+    "max": 22,
+    "mean": 5
+   },
+   "head": {
+    "max": 21,
+    "mean": 14
+   }
+  },
+  "new": {
+   "hips": {
+    "max": 5,
+    "mean": 0
+   },
+   "chest": {
+    "max": 22,
+    "mean": 5
+   },
+   "head": {
+    "max": 21,
+    "mean": 14
+   }
+  },
+  "fx_pieces": 12,
+  "fx_near_her_moved_cm": 58.6,
+  "fx_near_at": 1.85,
+  "fx_far_moved_cm": 0,
+  "fx_far_at": null,
+  "box_moved_cm": 53.0,
+  "anchors_moved_cm": {
+   "handR": 0.5,
+   "handL": 0.6,
+   "bells": 0.5,
+   "chest": 0.2,
+   "head": 0.4
+  },
+  "speed_old": {
+   "hand_m_s": 5.4,
+   "foot_m_s": 2.07,
+   "head_m_s": 2.15
+  },
+  "speed_new": {
+   "hand_m_s": 5.5,
+   "foot_m_s": 2.07,
+   "head_m_s": 2.15
+  },
+  "steps": [
+   52,
+   52
+  ]
+ },
+ {
+  "move": "Being hit (dusting off)",
+  "action": "hit_dust",
+  "run": "P",
+  "old": {
+   "hips": {
+    "max": 9,
+    "mean": 1
+   },
+   "chest": {
+    "max": 34,
+    "mean": 8
+   },
+   "head": {
+    "max": 30,
+    "mean": 19
+   }
+  },
+  "new": {
+   "hips": {
+    "max": 9,
+    "mean": 1
+   },
+   "chest": {
+    "max": 34,
+    "mean": 8
+   },
+   "head": {
+    "max": 30,
+    "mean": 19
+   }
+  },
+  "fx_pieces": 15,
+  "fx_near_her_moved_cm": 18.7,
+  "fx_near_at": 0.05,
+  "fx_far_moved_cm": 0,
+  "fx_far_at": null,
+  "box_moved_cm": 63.0,
+  "anchors_moved_cm": {
+   "handR": 0.2,
+   "handL": 0.2,
+   "bells": 3.1,
+   "chest": 0.1,
+   "head": 0.2
+  },
+  "speed_old": {
+   "hand_m_s": 4.4,
+   "foot_m_s": 0.27,
+   "head_m_s": 1.44
+  },
+  "speed_new": {
+   "hand_m_s": 4.4,
+   "foot_m_s": 0.27,
+   "head_m_s": 1.42
+  },
+  "steps": [
+   60,
+   60
+  ]
+ }
+]

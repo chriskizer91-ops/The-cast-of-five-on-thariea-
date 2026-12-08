@@ -1,0 +1,157 @@
+{
+ "g_rebuke": {
+  "release": {
+   "at": 1.05,
+   "pieces_on_the_way_moved_cm": 6.4,
+   "handR_moved_cm": 3.1,
+   "handL_moved_cm": 24.5,
+   "handR_old": [
+    0.4894,
+    1.245,
+    0.1337
+   ],
+   "handR_new": [
+    0.5033,
+    1.2729,
+    0.1315
+   ],
+   "handL_old": [
+    0.1613,
+    0.9348,
+    -0.0211
+   ],
+   "handL_new": [
+    -0.0359,
+    0.9185,
+    -0.1658
+   ]
+  },
+  "at_the_foe_within_1m_moved_cm": 0,
+  "looks_at_the_foe": 50
+ },
+ "taunt_attack": {
+  "release": {
+   "at": 3,
+   "pieces_on_the_way_moved_cm": 4.8,
+   "handR_moved_cm": 3.7,
+   "handL_moved_cm": 14.5,
+   "handR_old": [
+    0.343,
+    1.2367,
+    0.2135
+   ],
+   "handR_new": [
+    0.3353,
+    1.2434,
+    0.178
+   ],
+   "handL_old": [
+    0.5658,
+    1.4833,
+    0.1445
+   ],
+   "handL_new": [
+    0.4529,
+    1.4238,
+    0.0761
+   ]
+  },
+  "at_the_foe_within_1m_moved_cm": 0,
+  "looks_at_the_foe": 182
+ },
+ "taunt_heal": {
+  "release": {
+   "at": 1.5,
+   "pieces_on_the_way_moved_cm": 0.0,
+   "handR_moved_cm": 60.9,
+   "handL_moved_cm": 54.5,
+   "handR_old": [
+    -0.4181,
+    1.5929,
+    0.1019
+   ],
+   "handR_new": [
+    0.1019,
+    1.5929,
+    0.4181
+   ],
+   "handL_old": [
+    0.3722,
+    1.6309,
+    0.1
+   ],
+   "handL_new": [
+    0.1,
+    1.6309,
+    -0.3722
+   ]
+  },
+  "at_the_foe_within_1m_moved_cm": 0,
+  "looks_at_the_foe": 0
+ },
+ "g_seal": {
+  "release": {
+   "at": 3.1,
+   "pieces_on_the_way_moved_cm": 3.5,
+   "handR_moved_cm": 7.1,
+   "handL_moved_cm": 24.3,
+   "handR_old": [
+    0.4085,
+    1.3257,
+    0.2189
+   ],
+   "handR_new": [
+    0.4678,
+    1.3635,
+    0.2261
+   ],
+   "handL_old": [
+    0.1637,
+    0.9229,
+    -0.0283
+   ],
+   "handL_new": [
+    -0.0379,
+    0.9153,
+    -0.1645
+   ]
+  },
+  "at_the_foe_within_1m_moved_cm": 0.56,
+  "looks_at_the_foe": 296
+ },
+ "g_curtain": {
+  "release": {
+   "at": 3.1,
+   "pieces_on_the_way_moved_cm": 3.5,
+   "handR_moved_cm": 7.1,
+   "handL_moved_cm": 24.0,
+   "handR_old": [
+    0.4082,
+    1.3256,
+    0.2189
+   ],
+   "handR_new": [
+    0.4679,
+    1.3634,
+    0.226
+   ],
+   "handL_old": [
+    0.1624,
+    0.9256,
+    -0.026
+   ],
+   "handL_new": [
+    -0.0346,
+    0.9174,
+    -0.1631
+   ]
+  },
+  "at_the_foe_within_1m_moved_cm": 0.56,
+  "looks_at_the_foe": 448
+ },
+ "dance": {
+  "release": null,
+  "at_the_foe_within_1m_moved_cm": 0,
+  "looks_at_the_foe": 0
+ }
+}

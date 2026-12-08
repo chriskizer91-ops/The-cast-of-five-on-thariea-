@@ -3815,7 +3815,8 @@ function makeJester(opts) {
         P = cur;
       }
     }
-    applyPose(P);
+    turnDt = dt; if (!turnA) turnK.R = turnK.L = 0;      // Experiment: (she faces her target) see turnPose
+    applyPose(turnA ? turnPose(P) : P);     // Experiment: (she faces her target) the pose with her body turned to her target; with no turn asked for, exactly as before
     // a jump of the root (a teleport) lays the cloth and springs afresh instead of whipping them
     root.getWorldPosition(_va);
     // Experiment: (Altars of Thariea's test meadow, Dec 7, 2026) 3.0 (was 1.0). Laying all her cloth afresh costs about fifteen
@@ -3830,6 +3831,47 @@ function makeJester(opts) {
     if (typeof bodyTick === 'function') bodyTick(t, dt);
     stepCloth(dt, t);
     if (typeof updateFx === 'function') updateFx(t, dt, P);
+  }
+  // Experiment: (Altars of Thariea's arena, Dec 8, 2026) SHE FACES HER TARGET WITH HER BODY WHEN SHE CASTS.
+  // Christopher, Dec 7: "the witches should be facing the foes"; Dec 8: "Yes kores body Not being side on when she casts".
+  // Her moves were drawn like her sprite sheets: she stands facing the audience (+Z) and everything she casts flies to her
+  // left (+X), so a host turns her left side to her target and her body is side-on to it. Nothing about that is changed:
+  // her frame (root), every key of every move and every effect stay exactly as they were. What is new is one number,
+  // `turn`: how far her BODY is turned toward her target inside her own frame (radians; a quarter turn, PI / 2, faces where
+  // her spells fly). The host sets it every frame (battle/screen.js); 0, or never set, is the old side-on casting.
+  // With a turn, the pose a move asks for is re-posed just before it is put on her bones (turnPose):
+  //   - hips, legs and feet turn as one piece about the spot she stands on, so every step of a jig is still the same step;
+  //   - her chest turns with them, and the twist toward her target that a move adds on top is kept at 30% (one shoulder a
+  //     little forward, as in a throw), so her chest stays within about 16 degrees of her target;
+  //   - her head looks at her target, with a tenth of the glance aside the move had;
+  //   - a hand that reaches toward her target stays exactly where the move puts it (so the spell still leaves her hand at
+  //     the same place and her arm now reaches forward); a hand that is at rest, or held away from her target, or part of
+  //     a two-armed pose (arms flung wide, hands together, one arm rising to join the other) goes round with her body.
+  //     In between, a hand is carried part of the way round her (never through her), so it glides from one to the other.
+  let turnA = 0, turnDt = 0; const turnP = clonePose(REST), TURN = { chest: 0.3, gaze: 0.1 }, turnK = { R: 0, L: 0 };
+  function turnPose(P) {
+    const O = turnP, tau = turnA, s = cl(Math.abs(tau) / (PI / 2), 0, 1), keep = 1 - s * (1 - TURN.chest);
+    for (const k of CHANS) { const v = P[k]; if (typeof v === 'number') O[k] = v; else { const o = O[k]; for (let i = 0; i < v.length; i++) o[i] = v[i]; } }
+    const hh = SK.hips.userData.home, cx = hh.x, cz = hh.z;
+    const about = (o, x, z, a) => { const c = Math.cos(a), sn = Math.sin(a), dx = x - cx, dz = z - cz; o[0] = cx + dx * c + dz * sn; o[2] = cz - dx * sn + dz * c; };
+    const dir = (o, v, a) => { const c = Math.cos(a), sn = Math.sin(a); o[0] = v[0] * c + v[2] * sn; o[2] = -v[0] * sn + v[2] * c; };
+    // hips and chest: turned, with 30% of the move's own twist; her head: on her target, with a tenth of the move's glance aside
+    const gaze = P.hipR[0] + P.sp[0] + P.hd[0];
+    O.hipR[0] = tau + keep * P.hipR[0]; O.sp[0] = keep * P.sp[0];
+    O.hd[0] = cl(tau + (1 - s) * gaze - s * TURN.gaze * (PI / 2 - gaze) - O.hipR[0] - O.sp[0], -1.2, 1.2);
+    // an even two-armed pose (arms wide, hands together, a dance) belongs to her body, not to her aim
+    const hR = P.hR, hL = P.hL, even = sm(0.30, 0.12, Math.abs(hL[0] + hR[0] - 2 * cx)) * sm(0.35, 0.15, Math.abs(hL[1] - hR[1]));
+    for (const [S] of SIDES) {
+      const f = P['ft' + S], fr = SK['foot' + S].userData.rest, of = O['ft' + S];
+      about(of, fr.x + f[0], fr.z + f[2], tau); of[0] -= fr.x; of[2] -= fr.z; of[3] = f[3] + tau;
+      dir(O['kn' + S], P['kn' + S], tau); dir(O['e' + S], P['e' + S], tau);
+      const h = P['h' + S], r = REST['h' + S], far = Math.hypot(h[0] - r[0], h[1] - r[1], h[2] - r[2]);
+      const other = S === 'R' ? hL : hR, away = sm(-0.15, -0.35, other[0] - cx);          // her other arm is held out the far way: this one is its partner in a wide pose, not an aim
+      const aims = sm(-0.30, 0.35, h[0] - cx) * sm(0.20, 0.50, far) * (1 - even) * (1 - away);        // 1: this hand is reaching toward her target
+      const k = turnK[S] += (aims - turnK[S]) * Math.min(1, turnDt * (aims > turnK[S] ? 20 : 8));      // (eased, so a fast swing past her is carried round, not snapped: quicker onto her aim, so the spell leaves her hand where it did; slower off it)
+      about(O['h' + S], h[0], h[2], (1 - k) * tau);
+    }
+    return O;
   }
   const ACTIONS = {};
   for (const n in ACTS) ACTIONS[n] = Object.freeze({ dur: ACTS[n].dur, hits: Object.freeze((ACTS[n].hits || []).slice()), cues: Object.freeze((ACTS[n].cues || []).slice()), hold: !!ACTS[n].hold });
@@ -3861,6 +3903,7 @@ function makeJester(opts) {
     root, fx, skeleton, bones, animate, play, ACTIONS, anchor, defAction, FP, hasAction: (n) => !!ACTS[n], setFade, state, setStance, STANCES: STANCE_LIST,
     stop() { act = null; pending = ''; },
     reset() { act = null; pending = ''; stance = null; stanceTo = ''; resetCloth(); for (const c of chains) c.reset(); },
+    get turn() { return turnA; }, set turn(v) { turnA = Number.isFinite(+v) ? +v : 0; }, turnSet: TURN,      // Experiment: (she faces her target) see turnPose
     get stance() { return stanceTo; }, set targetDist(v) { tgtK = v > 0 ? cl(v / 2.6, 0.4, 2.6) : 1; }, get spin() { return spinNow; },      // spin: the host adds this to the root's turn (a twirl)
     get stanceNow() { return stance ? stance.name : ''; }, get stanceProgress() { return stance ? stance.t / stance.def.dur : 0; }, get pending() { return pending; },
     get fade() { return fade; }, get busy() { return !!act && !(act.def.hold && act.t >= act.dur); }, get action() { return act ? act.type : ''; },

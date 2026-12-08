@@ -1,0 +1,8 @@
+== played pair 412x892 full ==
+ 116s {"tag": "played-pair-412x892-full", "outcome": "win", "errors": [], "n_errors": 0, "steps": 1916, "done": [], "secs": 116}
+== played tough 412x892 full ==
+ 156s {"tag": "played-tough-412x892-full", "outcome": "win", "errors": [], "n_errors": 0, "steps": 2861, "done": [], "secs": 156}
+== played pair 1280x720 full ==
+ 111s {"tag": "played-pair-1280x720-full", "outcome": "win", "errors": [], "n_errors": 0, "steps": 1799, "done": [], "secs": 111}
+== played tough 1280x720 full ==
+ 168s {"tag": "played-tough-1280x720-full", "outcome": "win", "errors": [], "n_errors": 0, "steps": 2853, "done": [], "secs": 168}

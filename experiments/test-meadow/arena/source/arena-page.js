@@ -37,6 +37,8 @@
   const ASK = (k) => { const m = new RegExp('[?&]' + k + '=([a-z]+)').exec(location.search); return m ? m[1] : ''; };
   window.ARENA_WEIGHT = ASK('witches') === 'light' ? 'light' : 'full';
   window.ARENA_CAMERA = ASK('camera') === 'old' ? 'old' : 'new';
+  // Experiment: (Kore faces her target, Dec 8, 2026)  ?kore=old   Kore casts side-on to her target, as before. Left out: her body faces the foe she casts at
+  window.ARENA_KORE = ASK('kore') === 'old' ? 'old' : 'new';
   window.ARENA_TWO = true;
   window.ARENA_DRESS = (id, m) => {
     if (id === 'io') { m.brim = window.IO_BRIM.attach(m.model); return m; }

@@ -1,0 +1,72 @@
+A old g_curtain
+   into the cast : chest turns at most 22 deg in a step (450 deg/s), feet slide 3.3 cm, head 0.4 cm, hands 11.5 cm in a step
+   out of the cast: chest turns at most 0 deg in a step (2 deg/s), feet slide 0.0 cm, head 0.3 cm, hands 0.2 cm in a step | chest ends 58 home 147.8 turn 0
+A old g_rebuke
+   into the cast : chest turns at most 22 deg in a step (450 deg/s), feet slide 3.3 cm, head 1.8 cm, hands 16.9 cm in a step
+   out of the cast: chest turns at most 45 deg in a step (900 deg/s), feet slide 6.3 cm, head 0.9 cm, hands 22.5 cm in a step | chest ends 57.8 home 147.8 turn 0
+A old taunt_attack
+   into the cast : chest turns at most 22 deg in a step (450 deg/s), feet slide 3.3 cm, head 9.3 cm, hands 11.6 cm in a step
+   out of the cast: chest turns at most 45 deg in a step (900 deg/s), feet slide 10.3 cm, head 10.8 cm, hands 27.2 cm in a step | chest ends 149.9 home 147.8 turn 0
+A old taunt_heal
+   into the cast : chest turns at most 22 deg in a step (450 deg/s), feet slide 3.3 cm, head 0.4 cm, hands 11.4 cm in a step
+   out of the cast: chest turns at most 45 deg in a step (900 deg/s), feet slide 6.3 cm, head 2.1 cm, hands 22.5 cm in a step | chest ends 62.6 home 147.8 turn 0
+A new g_curtain
+   into the cast : chest turns at most 0 deg in a step (2 deg/s), feet slide 0.1 cm, head 0.3 cm, hands 10.6 cm in a step
+   out of the cast: chest turns at most 0 deg in a step (0 deg/s), feet slide 0.0 cm, head 0.2 cm, hands 0.2 cm in a step | chest ends 147.8 home 147.8 turn 90
+A new g_rebuke
+   into the cast : chest turns at most 2 deg in a step (32 deg/s), feet slide 1.8 cm, head 1.1 cm, hands 16.9 cm in a step
+   out of the cast: chest turns at most 0 deg in a step (6 deg/s), feet slide 0.1 cm, head 0.5 cm, hands 10.6 cm in a step | chest ends 147.8 home 147.8 turn 90
+A new taunt_attack
+   into the cast : chest turns at most 0 deg in a step (4 deg/s), feet slide 3.0 cm, head 9.2 cm, hands 11.1 cm in a step
+   out of the cast: chest turns at most 10 deg in a step (194 deg/s), feet slide 10.3 cm, head 10.8 cm, hands 27.3 cm in a step | chest ends 149.9 home 147.8 turn 0
+A new taunt_heal
+   into the cast : chest turns at most 0 deg in a step (10 deg/s), feet slide 0.1 cm, head 0.4 cm, hands 5.9 cm in a step
+   out of the cast: chest turns at most 2 deg in a step (44 deg/s), feet slide 2.9 cm, head 1.2 cm, hands 17.0 cm in a step | chest ends 149.3 home 147.8 turn 90
+E old g_curtain
+   into the cast : chest turns at most 22 deg in a step (450 deg/s), feet slide 3.2 cm, head 0.3 cm, hands 11.6 cm in a step
+   out of the cast: chest turns at most 0 deg in a step (2 deg/s), feet slide 0.0 cm, head 0.2 cm, hands 0.4 cm in a step | chest ends 55 home 145.3 turn 0
+E old g_seal
+   into the cast : chest turns at most 26 deg in a step (516 deg/s), feet slide 3.7 cm, head 0.4 cm, hands 13.3 cm in a step
+   out of the cast: chest turns at most 56 deg in a step (1124 deg/s), feet slide 21.2 cm, head 27.2 cm, hands 53.0 cm in a step | chest ends 143.5 home 145.3 turn 0
+E old taunt_attack
+   into the cast : chest turns at most 22 deg in a step (450 deg/s), feet slide 3.2 cm, head 9.3 cm, hands 11.7 cm in a step
+   out of the cast: chest turns at most 45 deg in a step (898 deg/s), feet slide 6.3 cm, head 7.7 cm, hands 22.1 cm in a step | chest ends 117.6 home 145.3 turn 0
+E new g_curtain
+   into the cast : chest turns at most 0 deg in a step (2 deg/s), feet slide 0.1 cm, head 0.3 cm, hands 10.6 cm in a step
+   out of the cast: chest turns at most 0 deg in a step (2 deg/s), feet slide 0.0 cm, head 0.2 cm, hands 0.3 cm in a step | chest ends 145.4 home 145.3 turn 90
+E new g_seal
+   into the cast : chest turns at most 3 deg in a step (66 deg/s), feet slide 0.5 cm, head 0.3 cm, hands 10.6 cm in a step
+   out of the cast: chest turns at most 11 deg in a step (226 deg/s), feet slide 1.6 cm, head 0.2 cm, hands 5.9 cm in a step | chest ends 145.3 home 145.3 turn 88.6
+E new taunt_attack
+   into the cast : chest turns at most 0 deg in a step (4 deg/s), feet slide 3.0 cm, head 9.2 cm, hands 11.1 cm in a step
+   out of the cast: chest turns at most 10 deg in a step (194 deg/s), feet slide 10.4 cm, head 10.7 cm, hands 27.3 cm in a step | chest ends 143.8 home 145.3 turn 0
+D old g_curtain
+   into the cast : chest turns at most 22 deg in a step (450 deg/s), feet slide 3.3 cm, head 0.6 cm, hands 11.2 cm in a step
+   out of the cast: chest turns at most 0 deg in a step (2 deg/s), feet slide 0.0 cm, head 0.2 cm, hands 0.3 cm in a step | chest ends 57.5 home 147.8 turn 0
+D new g_curtain
+   into the cast : chest turns at most 0 deg in a step (2 deg/s), feet slide 0.1 cm, head 0.2 cm, hands 10.5 cm in a step
+   out of the cast: chest turns at most 0 deg in a step (2 deg/s), feet slide 0.0 cm, head 0.2 cm, hands 0.3 cm in a step | chest ends 147.7 home 147.8 turn 90
+P old g_curtain
+   into the cast : chest turns at most 22 deg in a step (450 deg/s), feet slide 3.2 cm, head 0.4 cm, hands 11.3 cm in a step
+   out of the cast: chest turns at most 0 deg in a step (0 deg/s), feet slide 0.0 cm, head 0.4 cm, hands 0.2 cm in a step | chest ends 55.4 home 145.3 turn 0
+P old g_rebuke
+   into the cast : chest turns at most 23 deg in a step (456 deg/s), feet slide 3.2 cm, head 1.7 cm, hands 17.1 cm in a step
+   out of the cast: chest turns at most 46 deg in a step (912 deg/s), feet slide 10.4 cm, head 10.7 cm, hands 27.6 cm in a step | chest ends 124.9 home 145.6 turn 0
+P old g_seal
+   into the cast : chest turns at most 22 deg in a step (442 deg/s), feet slide 3.1 cm, head 0.2 cm, hands 11.3 cm in a step
+   out of the cast: chest turns at most 43 deg in a step (868 deg/s), feet slide 6.1 cm, head 0.8 cm, hands 21.2 cm in a step | chest ends 55.3 home 145.3 turn 0
+P old taunt_attack
+   into the cast : chest turns at most 22 deg in a step (442 deg/s), feet slide 3.1 cm, head 9.3 cm, hands 11.1 cm in a step
+   out of the cast: chest turns at most 44 deg in a step (880 deg/s), feet slide 6.2 cm, head 7.2 cm, hands 22.5 cm in a step | chest ends 114.5 home 145.6 turn 0
+P new g_curtain
+   into the cast : chest turns at most 0 deg in a step (4 deg/s), feet slide 0.1 cm, head 0.6 cm, hands 10.6 cm in a step
+   out of the cast: chest turns at most 0 deg in a step (0 deg/s), feet slide 0.0 cm, head 0.4 cm, hands 0.3 cm in a step | chest ends 145.3 home 145.3 turn 90
+P new g_rebuke
+   into the cast : chest turns at most 2 deg in a step (34 deg/s), feet slide 1.9 cm, head 1.2 cm, hands 17.1 cm in a step
+   out of the cast: chest turns at most 10 deg in a step (194 deg/s), feet slide 10.4 cm, head 10.6 cm, hands 27.6 cm in a step | chest ends 124.9 home 145.6 turn 0
+P new g_seal
+   into the cast : chest turns at most 1 deg in a step (12 deg/s), feet slide 0.1 cm, head 0.2 cm, hands 10.5 cm in a step
+   out of the cast: chest turns at most 2 deg in a step (30 deg/s), feet slide 0.2 cm, head 0.6 cm, hands 10.6 cm in a step | chest ends 145.3 home 145.3 turn 90
+P new taunt_attack
+   into the cast : chest turns at most 0 deg in a step (10 deg/s), feet slide 3.0 cm, head 9.2 cm, hands 10.9 cm in a step
+   out of the cast: chest turns at most 15 deg in a step (304 deg/s), feet slide 1.4 cm, head 7.1 cm, hands 22.0 cm in a step | chest ends 114.5 home 145.6 turn 0

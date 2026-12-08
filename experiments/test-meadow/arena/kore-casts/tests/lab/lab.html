@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#222}canvas{display:block}</style></head><body>
+<script src="../coven/game/lib/three.r128.min.js"></script>
+<script src="../coven/game/witches/io/meshopt_simplifier.js"></script>
+<script src="../coven/game/witches/kore/jester_tex.js"></script>
+<script src="../coven/game/witches/kore/jester_kit.js"></script>
+<script src="../coven/game/witches/kore/lod.js"></script>
+<script src="../coven/game/arena-test/kore_face_veil.js"></script>
+<script>
+// TEST ONLY: Kore alone, her casts stepped by hand, seen from above and from the foe's side.
+const q = new URLSearchParams(location.search);
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(innerWidth, innerHeight); document.body.appendChild(R.domElement);
+R.outputEncoding = THREE.sRGBEncoding;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x3a3a44);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x555566, 1.1)); const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(2, 5, 3); scene.add(dl);
+const grid = new THREE.GridHelper(8, 16, 0x888888, 0x555555); scene.add(grid);
+// the target: a post 2.6 m to her left (+X), where the host says the foe stands
+const post = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 1.6, 12), new THREE.MeshLambertMaterial({ color: 0xcc4444 })); post.position.set(2.6, 0.8, 0); scene.add(post);
+// an arrow on the ground toward the foe
+const arrow = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([0.75, 0.01, -0.05, 0.75, 0.01, 0.05, 1.25, 0.01, 0.05, 0.75, 0.01, -0.05, 1.25, 0.01, 0.05, 1.25, 0.01, -0.05, 1.25, 0.01, -0.14, 1.25, 0.01, 0.14, 1.5, 0.01, 0]), 3)), new THREE.MeshBasicMaterial({ color: 0xff5555, side: THREE.DoubleSide })); scene.add(arrow);
+const J = window.WITCH_LOD.make(q.get('w') || 'light'); scene.add(J.root); scene.add(J.fx);
+let veil = null; try { veil = addKoreFaceVeil(J); veil.sheer = 0.5; } catch (e) { console.error(e); }
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 100); J.camera = cam; if (veil) veil.camera = cam;
+const VIEWS = { top: [[0.25, 6.2, 0.001], [0.25, 0, 0]], foe: [[6.3, 1.5, 0.9], [0, 1.05, 0]], face: [[2.2, 1.55, 0.25], [0, 1.5, 0]], aud: [[0.6, 1.5, 6.5], [0.6, 1.0, 0]], q3: [[4.6, 2.2, 4.2], [0.5, 1.0, 0]], back: [[-5.5, 2.4, 1.5], [0.8, 1.0, 0]] };
+function view(n) { const v = VIEWS[n]; post.visible = n === 'aud' || n === 'q3' || n === 'back'; arrow.visible = n !== 'face'; cam.position.set(...v[0]); cam.up.set(0, 1, 0); if (n === 'top') cam.up.set(0, 0, -1); cam.lookAt(...v[1]); cam.updateMatrixWorld(); }
+let T = 0;
+const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
+const yawOf = (bone) => { const b = J.debug.SK[bone]; b.getWorldQuaternion(_q); _v.set(0, 0, 1).applyQuaternion(_q); return Math.atan2(_v.x, _v.z) * 180 / Math.PI; };
+const r3 = (v) => [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)];
+window.lab = {
+  J, veil, get t() { return T; },
+  step(n, dt) { for (let i = 0; i < n; i++) { T += dt || 0.05; J.animate(0, 0, T, dt || 0.05); } return T; },
+  play(name) { return J.play(name, true); },
+  set(k, v) { J[k] = v; },
+  draw(n) { view(n); R.render(scene, cam); },
+  fxOn(on) { J.fx.visible = on; },
+  info() { const o = { act: J.action, time: +J.time.toFixed(2), yHips: Math.round(yawOf('hips')), yChest: Math.round(yawOf('spine3')), yHead: Math.round(yawOf('head')) };
+    for (const a of ['handR', 'handL', 'tipL', 'bells', 'chest', 'head', 'hips', 'hit']) o[a] = r3(J.anchor(a, new THREE.Vector3()));
+    for (const b of ['footR', 'footL']) { J.debug.SK[b].getWorldPosition(_v); o[b] = r3(_v); }
+    return o; },
+};
+lab.step(40); lab.draw('q3');
+</script></body></html>
