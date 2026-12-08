@@ -117,3 +117,7 @@ Kore's fabric redone (Dec 8, about 16:00): `world/CLOTH-REPORT.md`, `cloth-sheet
 coarse net (about 3,000 points, not 15,300) and the graphics chip places the fine fabric. Here it thinks in about
 2.7 ms a frame where it took about 36; the outfit and its triangles are unchanged. Both pages rebuilt. The old cloth:
 `?korecloth=old`, or the test panel. Waiting for Christopher's second run on the Pixel.
+
+Christopher's second Pixel run (Dec 8, 17:42), with the new cloth: `world/pixel-results/`. Standing 59.6 frames a second
+(16.3 before); gliding 53.0, falling to 37.2 as the phone warmed (15.8 before). Kore's cloth 2.0 to 2.9 ms a frame
+(about 50 before). The Pixel's target of 30 is met.

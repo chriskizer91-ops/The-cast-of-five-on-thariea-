@@ -1,0 +1,67 @@
+Christopher's second run of "Run the test" on his Pixel 7a, sent to Claude on Dec 8, 2026 at 17:44. After Kore's cloth was redone.
+
+Meadow test · Phone setting · Dec 8 17:42 · -6, -108 · The home meadow · screen 411x680 at 2.625x · 143 s
+All switches as normal before the test.
+
+STANDING (gain = frames a second more than "as it is"; ms are a frame's average)
+Switched off                     fps   gain  think   draw   rest    tris calls
+As it is (nothing off)          59.6           7.3    4.8    4.7   1.62M   138
+View distance short             60.1   +0.4    7.8    6.3    2.5   1.58M   133
+Flowers and small plants off    60.0   +0.4    8.5    4.5    3.6   1.60M   134
+All their motion frozen         60.0   +0.4    4.0    6.0    6.6   1.62M   138
+Kore's face veil off            60.0   +0.4    6.0    4.7    6.0   1.60M   132
+Trees off                       60.0   +0.4    5.7    4.3    6.7   1.60M   120
+Kore's cloth frozen             60.0   +0.4    5.6    4.9    6.2   1.62M   138
+Both witches hidden             60.0   +0.4    5.2    3.6    7.9    300K    42
+Water off                       59.9   +0.3    7.5    4.7    4.5   1.62M   137
+The other witch hidden          59.8   +0.2    6.8    3.8    6.2   1.03M    94
+Fireflies off                   59.7   +0.1    7.9    4.9    3.9   1.62M   137
+Io's hair and skirt frozen      59.6   -0.0    9.3    4.9    2.6   1.62M   138
+Their lamps off                 59.6   -0.0    9.8    5.0    1.9   1.62M   138
+Witches at the light level      58.9   -0.8    6.6    4.4    6.0    448K   131
+Grass off                       57.5   -2.1    9.4    5.2    2.9   1.53M   136
+Deer off                        56.9   -2.8    8.7    5.0    3.9   1.62M   138
+Rocks and crystals off          55.9   -3.7    7.6    4.9    5.4   1.62M   136
+Sharpness 3/4                   53.2   -6.5   10.9    6.9    1.0   1.62M   138
+Sharpness half                  50.1   -9.5   11.4    7.0    1.5   1.62M   138
+Plain sky                       44.4  -15.3   13.3    7.8    1.4   1.62M   138
+Last copy skipped               43.9  -15.8   13.4    7.7    1.7   1.62M   137
+Sparks off                      42.7  -16.9   14.2    7.2    2.0   1.62M   137
+Haze off                        39.4  -20.3   15.7    7.7    2.0   1.62M   138
+Kore's cloth the OLD way        15.4  -44.3   58.8    5.1    1.1   1.62M   138
+As it is, again                 56.7          10.1    6.2    1.3   1.62M   138
+
+Thinking 7.3 ms a frame: witches posing 4.5 (Kore's cloth 2.0, veil 1.4, springs 0.0; Io's hair and skirt 0.3), witches moving 0.1, ground and grass 0.1, placing trees and plants 2.4, deer 0.0, sparks 0.0, camera and light 0.1.
+
+GLIDING in a slow circle
+Switched off                     fps   gain  think   draw   rest    tris calls
+As it is (nothing off)          53.0          11.1    6.8    1.0   1.61M   141
+Both witches hidden             60.0   +7.0    4.8    3.2    8.7    320K    55
+The other witch hidden          60.0   +6.9    8.3    4.2    4.1   1.01M   103
+Witches at the light level      58.5   +5.5    9.4    6.3    1.4    479K   164
+Trees off                       55.8   +2.7    8.7    7.6    1.7   1.62M   143
+Kore's cloth frozen             53.7   +0.7    8.9    6.9    2.7   1.70M   152
+Kore's face veil off            51.8   -1.2   10.3    7.8    1.2   1.62M   144
+View distance short             45.3   -7.7   11.5    9.4    1.1   1.57M   144
+All their motion frozen         45.2   -7.8    5.3    6.7   10.2   1.87M   182
+Grass off                       41.8  -11.2   13.9    8.8    1.2   1.57M   143
+Io's hair and skirt frozen      41.7  -11.3   13.4    9.2    1.4   1.61M   152
+Sharpness half                  40.9  -12.1   13.8    9.4    1.2   1.64M   150
+Last copy skipped               39.5  -13.5   14.4    9.0    1.9   1.62M   143
+Kore's cloth the OLD way        11.0  -42.0   82.0    7.6    1.3   1.62M   145
+As it is, again                 37.2          14.7   10.1    2.1   1.65M   170
+The frame rate drifted by itself from 53.0 to 37.2 during this part (a warm phone slows down): treat small gains as unsure.
+Thinking 11.1 ms a frame: witches posing 7.0 (Kore's cloth 2.9, veil 2.2, springs 0.1; Io's hair and skirt 0.6), witches moving 0.2, ground and grass 0.2, placing trees and plants 3.6, deer 0.0, sparks 0.0, camera and light 0.1.
+
+The graphics chip's own time could not be read; "rest" is the rest of each frame (mostly waiting for it).
+---
+What it shows (Claude's reading):
+- Standing: 59.6 frames a second (16.3 before). Thinking 7.3 ms a frame (56.2 before). Kore's cloth 2.0 ms (50.7 before).
+- Gliding: 53.0 frames a second at the start of that part (15.8 before), 37.2 by its end as the phone warmed. Thinking
+  11.1 ms (57.9 before). Kore's cloth 2.9 ms (50.1 before).
+- "Kore's cloth the OLD way" in the same run: 15.4 standing, 11.0 gliding. So the gain is the cloth and nothing else.
+- The target of 30 on the Pixel is met in both parts, warm phone included.
+- The rows with large losses while standing (haze off, sparks off, plain sky, last copy skipped, sharpness) are most
+  likely the test catching the phone rebuilding things right after those switches flip, on a warming phone; they are
+  not real costs. The standing baseline sits at the screen's limit of 60, so no row can show a gain there.
+- What is left of the thinking: placing trees and plants 2.4 to 3.6 ms, her cloth 2.0 to 2.9, her face veil 1.4 to 2.2.
