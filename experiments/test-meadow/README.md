@@ -82,3 +82,15 @@ Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a
 - Step 4: done and sent to Christopher (Dec 8). Four Coven tree kinds in Look A planted in the meadow, greener by
   default, one wind for grass and trees. `trees/REPORT.md`, `trees-meadow-sheet.jpg`. The page is 20.8 MB. Switches:
   `?trees=old`, `?leaf=pilot`, `?gust=demo`. The planting is a proposal. All four planned steps are now in.
+
+## Christopher's own readings (Dec 8, midday, the page with Coven's trees)
+
+"Beautiful. So beautiful. Okay. Um, I think that it's absolutely time to move on to the next. Um, I want to say that
+while playing it on my laptop at the 10 million um, view level, it looks gorgeous. It drops to about 40 frames per
+second. top level. It's about 50 to 60 frames per second. And then on my phone, both of those numbers were on the
+laptop. And then on my phone, I'm doing it at the phone setting. It's at 16 frames and 17 frames a second while jumping
+and flying."
+
+- MSI laptop: about 40 frames a second on 10M View; about 50 to 60 on the Laptop setting. The target is 60.
+- Pixel 7a, Phone setting: 16 to 17 frames a second while jumping and flying. The target is 30. (Before the cloth fix
+  it fell to 1.2 here.)
