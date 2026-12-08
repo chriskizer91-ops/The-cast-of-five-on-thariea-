@@ -108,3 +108,7 @@ Christopher, on hearing that Kore's full-detail cloth is most of the page's thin
 fable 5.2 set to effort high sub agent to redo her fabric so that it looks better or at least as good but renders with
 less like complexity". Started: a Fable 5.2 helper at high effort. Her outfit is not redesigned; only how the fabric is
 worked out and moves. The old cloth stays reachable (`?korecloth=old`, and in the test panel).
+
+Christopher ran the panel's test on his Pixel 7a at 14:05 and pasted the table: `world/pixel-results/`. On the phone
+Kore's cloth is 50.7 of the 56.2 ms a frame spent thinking; with it frozen the same scene runs at 58 to 60 frames a
+second at the same 1.71 million triangles. Nothing else moved the frame rate. The graphics chip is not the limit.
