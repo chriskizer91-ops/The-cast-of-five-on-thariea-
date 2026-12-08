@@ -101,3 +101,10 @@ Christopher: "Yes, let's continue with the next step" (a test panel in the meado
 piece costs). Done and sent: `world/PANEL-REPORT.md`, `panel-sheet.jpg`. Tap the corner numbers, then "Run the test";
 about two minutes; "Copy results" gives a table to paste. Measured here: Kore's full-detail cloth is about 36 of the
 41 ms a frame the page spends thinking. Waiting for his results from the Pixel.
+
+## Kore's fabric (Dec 8, afternoon)
+
+Christopher, on hearing that Kore's full-detail cloth is most of the page's thinking time: "Do you think we could get a
+fable 5.2 set to effort high sub agent to redo her fabric so that it looks better or at least as good but renders with
+less like complexity". Started: a Fable 5.2 helper at high effort. Her outfit is not redesigned; only how the fabric is
+worked out and moves. The old cloth stays reachable (`?korecloth=old`, and in the test panel).
