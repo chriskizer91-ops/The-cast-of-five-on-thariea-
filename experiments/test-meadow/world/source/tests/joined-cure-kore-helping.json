@@ -1,0 +1,128 @@
+{
+ "part": "cure",
+ "walked_to": [
+  212.2,
+  -96.0
+ ],
+ "light_after_lunge": 85,
+ "blade": {
+  "before": {
+   "i": 0,
+   "x": 212.8,
+   "z": -96,
+   "state": "attack",
+   "curse": 3,
+   "cursed": true,
+   "active": true,
+   "d": 1.2,
+   "calmT": -1,
+   "move": "attack"
+  },
+  "after": {
+   "i": 0,
+   "x": 212,
+   "z": -96,
+   "state": "peace",
+   "curse": 0,
+   "cursed": false,
+   "active": true,
+   "d": 0.8,
+   "calmT": 0.1,
+   "move": "calmed"
+  }
+ },
+ "cure": {
+  "player_casts": 1,
+  "all_casts_incl_ally": 5,
+  "strikes": 1,
+  "min_light": 97,
+  "freed": 1
+ },
+ "calmed_move": "calmed",
+ "thanks_move": "thanks",
+ "later_move": "walk",
+ "deer_end": [
+  {
+   "i": 0,
+   "x": 210.6,
+   "z": -96.2,
+   "state": "peace",
+   "curse": 0,
+   "cursed": false,
+   "active": true,
+   "d": 0.2,
+   "calmT": -1,
+   "move": "walk"
+  },
+  {
+   "i": 1,
+   "x": 230.9,
+   "z": -4.9,
+   "state": "search",
+   "curse": 70,
+   "cursed": true,
+   "active": true,
+   "d": 93.3,
+   "calmT": -1,
+   "move": "idle"
+  },
+  {
+   "i": 2,
+   "x": 267.7,
+   "z": -162,
+   "state": "wander",
+   "curse": 70,
+   "cursed": true,
+   "active": true,
+   "d": 87.2,
+   "calmT": -1,
+   "move": "idle"
+  },
+  {
+   "i": 3,
+   "x": 290,
+   "z": -66.2,
+   "state": "search",
+   "curse": 70,
+   "cursed": true,
+   "active": true,
+   "d": 84.8,
+   "calmT": -1,
+   "move": "idle"
+  }
+ ],
+ "checks": [
+  {
+   "check": "walked toward the blight until a deer noticed her",
+   "ok": true,
+   "note": "{\"i\": 0, \"x\": 222, \"z\": -96, \"state\": \"alert\", \"curse\": 51, \"cursed\": true, \"active\": true, \"d\": 9.8, \"calmT\": -1, \"move\": \"flinch\"} at [212.2, -96.0]"
+  },
+  {
+   "check": "the deer lunged",
+   "ok": true,
+   "note": "{\"i\": 0, \"x\": 214.6, \"z\": -96, \"state\": \"windup\", \"curse\": 3, \"cursed\": true, \"active\": true, \"d\": 2.3, \"calmT\": -1, \"move\": \"attack\"}"
+  },
+  {
+   "check": "a lunge landed: her light fell",
+   "ok": true,
+   "note": 85
+  },
+  {
+   "check": "Blade: the deer was struck (curse down, flinch or pushed)",
+   "ok": true,
+   "note": "3 -> 0, 1.2 m -> 0.8 m"
+  },
+  {
+   "check": "cured: the deer is itself again",
+   "ok": true,
+   "note": "{\"player_casts\": 1, \"all_casts_incl_ally\": 5, \"strikes\": 1, \"min_light\": 97, \"freed\": 1}"
+  },
+  {
+   "check": "calmed -> thank-you -> back to the wild played",
+   "ok": true,
+   "note": "calmed, thanks, walk"
+  }
+ ],
+ "errors": [],
+ "seconds": 36
+}

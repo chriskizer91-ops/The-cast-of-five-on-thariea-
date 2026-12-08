@@ -130,6 +130,17 @@ export function talk(w, on) {
   try { ok = C.play('talk', true) !== false; } catch (_) { ok = false; }
   if (!ok && C.model && C.model.play) { try { C.model.play('talk', true); } catch (_) { } }
 }
+// Experiment (step 3, Dec 8): one of her own moves, played at once (for a cure or a blade strike), and stopped again.
+// Coven's moves are long (1.5 to 3.4 s); the meadow stops them when she runs off (stopMove), so she never slides.
+export function playMove(w, name) {
+  const C = w.coven; if (w.air) return false;
+  try { if (w.phased) { if (C.hasAction && !C.hasAction(name)) return false; return C.play(name, true) !== false; } return C.play(name, true) !== false; } catch (_) { return false; }
+}
+export function stopMove(w) {
+  const C = w.coven; if (!C.busy) return;
+  try { if (w.phased) { if (C.stop) C.stop(); } else if (C.reset) C.reset(); } catch (_) { }
+}
+export function moveName(w) { const C = w.coven; return C.busy ? (C.actionName || C.action || '?') : ''; }
 // shown or not (drawn only when the camera can see her: Experiment, the cheap win from MEASURE-SCENE.md)
 export function showWitch(w, on) {
   if (w.shown === on) return; w.shown = on; w.root.visible = on; if (w.fx) w.fx.visible = on;

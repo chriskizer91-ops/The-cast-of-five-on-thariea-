@@ -1,0 +1,109 @@
+{
+ "part": "lose",
+ "before": {
+  "x": 329.9700526442413,
+  "y": 37.198631752184326,
+  "z": -40.014723520279496,
+  "yaw": 1.5708,
+  "light": 100,
+  "allyLight": 100,
+  "faint": 0,
+  "casts": 0,
+  "strikes": 0,
+  "freed": 0,
+  "move": ""
+ },
+ "arena_weight": "full",
+ "shown_after_ms": 774,
+ "world_frames_drawn_while_arena_open": 0,
+ "outcome": "lose",
+ "result": "lost",
+ "after": {
+  "x": 247.43783070203,
+  "y": 34.8651028756049,
+  "z": -69.55808542845938,
+  "yaw": 1.7415926535897932,
+  "light": 100,
+  "allyLight": 100,
+  "faint": 0,
+  "casts": 0,
+  "strikes": 0,
+  "freed": 0,
+  "move": ""
+ },
+ "enc": {
+  "after": {
+   "x": 247.43783070203,
+   "y": 34.8651028756049,
+   "z": -69.55808542845938,
+   "yaw": 1.7415926535897932,
+   "t": 0.5166666666666666
+  },
+  "before": {
+   "x": 329.9087260706636,
+   "y": 37.190330664865776,
+   "z": -40.04487453095654,
+   "yaw": 1.5708,
+   "ax": 327.54462160461526,
+   "az": -38.975720614950525,
+   "t": 0.5166666666666666
+  },
+  "result": "lost",
+  "log": [
+   {
+    "fight": "tough",
+    "at": [
+     330,
+     -40
+    ],
+    "walked": 0,
+    "result": "lost"
+   }
+  ],
+  "calm": 220,
+  "frameHidden": true
+ },
+ "arena_idle_after": {
+  "canvases": 0,
+  "battle": false
+ },
+ "drawn": {
+  "before_open_2_5s": 12,
+  "while_open": 0,
+  "after_close_2_5s": 8
+ },
+ "js_heap_mb": [
+  298.4,
+  497.5,
+  502.3
+ ],
+ "checks": [
+  {
+   "check": "the arena told the meadow: lost",
+   "ok": true,
+   "note": "lose"
+  },
+  {
+   "check": "the world drew nothing while the arena was open",
+   "ok": true,
+   "note": "frames drawn while open: 0 (1 may be the frame in flight)"
+  },
+  {
+   "check": "the world draws again after",
+   "ok": true,
+   "note": 8
+  },
+  {
+   "check": "the arena stopped drawing after (no 3D canvas left in its frame)",
+   "ok": true,
+   "note": "{\"canvases\": 0, \"battle\": false}"
+  },
+  {
+   "check": "lost: woke at the nearest altar, light full",
+   "ok": true,
+   "note": "from 330.0, -40.0 to 247.4, -69.6"
+  }
+ ],
+ "errors": [],
+ "seconds": 170
+}

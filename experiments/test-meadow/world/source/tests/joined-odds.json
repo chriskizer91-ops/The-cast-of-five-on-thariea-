@@ -1,0 +1,59 @@
+{
+ "part": "odds",
+ "own_numbers": {
+  "encs": [
+   {
+    "fight": "pair",
+    "x": 174,
+    "z": 6,
+    "ground": true,
+    "wild": {
+     "k": 0.3181109526844258,
+     "c": 0,
+     "perM": 0.0021976308746216888
+    },
+    "walked": 174
+   }
+  ],
+  "walked": 173.9499999999984,
+  "at": [
+   173.9499999988251,
+   5.999361045972399
+  ]
+ },
+ "x20": {
+  "encs": [
+   {
+    "fight": "pair",
+    "x": 50,
+    "z": 20,
+    "ground": true,
+    "wild": {
+     "k": 0,
+     "c": 0,
+     "perM": 0.02857142857142857
+    },
+    "walked": 63
+   }
+  ],
+  "walked": 63.00000000000018,
+  "at": [
+   49.79999999946149,
+   19.999706878233013
+  ]
+ },
+ "checks": [
+  {
+   "check": "x20: encounters happened while walking",
+   "ok": true,
+   "note": 1
+  },
+  {
+   "check": "x20: none in the camp circle, near an altar or in the air",
+   "ok": true,
+   "note": "[]"
+  }
+ ],
+ "errors": [],
+ "seconds": 58
+}

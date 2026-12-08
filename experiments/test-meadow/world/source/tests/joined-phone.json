@@ -1,0 +1,119 @@
+{
+ "part": "phone",
+ "upright": {
+  "size": [
+   412,
+   880
+  ],
+  "cure": {
+   "x": 320,
+   "y": 698,
+   "w": 68,
+   "h": 68,
+   "shown": true,
+   "dim": false
+  },
+  "blade": {
+   "x": 242,
+   "y": 718,
+   "w": 58,
+   "h": 58,
+   "shown": true,
+   "dim": false
+  },
+  "jump": {
+   "x": 312,
+   "y": 778,
+   "w": 84,
+   "h": 84,
+   "shown": true,
+   "dim": false
+  },
+  "dash": {
+   "x": 236,
+   "y": 794,
+   "w": 60,
+   "h": 60,
+   "shown": true,
+   "dim": false
+  },
+  "bar": {
+   "x": 150,
+   "y": 56,
+   "w": 112,
+   "h": 8,
+   "shown": true,
+   "dim": false
+  }
+ },
+ "sideways": {
+  "size": [
+   880,
+   412
+  ],
+  "cure": {
+   "x": 788,
+   "y": 230,
+   "w": 68,
+   "h": 68,
+   "shown": true,
+   "dim": false
+  },
+  "blade": {
+   "x": 710,
+   "y": 250,
+   "w": 58,
+   "h": 58,
+   "shown": true,
+   "dim": false
+  },
+  "jump": {
+   "x": 780,
+   "y": 310,
+   "w": 84,
+   "h": 84,
+   "shown": true,
+   "dim": false
+  },
+  "dash": {
+   "x": 704,
+   "y": 326,
+   "w": 60,
+   "h": 60,
+   "shown": true,
+   "dim": false
+  },
+  "bar": {
+   "x": 384,
+   "y": 16,
+   "w": 112,
+   "h": 8,
+   "shown": true,
+   "dim": false
+  }
+ },
+ "checks": [
+  {
+   "check": "upright: the four buttons are clear of the middle of the screen",
+   "ok": true,
+   "note": "{\"cure\": {\"x\": 320, \"y\": 698, \"w\": 68, \"h\": 68, \"shown\": true, \"dim\": false}, \"blade\": {\"x\": 242, \"y\": 718, \"w\": 58, \"h\": 58, \"shown\": true, \"dim\": false}, \"jump\": {\"x\": 312, \"y\": 778, \"w\": 84, \"h\": 84, \"shown\": true, \"dim\": false}, \"dash\": {\"x\": 236, \"y\": 794, \"w\": 60, \"h\": 60, \"shown\": true, \"dim\": false}}"
+  },
+  {
+   "check": "upright: the bar shows (animal near, light 72)",
+   "ok": true,
+   "note": "{\"x\": 150, \"y\": 56, \"w\": 112, \"h\": 8, \"shown\": true, \"dim\": false}"
+  },
+  {
+   "check": "sideways: the four buttons are clear of the middle of the screen",
+   "ok": true,
+   "note": "{\"cure\": {\"x\": 788, \"y\": 230, \"w\": 68, \"h\": 68, \"shown\": true, \"dim\": false}, \"blade\": {\"x\": 710, \"y\": 250, \"w\": 58, \"h\": 58, \"shown\": true, \"dim\": false}, \"jump\": {\"x\": 780, \"y\": 310, \"w\": 84, \"h\": 84, \"shown\": true, \"dim\": false}, \"dash\": {\"x\": 704, \"y\": 326, \"w\": 60, \"h\": 60, \"shown\": true, \"dim\": false}}"
+  },
+  {
+   "check": "sideways: the bar shows (animal near, light 72)",
+   "ok": true,
+   "note": "{\"x\": 384, \"y\": 16, \"w\": 112, \"h\": 8, \"shown\": true, \"dim\": false}"
+  }
+ ],
+ "errors": [],
+ "seconds": 38
+}

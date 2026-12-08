@@ -8,14 +8,20 @@
 // to Eleven Altars' night), the Talk view, the corner numbers, witches not drawn off screen, grass thinned, the hooks for
 // step 3 (creatures, staged fights, pause).
 //   ?preset=phone|laptop|ultra   start at once on that setting (also #auto-phone etc., as play.js)
-//   ?creatures=1                 Eleven Altars' creature code switched on (see REPORT.md: step 3)
+//   ?creatures=off               (step 3) no corrupted animals (they wake by default now; ?creatures=1 still works)
+//   ?encounters=off              (step 3) no random encounters;  ?encounter=now (or =pair|mixed|tough) starts one at once
+//   ?grass=old                   (step 3) step 1's grass (twice the blades)
+//   ?witches=light               (step 3) passed on to the arena (Coven's lighter witches there); the meadow's stay full
+// Experiment (step 3, Dec 8): the join. Corrupted animals are cured in real time with Eleven Altars' own small spells and
+// blade (its main.js: cast, the blade's light strikes, taint, overwhelm, the ally's help); random encounters open the
+// arena page (arena/arena.html, carried inside this file) full-screen in a frame over the paused world.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { U, WL } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/world.js';
-import { Particles, COL } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/magic.js';
+import { Particles, COL, Bolts } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/magic.js';
 import { countLoaded } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/bench.js';
 import { RegionWorld, WALL, WIND } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/regions/region.js';
 import { Solids } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/solids.js';
@@ -24,9 +30,9 @@ import { lesserAltar } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-
 import { Beasts } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/chapter/beasts.js';
 import { CLOCK } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/creatures2/index.js';
 import { BEASTS as WOOD_BEASTS } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/chapter/heartwood/kinds.js';
-import { makeWitch, animateWitch, setCamera, setVeil, talk, showWitch, GLIDE } from './coven_chars.js';
+import { makeWitch, animateWitch, setCamera, setVeil, talk, showWitch, GLIDE, playMove, stopMove, moveName } from './coven_chars.js';
 const AIR0 = { glide: false, vy: 0, speed: 0, dash: false, dive: false };   // Experiment (glide): what animateWitch is told when she is on the ground
-import { addUniforms, Mood, moodAt } from './meadow_look.js';
+import { addUniforms, Mood, moodAt, curseAt } from './meadow_look.js';
 import { meadowPlace, SPOTS } from './meadow_place.js';
 import DATA from './meadow_data.js';
 
@@ -43,7 +49,7 @@ const PRESETS = {
 const LABEL = { phone: 'Phone', laptop: 'Laptop', ultra: '10M View' };
 const QS = new URLSearchParams(location.search);
 
-let Q, renderer, scene, camera, composer, bloom, world, parts, clock, player, ally, solids, marks, altars = [], beasts = null, mood, hemiL, moonL;
+let Q, renderer, scene, camera, composer, bloom, world, parts, bolts, clock, player, ally, solids, marks, altars = [], beasts = null, mood, hemiL, moonL;
 const S = { started: false, paused: false, t: 0, frame: 0, camYaw: 0, camPitch: 0.22, camDist: 6.5, talk: 0, talking: false };
 const input = { x: 0, y: 0, jump: false, keys: {} };
 const fmt = n => n >= 1e9 ? (n / 1e9).toFixed(2) + ' B' : n >= 1e6 ? (n / 1e6).toFixed(2) + ' M' : n >= 1e3 ? (n / 1e3).toFixed(0) + ' K' : String(Math.round(n));
@@ -51,8 +57,8 @@ function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.c
 
 export function boot() {
   for (const b of document.querySelectorAll('[data-q]')) b.addEventListener('click', () => start(b.dataset.q));
-  $('#controlsHint').innerHTML = TOUCH ? 'Left thumb moves · right thumb looks · Jump (hold to glide, again in the air to Moonleap) · Dash'
-    : 'WASD move · mouse looks · Space jump, hold to glide, again in the air to Moonleap · Shift dash · Q swap witch · T talk';
+  $('#controlsHint').innerHTML = TOUCH ? 'Left thumb moves · right thumb looks · Jump (hold to glide, again in the air to Moonleap) · Dash · Cure · Blade'
+    : 'WASD move · mouse looks · Space jump, hold to glide, again in the air to Moonleap · Shift dash · F or click: Cure · C: Blade · Q swap witch · T talk';   // Experiment (step 3): Cure and Blade
   const m = location.hash.match(/^#auto-(phone|laptop|ultra)$/), p = QS.get('preset');
   if (m) start(m[1]); else if (PRESETS[p]) start(p);
 }
@@ -103,18 +109,20 @@ async function start(preset) {
   world.stats.world += marks.tris + altars.reduce((s, a) => s + a.model.tris, 0);
   await prog('Waking the witches', 0.95);
   parts = new Particles(scene, Q.bloom ? 6000 : 3000);
+  bolts = new Bolts(parts);          // Experiment (step 3): Eleven Altars' small spells (magic.js), as main.js
   const W = {};
   for (const k of ['io', 'kore']) {
     const m = makeWitch(k); scene.add(m.root);
-    const sp = world.SPAWN, w = W[k] = { kind: k, m, pos: V3(sp.x + (k === 'io' ? 0 : -2), 0, sp.z + (k === 'io' ? 0 : 2)), vy: 0, yaw: sp.yaw, speed: 0, cd: { dash: 0 }, dashT: 0, ground: true };
+    const sp = world.SPAWN, w = W[k] = { kind: k, m, pos: V3(sp.x + (k === 'io' ? 0 : -2), 0, sp.z + (k === 'io' ? 0 : 2)), vy: 0, yaw: sp.yaw, speed: 0, cd: { dash: 0, cast: 0, blade: 0 }, dashT: 0, ground: true,
+      light: 100, invT: 0, hurtT: 0, regenWait: 0, faint: 0, combo: 0, comboT: 0 };   // Experiment (step 3): main.js's light (her health, a share of 100) and its timers
     w.pos.y = world.h(w.pos.x, w.pos.z);
     // a soft light that walks with her (as play.js and experiment 1: Coven's materials were lit by Coven's own scenes)
     w.lamp = new THREE.PointLight(k === 'io' ? '#ffe2c0' : '#f4d4ff', 5, 8, 1.5); w.lamp.position.set(0.5, 2.0, 2.2); m.root.add(w.lamp);
   }
   player = W.io; ally = W.kore; S.camYaw = world.SPAWN.yaw;
   for (const w of [player, ally]) w.target = { pos: w.pos, alive: () => true, point: () => w.pos.clone().add(V3(0, 1.1, 0)), radius: 0.5, witch: w };   // (main.js) what a creature aims at
-  // Experiment: Eleven Altars' creature code is in the page but off; ?creatures=1 wakes a few corrupted deer (step 3)
-  if (QS.get('creatures') === '1') await wakeCreatures(prog);
+  // Experiment (step 3): the corrupted animals wake by default now (?creatures=off: none)
+  if (!/^(off|0)$/.test(QS.get('creatures') || '')) await wakeCreatures(prog);
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.42, 0.35, 1.05); bloom.enabled = Q.bloom; composer.addPass(bloom);
@@ -132,12 +140,16 @@ async function start(preset) {
   toast(`The home meadow, by the Moon Faire. The blight lies east.`, 4200);
   if (!QS.has('test')) requestAnimationFrame(loop);
   window.__ready = true;
+  { const e = QS.get('encounter'); if (e) setTimeout(() => startEncounter(FIGHT_OK[e] ? e : pickFight()), 300); }   // Experiment (step 3): ?encounter=now starts one at once
 }
 
 // Experiment: grass thinned. Each patch's blades are in random order, so drawing only the first share of them thins it
 // evenly (as MEASURE-SCENE.md's test did). 15 indices a blade.
+// Experiment (step 3, Dec 8): half of that again (Chris: "reduce the amount of grass by half ... as long as there's enough
+// grass to like show wind effects"): 42.5% of the near ring's blades and 27.5% of the far ring's. ?grass=old keeps step 1's.
+const GRASS_OLD = QS.get('grass') === 'old', GRASS_HALF = GRASS_OLD ? 1 : 0.5;
 function thinGrass() {
-  for (const [g, k] of [[world.gNear, Q.keepNear], [world.gFar, Q.keepFar]]) g.mesh.geometry.setDrawRange(0, Math.floor(g.blades * k) * 15);
+  for (const [g, k] of [[world.gNear, Q.keepNear], [world.gFar, Q.keepFar]]) g.mesh.geometry.setDrawRange(0, Math.floor(g.blades * k * GRASS_HALF) * 15);
 }
 
 // ---------------------------------------------------------------- creatures (off unless ?creatures=1; step 3 builds on this)
@@ -145,15 +157,270 @@ async function wakeCreatures(prog) {
   await prog('Waking the creatures', 0.93);
   beasts = new Beasts({ scene, world, parts, WL, preset: S.preset, wlAt: (x, z) => world.wlAt(x, z), kinds: { deerhind: WOOD_BEASTS.deerhind } });   // the Heartwood's red deer (its numbers)
   await beasts.load(['deerhind']);
-  const C = DATA.corrupt;
-  for (let i = 0; i < 4; i++) { const a = 2.6 + i * 0.35, r = C.r + 20 + i * 12; beasts.spawn('deerhind', C.x + Math.cos(a) * r, C.z + Math.sin(a) * r, true); }
+  // Experiment (step 3): five red deer, spread along the blight's meadow side, 30 to 60 m apart (a handful, not a crowd).
+  // They graze until they see a witch. Only the nearest few are awake at once (4 on the Phone setting, 8 on the Laptop).
+  const K = beasts.K.deerhind;
+  for (const [x, z] of DEER_AT) {         // a spot it may stand on (Eleven Altars keeps beasts 70 m in from the wall): the one given, or the nearest within 40 m
+    let at = beasts.ok(K, x, z) ? [x, z] : null;
+    for (let r = 4; !at && r <= 40; r += 4) for (let a = 0; a < 6.28 && !at; a += 0.5) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (beasts.ok(K, px, pz)) at = [px, pz]; }
+    if (at) beasts.spawn('deerhind', at[0], at[1], true);
+  }
+  beasts.spawned = beasts.list.length;
+}
+const DEER_AT = [[222, -96], [236, 18], [268, -162], [282, 66], [312, -58]];
+
+// ---------------------------------------------------------------- Experiment (step 3): curing in real time
+// Eleven Altars' own way (its main.js), cut to what the meadow has (beasts only; no spires, wraiths, rites or rules):
+//   Cure  = its small spell, "cast": Io throws one homing starbolt (power 20, again after 0.32 s); Kore throws three
+//           sparks fanned out (power 8 each, again after 0.42 s). Aimed by its autoTarget: the corrupted animal nearest
+//           ahead of the camera within 48 m, or any within 6 m. (Experiment: if none is ahead, the nearest within 30 m.)
+//   Blade = its blade's light strikes (blades/attacks.js): a combo of three, Io 16/16/24, Kore 22/22/34, of which a
+//           beast takes only 0.3 ("blades are gentle with beasts"): so in Eleven Altars the blade ALSO wears the curse
+//           down, a little. A strike makes the animal flinch and slows it (beasts.hit, unchanged). Experiment: it is
+//           also pushed back 2 m. Its heavy swing (hold) and its blade models are not here (they fit Eleven Altars'
+//           own witches' arms, not Coven's): the strike is a crescent of light and one of her own moves.
+//   A deer's curse is 75 (the Heartwood's numbers): about four of Io's starbolts, or three of Kore's casts, calm it.
+//   Calmed: Eleven Altars' own calmed -> thank-you -> back to the wild (beasts.js); both witches get 12 light back.
+// Hurt: a lunge that lands takes its damage (a red deer: 15) from her light, knocks her back, and she gets it back
+// slowly (5 a second, after 3 s unhurt). At 0 the one you play is overwhelmed: the screen fades and both wake at the
+// nearest lesser altar or the camp with full light (main.js: the nearest kindled altar or the start). The other witch,
+// if overwhelmed, is gone 5 s and comes back with 60.
+const CURE = { io: { power: 20, cd: 0.32, move: 'e_throw' }, kore: { power: 8, cd: 0.42, move: 'ill_omen' } };
+const BLADE = { io: { light: [16, 16, 24], dur: 0.3, move: 'sickle' }, kore: { light: [22, 22, 34], dur: 0.42, move: 'gilded_rebuke' }, beast: 0.3, combo: 0.5, reach: 2.4, arc: 1.25, push: 2 };
+const NAMES = { io: 'Io', kore: 'Kore' };
+function spellTargets() { return beasts ? beasts.list.filter(c => c.cursed && c.active) : []; }
+function camAim() { return V3(Math.sin(S.camYaw) * Math.cos(S.camPitch * 0.5), -Math.sin(S.camPitch * 0.5) * 0.4, Math.cos(S.camYaw) * Math.cos(S.camPitch * 0.5)).normalize(); }   // main.js's camFwd
+function autoTarget(w, dir, range = 48, cone = 0.55) {      // main.js's, unchanged but for the meadow's list
+  let best = null, bs = 1e9; const o = w.pos.clone().add(V3(0, 1.3, 0));
+  for (const t of spellTargets()) {
+    const p = t.point(), d = p.distanceTo(o); if (d > range) continue;
+    const dd = p.clone().sub(o).normalize(), dot = dd.x * dir.x + dd.z * dir.z;
+    if (dot < cone && d > 6) continue;
+    const sc = d * (1.6 - dot); if (sc < bs) { bs = sc; best = t; }
+  }
+  return best;
+}
+function nearestCursed(w, range) { let best = null, bd = range; for (const t of spellTargets()) { const d = Math.hypot(t.x - w.pos.x, t.z - w.pos.z); if (d < bd) { bd = d; best = t; } } return best; }
+function handPos(w) { const p = V3(); w.m.arms[1].hand.getWorldPosition(p); return p; }
+function faceAt(w, p) { w.yaw = Math.atan2(p.x - w.pos.x, p.z - w.pos.z); w.m.root.rotation.y = w.yaw; w.m.cast = 1.3; }   // she faces what she casts at, and holds it a moment (main.js)
+function cast(w, forced) {
+  if (!S.started || S.paused || w.cd.cast > 0 || w.faint > 0 || S.talking) return;
+  const dir = w === player ? camAim() : V3(Math.sin(w.yaw), 0, Math.cos(w.yaw));
+  const tgt = forced || autoTarget(w, dir) || nearestCursed(w, 30);
+  if (tgt) faceAt(w, tgt.point()); else if (w === player) { w.yaw = S.camYaw; w.m.cast = 1.3; }
+  const C = CURE[w.kind]; w.cd.cast = C.cd;
+  if (!w.cd.move || w.cd.move <= 0) { if (playMove(w.m, C.move)) w.moveT = 0; w.cd.move = 0.9; }      // her own move, not restarted on every quick cast
+  const from = handPos(w);
+  if (w.kind === 'io') {
+    const d = tgt ? tgt.point().sub(from).normalize() : dir.clone();
+    bolts.fire({ pos: from, dir: d.add(V3(0, 0.15, 0)).normalize(), speed: 34, turn: 9, power: C.power, color: COL.io, color2: COL.ioB, target: tgt, owner: w });
+  } else {
+    for (let k = -1; k <= 1; k++) {
+      const base = tgt ? tgt.point().sub(from).normalize() : dir.clone();
+      base.applyAxisAngle(V3(0, 1, 0), k * 0.45).add(V3(0, 0.3, 0)).normalize();
+      bolts.fire({ pos: from, dir: base, speed: 26, turn: 6, power: C.power, color: k ? COL.koreB : COL.kore, color2: COL.kore, target: tgt, owner: w, radius: 0.7 });
+    }
+  }
+  S.casts = (S.casts || 0) + 1;
+}
+function blade(w) {
+  if (!S.started || S.paused || w.cd.blade > 0 || w.faint > 0 || S.talking) return;
+  const B = BLADE[w.kind];
+  const tgt = nearestCursed(w, B.reach + 2.5);
+  if (tgt) faceAt(w, tgt.point()); else if (w === player && moveVec().lengthSq() < 0.01) { w.yaw = S.camYaw; w.m.cast = 1.3; }
+  w.combo = w.comboT > 0 ? (w.combo + 1) % 3 : 0; w.comboT = B.dur + BLADE.combo; w.cd.blade = B.dur;
+  if (w.combo === 0 || !w.m.coven.busy) playMove(w.m, B.move);
+  // the crescent of light the strike sweeps (her colour), round her front
+  const f = V3(Math.sin(w.yaw), 0, Math.cos(w.yaw)), side = V3(f.z, 0, -f.x), c = w.kind === 'io' ? COL.ioB : COL.kore, c2 = w.kind === 'io' ? COL.free : COL.koreB, dirS = w.combo === 1 ? -1 : 1;
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 25 - 0.5) * 2 * B.arc * dirS, r = 1.2 + B.reach * 0.55, x = w.pos.x + (f.x * Math.cos(a) + side.x * Math.sin(a)) * r, z = w.pos.z + (f.z * Math.cos(a) + side.z * Math.sin(a)) * r;
+    parts.emit(x, w.pos.y + 1.0 + (i / 25 - 0.5) * 0.5 * dirS, z, (x - w.pos.x) * 1.5, 0.2, (z - w.pos.z) * 1.5, i % 3 ? c : c2, 0.42, 0.35, 0.2);
+  }
+  // what the strike reaches: every cursed animal within reach in front of her (Eleven Altars' arc test)
+  for (const t of spellTargets()) {
+    const dx = t.x - w.pos.x, dz = t.z - w.pos.z, d = Math.hypot(dx, dz);
+    if (d > B.reach + t.radius + 0.5) continue;
+    const ang = Math.abs(((Math.atan2(dx, dz) - w.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (ang > B.arc && d > 1.2) continue;
+    const freed = beasts.hit(t, B.light[w.combo] * BLADE.beast, w.target);
+    parts.burst(t.point(), COL.free, 16, 4, 0.35, 0.5);
+    if (!freed) { const k = BLADE.push / Math.max(0.5, d); const p = { x: t.x + dx * k, z: t.z + dz * k }; if (beasts.ok(t.S, p.x, p.z)) { t.x = p.x; t.z = p.z; } t.state = t.state === 'attack' || t.state === 'windup' ? 'chase' : t.state; t.cd = Math.max(t.cd || 0, 0.8); }   // Experiment: pushed back, its lunge broken off
+    onFree(freed, t);
+  }
+  S.strikes = (S.strikes || 0) + 1;
+}
+function onHit(b, t) { onFree(beasts.hit(t, b.power, b.owner ? b.owner.target : player.target), t); }
+function onFree(freed, c) {
+  if (!freed) return;
+  toast(c.S.freedLine || `The ${c.S.name} is itself again.`, 2200);
+  for (const w of [player, ally]) if (w.faint <= 0) w.light = Math.min(100, w.light + 12);
+  S.freed = (S.freed || 0) + 1;
+}
+function taint(w, dmg, src) {
+  if (w.invT > 0 || w.faint > 0 || S.waking) { parts.burst(w.pos.clone().add(V3(0, 1, 0)), COL.free, 10, 3, 0.3, 0.4); return; }
+  w.light -= dmg; w.hurtT = 0.5; w.regenWait = 3; S.hurtSeen = S.t;
+  const k = V3(w.pos.x - src.x, 0, w.pos.z - src.z).normalize();
+  w.knock = k.multiplyScalar(9); w.vy = 4; w.ground = false;
+  parts.burst(w.pos.clone().add(V3(0, 1, 0)), COL.curseB, 30, 5, 0.4, 0.7);
+  stopMove(w.m);
+  if (w === player) { const h = $('#hurt'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); }
+  if (w.light <= 0) overwhelm(w);
+}
+function overwhelm(w) {
+  w.light = 0;
+  if (w === ally) { w.faint = 5; toast(NAMES[w.kind] + ' is overwhelmed. She will find you again.', 2400); return; }
+  toast(NAMES[w.kind] + ' is overwhelmed by the curse…', 2200);
+  w.faint = 2.2; S.waking = 1.6; $('#fade').classList.add('on');
+}
+// both witches wake at the nearest lesser altar, or the camp, with their light full (main.js's overwhelm, on the game's clock)
+function safeSpots() { return [{ x: world.SPAWN.x, z: world.SPAWN.z, name: 'the camp' }, ...SPOTS.altars.map(a => ({ x: a.x + Math.sin(a.rot) * 2.6, z: a.z + Math.cos(a.rot) * 2.6, yaw: a.rot + Math.PI, name: a.name }))]; }
+function wakeNearest() {
+  const sp = safeSpots().sort((a, b) => Math.hypot(a.x - player.pos.x, a.z - player.pos.z) - Math.hypot(b.x - player.pos.x, b.z - player.pos.z))[0];
+  for (const w of [player, ally]) {
+    w.pos.set(sp.x + (w === ally ? -1.6 : 0), 0, sp.z + (w === ally ? 1.2 : 0)); w.pos.y = world.h(w.pos.x, w.pos.z);
+    w.light = 100; w.faint = 0; w.vy = 0; w.ground = true; w.soar = false; w.knock = null; w.m.root.visible = true; stopMove(w.m);
+  }
+  if (sp.yaw !== undefined) { player.yaw = ally.yaw = sp.yaw; S.camYaw = sp.yaw; }
+  if (beasts) for (const c of beasts.list) if (c.cursed) { c.state = 'wander'; c.tgt = null; }
+  for (const b of bolts.list) b.life = 0;
+  S.snap = true; S.wokeAt = sp.name; S.waking = 0;
+  $('#fade').classList.remove('on');
+  return sp;
+}
+// the other witch helps (main.js's allyAI, its thinking part: every second or so, the blade if an animal is close, else a cure)
+function allyThink(dt) {
+  const a = ally; if (a.faint > 0 || !beasts || S.noAllyHelp) return;      // (S.noAllyHelp: a test switch, for pictures of one witch curing alone)
+  a.think = (a.think || 0) - dt; if (a.think > 0) return;
+  a.think = 0.85 + Math.random() * 0.4;
+  const t = autoTarget(a, V3(Math.sin(a.yaw), 0, Math.cos(a.yaw)), 26, -1.5);
+  if (!t) return;
+  if (Math.hypot(t.x - a.pos.x, t.z - a.pos.z) < 2.6) blade(a); else cast(a, t);
+}
+
+// the small light bar (only while animals are near or she is hurt) and the Cure and Blade buttons, dimmed with nothing to cure
+function fightUI() {
+  if (S.frame % 3) return;
+  let near = false, seen = false;
+  for (const c of spellTargets()) { const d = Math.hypot(c.x - player.pos.x, c.z - player.pos.z); if (d < 48) near = true; if (d < 40 && /alert|chase|windup|attack/.test(c.state)) seen = true; }
+  const show = near || player.light < 99.5 || S.waking > 0, bar = $('#light');
+  bar.classList.toggle('gone', !show);
+  if (show) { $('#lightFill').style.width = Math.max(0, player.light) + '%'; bar.classList.toggle('low', player.light < 35); }
+  $('#bCure').classList.toggle('idle', !near); $('#bBlade').classList.toggle('idle', !near);
+  if (seen && !S.fightTold) { S.fightTold = true; toast(TOUCH ? 'A corrupted deer! Cure calms it. Blade keeps it back.' : 'A corrupted deer! Cure: F or click. Blade: C.', 3800); }
+}
+
+// ---------------------------------------------------------------- Experiment (step 3): random encounters open the arena
+// Walking on the ground in the wild, a fight can start: the arena page (arena/arena.html, carried in this file as text and
+// read at build time) opens in a frame over the paused world, which stops drawing. When the player leaves the fight's end
+// card the frame is hidden (kept for the next one) and the world carries on where it was.
+// THE NUMBERS ARE PROPOSALS FOR CHRIS (flagged in JOINED-REPORT.md):
+//   - chance per metre walked: 1 in 700 in the open meadow, rising to 1 in 260 at the blight's edge and 1 in 190 deep
+//     inside it. With the calm spell, at a run (7 m a second): about one fight every 2 minutes in the open meadow, one a
+//     minute near the blight, a little more often deep inside it
+//   - none in the camp's circle (50 m round its middle), within 30 m of a lesser altar, in the air, swimming, talking,
+//     or while corrupted animals are chasing her (that is a real-time fight already)
+//   - a calm spell after every fight: the next 200 m walked (about 30 s of running) bring none; 120 m after the start
+//   - which fight: the pair mostly; the mixed group 15% of the time in the meadow, up to 35% in the blight; the tough
+//     one only deep in the blight (more than halfway into the curse), 15% of the time there
+const ENC = { perM: [1 / 700, 1 / 260, 1 / 190], camp: 50, altar: 30, calm: 200, calm0: 120, mixed: [0.15, 0.35], tough: 0.15, toughDeep: 0.5 };
+const ENC_OFF = QS.get('encounters') === 'off';
+const FIGHT_OK = { pair: 1, mixed: 1, tough: 1 };
+const E = { calm: ENC.calm0, walked: 0, open: false, frame: null, ready: false, want: null, n: 0, log: [] };
+function wildAt(p) {
+  if (Math.hypot(p.x - world.SPAWN.x, p.z - world.SPAWN.z) < ENC.camp || Math.hypot(p.x, p.z) < ENC.camp) return null;
+  for (const a of SPOTS.altars) if (Math.hypot(p.x - a.x, p.z - a.z) < ENC.altar) return null;
+  const k = moodAt(DATA.corrupt, p.x, p.z), c = curseAt(DATA.corrupt, p.x, p.z);
+  return { k, c, perM: c > 0 ? ENC.perM[1] + (ENC.perM[2] - ENC.perM[1]) * c : ENC.perM[0] + (ENC.perM[1] - ENC.perM[0]) * k };
+}
+function pickFight(p = player.pos) {
+  const k = moodAt(DATA.corrupt, p.x, p.z), c = curseAt(DATA.corrupt, p.x, p.z), r = Math.random();
+  if (c > ENC.toughDeep && r < ENC.tough) return 'tough';
+  return Math.random() < ENC.mixed[0] + (ENC.mixed[1] - ENC.mixed[0]) * Math.max(k, c) ? 'mixed' : 'pair';
+}
+function encounterTick(dt) {
+  if (ENC_OFF || E.open || S.talking || player.faint > 0 || S.waking > 0) return;
+  const p = player;
+  if (!p.ground || p.soar || p.dashT > 0 && !p.ground) return;
+  if (world.h(p.pos.x, p.pos.z) < world.wlAt(p.pos.x, p.pos.z) - 0.9) return;            // swimming
+  if (beasts && beasts.list.some(c => c.cursed && c.active && /chase|windup|attack/.test(c.state))) return;
+  const step = p.speed * dt; if (step <= 0.01) return;
+  E.walked += step;
+  if (E.calm > 0) { E.calm -= step; return; }
+  const w = wildAt(p.pos); if (!w) return;
+  if (Math.random() < 1 - Math.exp(-w.perM * step)) startEncounter(pickFight());
+}
+// the transition: the screen closes to the night's violet from its edges in under a second (no flash), the world pauses
+function startEncounter(fight) {
+  if (E.open || !S.started) return;
+  E.open = true; E.n++; E.fight = fight; E.before = { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw, ax: ally.pos.x, az: ally.pos.z, t: S.t };
+  E.log.push({ fight, at: [Math.round(player.pos.x), Math.round(player.pos.z)], walked: Math.round(E.walked) });
+  input.x = input.y = 0; input.jump = false; input.keys = {}; stopMove(player.m); stopMove(ally.m);
+  setTalk(false);
+  MEADOW.startStagedFight({ fight });
+}
+function irisTo(closed, ms = 520) {
+  const v = $('#iris'); v.classList.remove('gone');
+  v.style.transitionDuration = ms + 'ms'; void v.offsetWidth;
+  v.classList.toggle('closed', closed);
+  return new Promise(r => setTimeout(r, ms + 30));
+}
+function arenaFrame() {
+  if (E.frame) return E.frame;
+  const el = $('#arenaSrc'); let html = JSON.parse(el.textContent); el.remove();       // read once; the text is let go
+  // the arena reads its switches from its address; a frame made from text has none, so they are handed in here (build.mjs
+  // makes the arena's one reading of them look at window.ARENA_Q first)
+  const q = QS.get('witches') === 'light' ? '?witches=light' : '';
+  const pre = `<script>window.ARENA_Q=${JSON.stringify(q)};window.ARENA_IN_MEADOW=true;<\/script>`;
+  html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + pre) : pre + html;
+  const f = document.createElement('iframe'); f.id = 'arena'; f.title = 'The arena'; f.setAttribute('allow', 'autoplay');
+  f.className = 'gone';
+  addEventListener('message', (e) => {
+    if (e.source !== f.contentWindow || !e.data) return;
+    if (e.data.type === 'arena-ready') { E.ready = true; if (E.want) { f.contentWindow.postMessage({ type: 'arena-start', fight: E.want, auto: E.auto }, '*'); E.want = null; } }
+    if (e.data.type === 'arena-result') onArenaResult(e.data);
+  });
+  document.body.appendChild(f);
+  f.srcdoc = html;
+  E.frame = f; return f;
+}
+async function openArena(info) {
+  E.result = null;
+  await irisTo(true);
+  $('#game').classList.add('hide'); $('#hud').classList.add('gone'); $('#touch').classList.add('gone');
+  const f = arenaFrame();
+  f.classList.remove('gone'); f.classList.remove('on');
+  E.openT = performance.now();
+  if (E.ready) f.contentWindow.postMessage({ type: 'arena-start', fight: info.fight, auto: E.auto }, '*'); else E.want = info.fight;
+  // the frame shows itself when the fight's own screen is up (or after 25 s, whatever happens)
+  const shown = () => { f.classList.add('on'); try { f.contentWindow.focus(); } catch (_) { } setTimeout(() => $('#iris').classList.add('gone'), 400); E.shownAfter = performance.now() - E.openT; };
+  const poll = () => { if (!E.open) return; let up = false; try { up = !!f.contentDocument.querySelector('.coven-battle'); } catch (_) { up = true; } if (up || performance.now() - E.openT > 25000) shown(); else setTimeout(poll, 120); };
+  poll();
+}
+async function onArenaResult(d) {
+  if (!E.open) return;
+  E.result = d.result; E.log[E.log.length - 1].result = d.result;
+  const f = E.frame;
+  $('#iris').classList.remove('gone'); $('#iris').classList.add('closed');
+  f.classList.remove('on'); await new Promise(r => setTimeout(r, 320)); f.classList.add('gone');
+  try { window.focus(); } catch (_) { }
+  $('#game').classList.remove('hide'); $('#hud').classList.remove('gone'); if (TOUCH) $('#touch').classList.remove('gone');
+  if (d.result === 'lost') { const sp = wakeNearest(); toast(`Overwhelmed in the fight. You wake at ${sp.name === 'the camp' ? 'the camp' : 'the lesser altar'}.`, 3600); }
+  else toast(d.result === 'won' ? 'The beasties are calmed. The meadow is quiet a while.' : 'You slip away. The meadow is quiet a while.', 3000);
+  E.calm = ENC.calm; E.open = false;
+  E.after = { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw, t: S.t };
+  input.x = input.y = 0; input.jump = false; input.keys = {};
+  MEADOW.resume();
+  S.snap = true; frame(0); S.snap = false;          // one still frame drawn under the opening iris
+  await irisTo(false, 480); $('#iris').classList.add('gone');
 }
 
 // ---------------------------------------------------------------- input
 function bindInput() {
   const cv = renderer.domElement;
   addEventListener('keydown', e => {
+    if (E.open) return;                // Experiment (step 3): the arena has the keys while it is open
     input.keys[e.code] = true;
+    if (e.code === 'KeyF' && !e.repeat) cast(player);      // Experiment (step 3): Cure (Eleven Altars' cast key)
+    if (e.code === 'KeyC' && !e.repeat) blade(player);     // Experiment (step 3): Blade (Eleven Altars' blade key)
     if (e.code === 'Space') { input.jump = true; e.preventDefault(); }
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') dash(player);
     if (e.code === 'KeyQ') swap();
@@ -162,7 +429,7 @@ function bindInput() {
   });
   addEventListener('keyup', e => { input.keys[e.code] = false; if (e.code === 'Space') input.jump = false; });
   let down = null;
-  cv.addEventListener('mousedown', e => { down = { x: e.clientX, y: e.clientY }; });
+  cv.addEventListener('mousedown', e => { if (document.pointerLockElement === cv && e.button === 0) { cast(player); return; } down = { x: e.clientX, y: e.clientY }; });   // Experiment (step 3): a click with the mouse held by the page is Cure (main.js)
   addEventListener('mousemove', e => { if (document.pointerLockElement === cv || down) look(e.movementX, e.movementY); });
   addEventListener('mouseup', () => { if (down && !document.pointerLockElement && !S.talking) { try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => { }); } catch (_) { } } down = null; });
   cv.addEventListener('wheel', e => { S.camDist = Math.max(3, Math.min(16, S.camDist * (1 + Math.sign(e.deltaY) * 0.1))); }, { passive: true });
@@ -189,6 +456,7 @@ function bindInput() {
   const btn = (id, fn, up) => { const b = $(id); b.addEventListener('touchstart', e => { e.preventDefault(); fn(); b.classList.add('press'); }, { passive: false }); b.addEventListener('touchend', e => { e.preventDefault(); b.classList.remove('press'); up && up(); }); b.addEventListener('click', fn); };
   btn('#bJump', () => { input.jump = true; }, () => { input.jump = false; });
   btn('#bDash', () => dash(player));
+  btn('#bCure', () => cast(player)); btn('#bBlade', () => blade(player));      // Experiment (step 3): the two new buttons
   $('#bTalk').addEventListener('click', () => setTalk(!S.talking));
   $('#bSwap').addEventListener('click', swap);
   $('#stats').addEventListener('click', () => $('#stats').classList.toggle('more'));
@@ -244,7 +512,13 @@ function moonleap(w) {
   if (w === player && !S.leapHint) { S.leapHint = true; toast('Moonleap! Hold jump to glide, let go to drop faster, dash to swoop.', 4000); }
 }
 function stepWitch(w, dt, want, jumpHeld) {
-  w.cd.dash = Math.max(0, w.cd.dash - dt);
+  for (const k in w.cd) w.cd[k] = Math.max(0, w.cd[k] - dt);
+  // Experiment (step 3): main.js's timers: unhurt a moment after a hit, her light coming back, the other witch's faint
+  w.invT -= dt; w.hurtT -= dt; w.regenWait -= dt; w.comboT -= dt;
+  if (w.faint > 0) { w.faint -= dt; w.m.root.visible = false;
+    if (w === ally && w.faint <= 0) { w.light = 60; w.pos.copy(player.pos).add(V3(-2, 0, -2)); w.pos.y = world.h(w.pos.x, w.pos.z); w.ground = true; w.soar = false; w.m.root.visible = true; parts.burst(w.pos.clone().add(V3(0, 1, 0)), COL.kore, 40, 4, 0.4, 0.8); }
+    return; }
+  if (w.regenWait <= 0) w.light = Math.min(100, w.light + dt * 5);
   let v = want.clone();
   if (w.soar && !w.ground) {
     const tv = want.clone().multiplyScalar(15 / 7); if (tv.lengthSq() < 0.01) tv.copy(w.flyV || V3()).multiplyScalar(0.6);
@@ -252,6 +526,7 @@ function stepWitch(w, dt, want, jumpHeld) {
     if (Math.random() < dt * 40) parts.emit(w.pos.x + (Math.random() - 0.5) * 0.6, w.pos.y + 0.6 + Math.random(), w.pos.z + (Math.random() - 0.5) * 0.6, -v.x * 0.1, 0.2, -v.z * 0.1, w.kind === 'io' ? (Math.random() < 0.5 ? COL.ioB : COL.free) : (Math.random() < 0.5 ? COL.koreB : COL.kore), 0.35, 1.4, 0.4);
   }
   if (w.dashT > 0) { w.dashT -= dt; v = w.dashDir.clone().multiplyScalar(w.soar ? 26 : 19); if (w.soar) w.flyV = v.clone().multiplyScalar(0.8); }
+  if (w.knock) { v.add(w.knock); w.knock.multiplyScalar(Math.exp(-dt * 6)); if (w.knock.length() < 0.2) w.knock = null; }   // Experiment (step 3): knocked back by a lunge (main.js)
   const wl = world.wlAt(w.pos.x, w.pos.z);
   const swim = w.ground && world.h(w.pos.x, w.pos.z) < wl - 0.9; if (swim) v.multiplyScalar(0.6);
   // the wind at the wall (the region kit's): it blows straight back in, harder the nearer the border
@@ -292,7 +567,8 @@ function stepWitch(w, dt, want, jumpHeld) {
     if (w.pos.y <= gl) { if (w.soar) parts.ring(V3(w.pos.x, gl + 0.2, w.pos.z), w.kind === 'io' ? COL.ioB : COL.koreB, 40, 0.4, 6, 0.4, 0.6); w.pos.y = gl; w.ground = true; w.vy = 0; w.soar = false; w.leapUsed = false; }
   } else { if (g < w.pos.y - 0.6) { w.ground = false; w.vy = 0; } else { w.pos.y = g; w.leapUsed = false; } }
   const hs = Math.hypot(v.x, v.z); w.speed = hs;
-  if (hs > 0.3) { const d = ((Math.atan2(v.x, v.z) - w.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; w.yaw += d * Math.min(1, dt * 12); }
+  if (hs > 0.3 && w.m.cast <= 0.3) { const d = ((Math.atan2(v.x, v.z) - w.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; w.yaw += d * Math.min(1, dt * 12); }   // Experiment (step 3): she keeps facing what she cast at a moment (main.js)
+  if (hs > 1.5 && w.m.cast <= 0.3 && w.m.coven.busy && !S.talking) stopMove(w.m);      // Experiment (step 3): a cure's or a strike's move stops when she runs on, so she never slides
   w.m.root.position.copy(w.pos); w.m.root.rotation.y = w.yaw;
   // Experiment (glide): tell her pose what she is doing in the air. She FLIES (the flying posture) when she glides: jump held
   // while falling, or soaring after a Moonleap or an updraft once she is no longer going up fast. Going up, or plain falling,
@@ -304,6 +580,7 @@ function stepWitch(w, dt, want, jumpHeld) {
 }
 // Kore (or Io) following: main.js's allyAI, cut to walking, catching up when you climb, and flying beside you
 function allyStep(dt) {
+  if (ally.faint > 0) { stepWitch(ally, dt, V3(), false); return; }      // Experiment (step 3): overwhelmed, she is gone a while (main.js)
   const a = ally, p = player, side = V3(-Math.cos(S.camYaw), 0, Math.sin(S.camYaw));
   const goal = p.pos.clone().addScaledVector(V3(Math.sin(p.yaw), 0, Math.cos(p.yaw)), -2.4).addScaledVector(side, 2.2);
   const d = Math.hypot(goal.x - a.pos.x, goal.z - a.pos.z);
@@ -320,6 +597,7 @@ function allyStep(dt) {
   if (a.soar) a.vy = Math.min(a.vy, 0);
   const want = d > 1.2 ? V3(goal.x - a.pos.x, 0, goal.z - a.pos.z).normalize().multiplyScalar(Math.min(10, d * 2.2)) : V3();
   stepWitch(a, dt, want, false);
+  allyThink(dt);                         // Experiment (step 3): she helps cure (main.js's allyAI)
 }
 function holdTalk(dt) {   // while talking they stand still, facing each other, and keep talking
   for (const w of [player, ally]) { w.m.root.position.copy(w.pos); w.m.root.rotation.y = w.yaw; w.m.root.rotation.x = 0; animateWitch(w.m, dt, 0, false, S.t, AIR0); if ((w.talkT = (w.talkT || 0) + dt) > 0.5) { w.talkT = 0; talk(w.m, true); } }
@@ -334,7 +612,7 @@ function frame(dt) {
   if (S.paused) return;               // Experiment: paused (step 3's staged fight): nothing moves or draws
   S.t += dt; S.frame++; U.uTime.value = S.t; CLOCK.value += dt;
   if (S.talking) holdTalk(dt);
-  else if (!S.hold) { stepWitch(player, dt, moveVec().multiplyScalar(7), input.jump || input.keys.Space); allyStep(dt); }
+  else if (!S.hold) { stepWitch(player, dt, player.faint > 0 ? V3() : moveVec().multiplyScalar(7), player.faint <= 0 && (input.jump || input.keys.Space)); allyStep(dt); }
   else { for (const w of [player, ally]) { w.m.root.position.copy(w.pos); w.m.root.rotation.y = w.yaw; animateWitch(w.m, dt, 0, !w.ground, S.t, AIR0); } }
   windFx(dt);
   parts.update(dt);
@@ -364,7 +642,7 @@ function frame(dt) {
   camera.updateMatrixWorld();
   pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pm);
   // Experiment: a witch is drawn only when the camera can see her (MEASURE-SCENE.md: both were always drawn, 1.3 million)
-  for (const w of [player, ally]) { wsph.center.set(w.pos.x, w.pos.y + 1, w.pos.z); wsph.radius = 2.4; showWitch(w.m, !S.hideWitches && (S.allWitches || frustum.intersectsSphere(wsph))); }
+  for (const w of [player, ally]) { wsph.center.set(w.pos.x, w.pos.y + 1, w.pos.z); wsph.radius = 2.4; showWitch(w.m, !S.hideWitches && w.faint <= 0 && (S.allWitches || frustum.intersectsSphere(wsph))); }
   world.updateTiles(camera, frustum);
   if (camera.position.distanceTo(lastCam) > 1.2 || Math.abs(S.camYaw - lastYaw) > 0.03 || S.frame % 20 === 0 || S.snap) { world.updateKinds(camera, frustum); lastCam.copy(camera.position); lastYaw = S.camYaw; }
   marks.update(dt, camera.position, player.pos);
@@ -373,14 +651,19 @@ function frame(dt) {
     if (d < 3.2 && !a.near) { a.near = true; a.model.rest(); toast('A lesser altar. Its star runs gold.', 2400); } else if (d > 6) a.near = false;
     a.model.update(dt, S.t);
   }
-  // step 3: the creatures (main.js's ctx, cut down: a hit on a witch only shows a line for now)
-  if (beasts) beasts.update(dt, S.t, { camera, player: { pos: player.pos, speed: player.speed, asTarget: player.target }, maxCreatures: Q.terrainSeg < 1000 ? 4 : 8,
-    targets: () => [player.target, ally.target], taint: (t) => { if (!S.hurtT || S.t - S.hurtT > 3) { S.hurtT = S.t; toast((t.witch.kind === 'io' ? 'Io' : 'Kore') + ' is struck by a corrupted beast.', 1600); } } });
+  // Experiment (step 3): the creatures (main.js's ctx, cut to the meadow): a lunge that lands takes her light
+  if (beasts) beasts.update(dt, S.t, { camera, player: { pos: player.pos, speed: player.speed, light: player.light, asTarget: player.target }, maxCreatures: Q.terrainSeg < 1000 ? 4 : 8,
+    targets: () => [player.faint > 0 ? null : player.target, ally.faint > 0 ? null : ally.target].filter(Boolean), taint: (t, dmg, c) => { if (t.witch) taint(t.witch, dmg, { x: c.x, z: c.z }); } });
+  bolts.update(dt, () => spellTargets(), onHit, (x, z) => world.h(x, z));
+  if (S.waking > 0 && (S.waking -= dt) <= 0) wakeNearest();
+  fightUI();
+  encounterTick(dt);
   renderer.info.reset();
-  composer.render();
+  if (!S.noDraw) composer.render(); else S.skipped = (S.skipped || 0) + 1;     // Experiment (step 3): S.noDraw lets a test walk her far without drawing every step
+  S.drawn = (S.drawn || 0) + (S.noDraw ? 0 : 1);
   // frames a second by the clock on the wall (Experiment: a test that steps the game by hand reads its real, slow rate)
   fpsN++; { const now = performance.now(); if (now - fpsT0 > 500) { fps = fpsN * 1000 / (now - fpsT0); fpsT0 = now; fpsN = 0; } }
-  if (S.frame % 6 === 0) hud();
+  if (S.frame % 6 === 0 && !S.noDraw) hud();
 }
 // the wind, seen: streaks of pale air and leaves blowing past the witches, back into the meadow (play.js)
 function windFx(dt) {
@@ -412,7 +695,9 @@ const MEADOW = window.MEADOW = {
   pause() { S.paused = true; if (document.pointerLockElement) document.exitPointerLock(); },
   resume() { S.paused = false; if (clock) clock.update(); },
   get paused() { return S.paused; },
-  onStagedFight: null,
+  onStagedFight: (info) => openArena(info),       // Experiment (step 3): the arena opens over the paused world
+  encounter: (fight) => startEncounter(FIGHT_OK[fight] ? fight : pickFight()),   // for the tests: one at once
+  get E() { return E; },
   startStagedFight(info = {}) {
     MEADOW.pause();
     const at = { x: player.pos.x, z: player.pos.z, who: player.kind, blight: moodAt(DATA.corrupt, player.pos.x, player.pos.z) };
@@ -421,4 +706,5 @@ const MEADOW = window.MEADOW = {
   creatures: () => beasts,
 };
 window.__M = () => ({ S, world, player, ally, camera, renderer, scene, input, U, mood, marks, altars, solids, frame, setTalk, swap, Q, DATA, SPOTS, beasts, composer, thinGrass,
+  hud, bolts, cast, blade, taint, wakeNearest, E, ENC, wildAt, pickFight, startEncounter, moveName, loop: () => requestAnimationFrame(loop),
   park(x, z, yaw, pitch = 0.22, who = player) { who.pos.set(x, world.h(x, z), z); who.vy = 0; who.ground = true; who.soar = false; who.yaw = yaw; S.camYaw = yaw; S.camPitch = pitch; } });

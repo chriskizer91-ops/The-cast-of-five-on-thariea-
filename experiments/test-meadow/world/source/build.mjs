@@ -56,7 +56,19 @@ const r = await esbuild.build({
   plugins: [plugin], metafile: true, logLevel: 'warning',
 });
 const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
-const html = fs.readFileSync(path.join(HERE, 'page.html'), 'utf8').split('/*BUNDLE*/').join(js);
+// Experiment (step 3, Dec 8): the arena page (arena/arena.html, read where it is, never written) carried as text, for a
+// frame made when the first fight starts. Every '<' is written as \u003c, so nothing in it can end the script block.
+// The arena reads its switches (?witches=light) from its own address, which a frame made from text does not have: in
+// this copy only, that one reading looks first at window.ARENA_Q (set by the meadow). If the line is not found (the arena
+// changed), the build goes on and says so: the fights still work, only the switch is not passed on.
+const ARENA = path.resolve(HERE, '..', '..', 'arena', 'arena.html');
+let arena = fs.readFileSync(ARENA, 'utf8');
+{ const from = "const ASK = (k) => { const m = new RegExp('[?&]' + k + '=([a-z]+)').exec(location.search);", n = arena.split(from).length - 1;
+  if (n === 1) arena = arena.replace(from, () => "const ASK = (k) => { const m = new RegExp('[?&]' + k + '=([a-z]+)').exec(window.ARENA_Q || location.search); /* Experiment: the test meadow hands its switches in */");
+  else console.warn('WARNING: the arena\'s ASK line was found ' + n + ' times: ?witches=light is NOT passed to the arena'); }
+const arenaJson = JSON.stringify(arena).replace(/</g, '\\u003c');
+const html = fs.readFileSync(path.join(HERE, 'page.html'), 'utf8').split('/*ARENA*/').join(arenaJson).split('/*BUNDLE*/').join(js);
+console.log('arena carried:', (arenaJson.length / 1e6).toFixed(2), 'MB of text, from', ARENA, (fs.statSync(ARENA).size / 1e6).toFixed(2), 'MB');
 fs.writeFileSync(OUT, html);
 // what is in it, biggest first (for the report)
 const ins = Object.entries(r.metafile.outputs)[0][1].inputs, big = Object.entries(ins).sort((a, b) => b[1].bytesInOutput - a[1].bytesInOutput).slice(0, 14);

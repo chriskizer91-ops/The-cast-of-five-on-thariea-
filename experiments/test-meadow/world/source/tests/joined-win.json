@@ -1,0 +1,109 @@
+{
+ "part": "win",
+ "before": {
+  "x": 150,
+  "y": 34.00526950581868,
+  "z": -40,
+  "yaw": 1.5708,
+  "light": 100,
+  "allyLight": 100,
+  "faint": 0,
+  "casts": 0,
+  "strikes": 0,
+  "freed": 0,
+  "move": ""
+ },
+ "arena_weight": "full",
+ "shown_after_ms": 472,
+ "world_frames_drawn_while_arena_open": 1,
+ "outcome": "win",
+ "result": "won",
+ "after": {
+  "x": 150,
+  "y": 34.00526950581868,
+  "z": -40,
+  "yaw": 1.5708,
+  "light": 100,
+  "allyLight": 100,
+  "faint": 0,
+  "casts": 0,
+  "strikes": 0,
+  "freed": 0,
+  "move": ""
+ },
+ "enc": {
+  "after": {
+   "x": 150,
+   "y": 34.00526950581868,
+   "z": -40,
+   "yaw": 1.5708,
+   "t": 0.5666666666666667
+  },
+  "before": {
+   "x": 150,
+   "y": 34.00526950581868,
+   "z": -40,
+   "yaw": 1.5708,
+   "ax": 147.60000386238798,
+   "az": -38.94849210881849,
+   "t": 0.5666666666666667
+  },
+  "result": "won",
+  "log": [
+   {
+    "fight": "pair",
+    "at": [
+     150,
+     -40
+    ],
+    "walked": 0,
+    "result": "won"
+   }
+  ],
+  "calm": 200,
+  "frameHidden": true
+ },
+ "arena_idle_after": {
+  "canvases": 0,
+  "battle": false
+ },
+ "drawn": {
+  "before_open_2_5s": 12,
+  "while_open": 1,
+  "after_close_2_5s": 11
+ },
+ "js_heap_mb": [
+  315.2,
+  565.1,
+  494.9
+ ],
+ "checks": [
+  {
+   "check": "the arena told the meadow: won",
+   "ok": true,
+   "note": "win"
+  },
+  {
+   "check": "the world drew nothing while the arena was open",
+   "ok": true,
+   "note": "frames drawn while open: 1 (1 may be the frame in flight)"
+  },
+  {
+   "check": "the world draws again after",
+   "ok": true,
+   "note": 11
+  },
+  {
+   "check": "the arena stopped drawing after (no 3D canvas left in its frame)",
+   "ok": true,
+   "note": "{\"canvases\": 0, \"battle\": false}"
+  },
+  {
+   "check": "back at the same spot",
+   "ok": true,
+   "note": "before 150.00, 34.01, -40.00; after 150.00, 34.01, -40.00"
+  }
+ ],
+ "errors": [],
+ "seconds": 114
+}

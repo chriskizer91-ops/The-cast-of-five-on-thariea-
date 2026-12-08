@@ -65,3 +65,7 @@ Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a
   second on his Pixel, worst when summoning (the cloth re-lay was measured and is NOT the cause in the arena); Kore's
   body is side-on when she casts, which is a model job.
 - Dec 8, morning: step 3 and step 2c started. Step 4 waits for step 3.
+- Step 3: done and sent to Christopher (Dec 8). `world/JOINED-REPORT.md`, `joined-sheet.jpg`. One file, 17.2 MB:
+  half the grass, five corrupted deer cured in real time (Cure and Blade buttons), random fights that open the arena
+  and return to the same spot. Switches: `?grass=old`, `?creatures=off`, `?encounters=off`, `?encounter=now`,
+  `?witches=light`. The buttons, the Blade push-back and all encounter numbers are proposals.

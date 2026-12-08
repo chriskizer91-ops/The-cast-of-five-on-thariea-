@@ -1,0 +1,31 @@
+{
+ "start": {
+  "step1": {
+   "tris": 2943480,
+   "sent": 176860,
+   "standing": 128302,
+   "grass_tris": 884300
+  },
+  "half": {
+   "tris": 2501310,
+   "sent": 88426,
+   "standing": 64150,
+   "grass_tris": 442130
+  }
+ },
+ "heaviest": {
+  "step1": {
+   "tris": 5461989,
+   "sent": 313665,
+   "standing": 128352,
+   "grass_tris": 1589641
+  },
+  "half": {
+   "tris": 4637640,
+   "sent": 156816,
+   "standing": 64401,
+   "grass_tris": 784300
+  }
+ },
+ "errors": []
+}

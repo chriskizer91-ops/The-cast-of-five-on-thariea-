@@ -1,0 +1,54 @@
+{
+ "part": "tris",
+ "tris": {
+  "phone": {
+   "start": {
+    "tris": 1774877,
+    "deer_awake": 0,
+    "deer_tris": 0
+   },
+   "step1_heaviest": {
+    "tris": 2405360,
+    "deer_awake": 2,
+    "deer_tris": 60032
+   },
+   "heaviest_by_the_deer": {
+    "tris": 2124031,
+    "deer_awake": 4,
+    "deer_tris": 120064,
+    "at": [
+     240,
+     -60,
+     0.0
+    ]
+   },
+   "errors": 0
+  },
+  "laptop": {
+   "start": {
+    "tris": 2501310,
+    "deer_awake": 0,
+    "deer_tris": 0
+   },
+   "step1_heaviest": {
+    "tris": 4740448,
+    "deer_awake": 2,
+    "deer_tris": 60032
+   },
+   "heaviest_by_the_deer": {
+    "tris": 3516970,
+    "deer_awake": 5,
+    "deer_tris": 150080,
+    "at": [
+     240,
+     -60,
+     0.0
+    ]
+   },
+   "errors": 0
+  }
+ },
+ "checks": [],
+ "errors": [],
+ "seconds": 70
+}

@@ -42,14 +42,38 @@ h1 small{display:block;font:italic 500 clamp(17px,3.6vw,23px)/1.25 var(--serif);
   color:#fff3df;text-shadow:0 2px 10px #000;opacity:0;transition:.4s;pointer-events:none;z-index:6}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(pointer:coarse){#toast{bottom:auto;top:58px;font-size:17px}}
+@media(pointer:coarse) and (max-width:520px){#toast{top:74px}}   /* Experiment (step 3): below the light bar */
 #touch{position:fixed;inset:0;pointer-events:none;z-index:5}
 #joy{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.25);opacity:0;transition:opacity .15s}
 #joy.on{opacity:1}#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(240,201,122,.45)}
-.pad{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:170px;height:120px;pointer-events:none}
+.pad{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:170px;height:170px;pointer-events:none}
 .pad button{position:absolute;pointer-events:auto;border-radius:50%;border:1.5px solid rgba(240,201,122,.6);background:rgba(30,10,44,.55);font-size:13px;font-weight:700;display:grid;place-items:center}
 .pad button.press{background:rgba(240,201,122,.45)}
 #bJump{right:0;bottom:0;width:84px;height:84px;font-size:15px}
 #bDash{right:100px;bottom:8px;width:60px;height:60px}
+/* Experiment (step 3): Cure and Blade sit above Jump and Dash; dimmed while there is nothing to cure */
+#bCure{right:8px;bottom:96px;width:68px;height:68px;border-color:rgba(255,226,170,.8)!important;background:radial-gradient(circle at 50% 40%,rgba(255,236,190,.22),rgba(30,10,44,.55) 64%)!important}
+#bBlade{right:96px;bottom:86px;width:58px;height:58px;border-color:rgba(216,220,240,.75)!important}
+.pad button.idle{opacity:.45}
+.pad button.press{background:rgba(240,201,122,.45)!important}
+/* her light: one small bar, top middle, only while animals are near or she is hurt */
+#light{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);width:112px;height:8px;border-radius:5px;background:rgba(8,6,18,.6);border:1px solid rgba(240,201,122,.55);overflow:hidden}
+@media(max-width:520px){#light{top:max(56px,env(safe-area-inset-top))}}   /* upright phone: under the corner numbers, not on them */
+#lightFill{height:100%;width:100%;background:linear-gradient(90deg,#f0c97a,#fff3d0);transition:width .25s}
+#light.low #lightFill{background:linear-gradient(90deg,#ff6ad0,#ffb0e8)}
+#hurt{position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 140px 20px rgba(230,30,160,.55);opacity:0}
+#hurt.on{animation:hurt .7s ease-out}
+@keyframes hurt{from{opacity:1}to{opacity:0}}
+#fade{position:fixed;inset:0;background:#07060e;opacity:0;transition:opacity .8s;pointer-events:none;z-index:8}
+#fade.on{opacity:1}
+/* the way into a fight: the night closes in from the edges (a soft iris, under a second, no flash) */
+@property --iris{syntax:'<percentage>';inherits:false;initial-value:160%}
+#iris{position:fixed;inset:0;z-index:25;pointer-events:none;--iris:160%;transition:--iris .52s ease-in;
+  background:radial-gradient(circle at 50% 52%,transparent calc(var(--iris) - 16%),rgba(240,201,122,.18) calc(var(--iris) - 10%),rgba(26,12,44,.94) calc(var(--iris) - 5%),#07060e var(--iris))}
+#iris.closed{--iris:0%}
+#game.hide{visibility:hidden}
+#arena{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:30;opacity:0;transition:opacity .35s;background:#07060e}
+#arena.on{opacity:1}
 </style>
 </head>
 <body>
@@ -67,9 +91,12 @@ h1 small{display:block;font:italic 500 clamp(17px,3.6vw,23px)/1.25 var(--serif);
 <div id="hud" class="gone">
   <div id="stats"><b id="fps">…</b> fps · <b id="tris">…</b> tris<span id="more"></span></div>
   <div class="corner"><button id="bSwap" aria-label="Swap witch">Io</button><button id="bTalk">Talk</button></div>
+  <div id="light" class="gone" aria-label="Light"><div id="lightFill"></div></div>
 </div>
-<div id="touch" class="gone"><div id="joy"><div id="knob"></div></div><div class="pad"><button id="bDash">Dash</button><button id="bJump">Jump</button></div></div>
+<div id="touch" class="gone"><div id="joy"><div id="knob"></div></div><div class="pad"><button id="bBlade" class="idle">Blade</button><button id="bCure" class="idle">Cure</button><button id="bDash">Dash</button><button id="bJump">Jump</button></div></div>
 <div id="toast"></div>
+<div id="hurt"></div><div id="fade"></div><div id="iris" class="gone"></div>
+<script type="application/json" id="arenaSrc">/*ARENA*/</script>
 <script>/*BUNDLE*/</script>
 </body>
 </html>
