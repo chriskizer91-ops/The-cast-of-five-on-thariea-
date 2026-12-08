@@ -12580,7 +12580,7 @@ function makeJester(opts) {
     applyPose(P);
     // a jump of the root (a teleport) lays the cloth and springs afresh instead of whipping them
     root.getWorldPosition(_va);
-    if (!st.init || Math.hypot(_va.x - st.px, _va.y - st.py, _va.z - st.pz) > 1.0) { resetCloth(); for (const c of chains) c.reset(); st.init = true; }
+    if (!st.init || Math.hypot(_va.x - st.px, _va.y - st.py, _va.z - st.pz) > (/[?&]cloth=old/.test(location.search) ? 1.0 : 3.0)) { resetCloth(); for (const c of chains) c.reset(); st.init = true; }
     st.px = _va.x; st.py = _va.y; st.pz = _va.z;
     hipsInv.copy(SK.hips.matrixWorld).invert();
     for (const c of chains) c.update(dt);

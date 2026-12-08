@@ -100,6 +100,13 @@ export const COVEN_PATCHES = [
   ['io_plus.js', "    return out.normalize().multiplyScalar(o.len[i]).add(c);",
     "    if (BLOW.k > 0.001) { const bw = BLOW.k * (o.hair ? BLOW.hair : BLOW.skirt) * (0.3 + 0.7 * i / Math.max(1, o.b.length - 1)) * (1 + 0.22 * Math.sin(BLOW.t * 2.1 + o.P.x * 9 + i * 0.9)); out.y += 0.15 * bw; out.z -= bw; }       // Experiment: (glide)\n    return out.normalize().multiplyScalar(o.len[i]).add(c);"],
   ['io_plus.js', "    debug: { textures: TEXLIST, SK, meshes, cloths: [], headPoint", "    fly: FLYP,       // Experiment: (glide) how far into the flying pose she is; set by the host\n    debug: { textures: TEXLIST, SK, meshes, cloths: [], headPoint"],
+  // Experiment: (slow frames, Dec 7) Chris: "when I jump near a tree ... it dropped to 1.2 frame per second". Kore's model lays ALL
+  // her cloth afresh (about 90 cloth steps in one frame, some 15 times the work of a normal frame) whenever she moves more than
+  // 1 m in one frame, meant for teleports. A Moonleap (24 m a second) or a dash in the air (26) passes 1 m a frame as soon as the
+  // page is at 20 frames a second or slower, so every frame of the leap did that work, and the page fell to about 1 frame a second.
+  // The line is now 3 m (the fastest real move is about 1.8 m a frame); a true teleport is further than that. ?cloth=old gives 1 m.
+  ['jester_kit.js', "> 1.0) { resetCloth(); for (const c of chains) c.reset(); st.init = true; }",
+    "> (/[?&]cloth=old/.test(location.search) ? 1.0 : 3.0)) { resetCloth(); for (const c of chains) c.reset(); st.init = true; }"],
 ];
 
 // used by build.mjs (and by the pose lab in the scratch folder): the text of one of Coven's copied files, with the changes made

@@ -131,3 +131,29 @@ veil-and-brim experiment were only read: no changed files in any of them. The ar
 - Coven of the Moon Faire, Eleven Altars and `experiments/veil-and-brim/` have no changed files.
 - Not re-measured: the tilt angles, blend times and the veil's coverage table. Those are the helper's numbers.
 - The fixed veil has been handed to the arena's camera helper to build into the arena.
+
+## Added by the coordinator, Dec 7: the 1.2 frames a second when jumping
+
+Christopher, Dec 7, on his Pixel: "In the meadow when I jump near a tree, especially with the trees in between the camera
+and the witch it dropped to 1.2 frame per second".
+
+**Cause.** Kore's model lays all her cloth afresh whenever she moves more than 1 m in one frame. That rule is meant for
+teleports, and it costs about 90 cloth steps in a single frame. A Moonleap goes up at 24 m a second and a dash in the
+air at 26, so once the page is at 20 frames a second or slower (trees in view do that on the phone), every frame of the
+leap passed 1 m and paid that cost. The slow frames kept it slow.
+
+**Fix.** The line is now 3 m (the fastest real move is about 1.8 m a frame). One number, in `source/glide_patches.mjs`.
+`?cloth=old` gives the old 1 m. The face veil had the same rule; its fix (above) already moved it to 3 m.
+
+**Measured here** (`source/tests/time_thinking.py`: the time the page spends working out one frame, not drawing it, on
+this slow machine; both witches moved by hand):
+
+| How far she moves in one frame | Before | After |
+|---|---:|---:|
+| Standing still | 57 ms | 71 ms |
+| 0.8 m | 285 ms | 77 ms |
+| 1.2 m (a Moonleap at 20 frames a second or slower) | 975 ms | 80 ms |
+| 1.7 m (a Moonleap and a dash together) | 888 ms | 81 ms |
+
+**Not known:** what the phone's frame rate is near trees once this is gone. The trees themselves still cost what they
+cost; this only removes the collapse. Only the Pixel can say.
