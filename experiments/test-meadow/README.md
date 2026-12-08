@@ -72,3 +72,5 @@ Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a
 - Step 2c: done, merged into `arena/` and sent to Christopher (Dec 8). Kore's hips and chest face the foe when she
   casts; the spells land where they did. `arena/kore-casts/REPORT.md`. `?kore=old` gives the side-on casting. The
   joined meadow page was rebuilt to carry it. Next: step 4, the trees.
+- Step 4: started Dec 8 ("Yes please start on the trees now"). First a pilot in `trees/`: one leafy tree and one fir,
+  each in two looks (a little more realistic; a little more stylized toward Eleven Altars), for Christopher to choose.
