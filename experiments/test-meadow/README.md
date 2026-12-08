@@ -23,6 +23,11 @@ It lives only on the branch `experiment/test-meadow` of this repo until he decid
 > "the way the witches glide can we make that look cooler like get like make them in a more like organic flying
 > posture?" (Dec 7, on seeing step 1, with a picture of the two witches flying, seen from behind)
 
+> "it dropped to 10 or 12 frames per second during the combat, especially when summoning. I think that the camera
+> angles need to be worked on so that it encompasses the entirety of each move so when kore casts curtain call at least
+> the size of her full black hole the big circle. And the witches should be facing the foes And the camera can look at
+> them as they cast." (Dec 7, after playing step 2; he suggested a Fable 5.2 helper at medium or high effort)
+
 Where: the home meadow by the Faire, with one edge running into a corrupted patch (Claude's suggestion, which he accepted).
 World size: Coven's one third. The faceted witches are out; the detailed Io (58 cm hat, no shadow) and Kore (face veil) are used.
 
@@ -33,6 +38,7 @@ World size: Coven's one third. The faceted witches are out; the detailed Io (58 
 | 1 | `world/` | The meadow to walk and look at: Coven's land and colours, Eleven Altars' plants and objects and movement, the two detailed witches, a corrupted patch at one edge. | Opus 5.5, high effort |
 | 2 | `arena/` | The staged fight as its own small page: Coven's battle screen with Io and Kore against beasties. | Opus 5.5, high effort |
 | 1b | `world/` | A real flying posture for the glide, matched to the picture he sent (`world/reference/`). | Fable 5.2, high effort |
+| 2b | `arena/` | Camera and facing pass: every move fits in the frame, the witches face the foes, the camera can look at them as they cast. | Fable 5.2, high effort |
 | 3 | (later) | Join them: corrupted animals in the meadow that are cured in real time, and random encounters that open the arena. | to be set |
 | 4 | (later) | More natural trees. | Opus 5.5, high effort |
 
@@ -44,3 +50,4 @@ Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a
 - Step 1b: being built.
 - Step 2: done and sent to Christopher. Page, sheet, pictures and report in `arena/`. Some checks were cut short by
   restarts and are listed in its report (the meadow-to-arena messages are untested; a loss and a flee were not played).
+- Step 2b: being built. Open: the fights ran at 10 to 12 frames a second for Christopher, worst when summoning.
