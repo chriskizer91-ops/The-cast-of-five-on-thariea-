@@ -12,6 +12,7 @@ import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { PATCHES } from './meadow_patches.mjs';
 import { patchCoven } from './glide_patches.mjs';      // Experiment (glide): the flying pose, added to the copies of Coven's witch files
+import { patchCloth } from './cloth_patches.mjs';      // Experiment (cloth): Kore's fabric worked out a cheaper way (the old way stays: ?korecloth=old)
 import { patchPanel } from './panel_patches.mjs';      // Experiment (panel): the test panel's stopwatches and freeze switches, in the same copies
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -39,7 +40,7 @@ const plugin = {
     });
     // Coven's files come in as plain text and are run by the bridge (coven_chars.js), as in experiment 1
     // Experiment (glide): two of them (jester_kit.js, io_plus.js) get the 'air' pose added to their text on the way in (glide_patches.mjs)
-    b.onLoad({ filter: /[\\/]work[\\/]meadow[\\/]coven[\\/][^\\/]+\.js$/ }, (a) => ({ contents: patchPanel(path.basename(a.path), patchCoven(path.basename(a.path), fs.readFileSync(a.path, 'utf8'))), loader: 'text' }));
+    b.onLoad({ filter: /[\\/]work[\\/]meadow[\\/]coven[\\/][^\\/]+\.js$/ }, (a) => ({ contents: patchPanel(path.basename(a.path), patchCoven(path.basename(a.path), patchCloth(path.basename(a.path), fs.readFileSync(a.path, 'utf8')))), loader: 'text' }));      // Experiment (cloth): first of the three
     // Experiment (Dec 7): the fixed face veil is this folder's own file; it too comes in as plain text for the bridge
     b.onLoad({ filter: /[\\/]world[\\/]source[\\/]kore_face_veil\.js$/ }, (a) => ({ contents: patchPanel('kore_face_veil.js', fs.readFileSync(a.path, 'utf8')), loader: 'text' }));   // Experiment (panel): timed
     // the creatures: only the deer's body is carried (the red deer hind, for step 3); every other creature's data, and
@@ -70,7 +71,7 @@ let arena = fs.readFileSync(ARENA, 'utf8');
 const arenaJson = JSON.stringify(arena).replace(/</g, '\\u003c');
 const html = fs.readFileSync(path.join(HERE, 'page.html'), 'utf8').split('/*ARENA*/').join(arenaJson).split('/*BUNDLE*/').join(js);
 console.log('arena carried:', (arenaJson.length / 1e6).toFixed(2), 'MB of text, from', ARENA, (fs.statSync(ARENA).size / 1e6).toFixed(2), 'MB');
-fs.writeFileSync(OUT, html);
+fs.writeFileSync(OUT + '.new', html); fs.renameSync(OUT + '.new', OUT);      // (put in place in one move, so a check that is loading the page never reads half of it)
 // what is in it, biggest first (for the report)
 const ins = Object.entries(r.metafile.outputs)[0][1].inputs, big = Object.entries(ins).sort((a, b) => b[1].bytesInOutput - a[1].bytesInOutput).slice(0, 14);
 fs.writeFileSync(path.join(WORK, 'gen', 'bundle-parts.txt'), big.map(([k, v]) => (v.bytesInOutput / 1048576).toFixed(2) + ' MB  ' + k).join('\n') + '\n');

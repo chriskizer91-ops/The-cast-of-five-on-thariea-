@@ -29,7 +29,7 @@ const GROUPS = [
   ] },
   { title: 'How they move', items: [
     { k: 'pose', label: 'All their motion', line: 'Frozen: they slide about like statues. Shows what posing them costs.', opts: FROZEN },
-    { k: 'cloth', label: "Kore's cloth", line: 'Her great veil, tiers, falls, apron and skirt swinging.', opts: FROZEN },
+    { k: 'cloth', label: "Kore's cloth", line: 'Her great veil, tiers, falls and skirt swinging. New: worked out the cheaper way. Old: as it was before (a second or two to make, the first time). A fight started from here uses the same.', opts: [['on', 'New'], ['old', 'Old'], ['frozen', 'Frozen']] },
     { k: 'veil', label: "Kore's face veil", line: 'The sheer veil over her face. Off shows her face.', opts: ON },
     { k: 'chains', label: "Io's hair, skirt and sleeves", line: 'Their swing.', opts: FROZEN },
   ] },
@@ -60,7 +60,7 @@ const GROUPS = [
 // [switch, the "off" value, what the table calls it, extra wait in seconds after the change (a light change rebuilds shaders)]
 const STAND = [
   ['witches', 'hidden', 'Both witches hidden'], ['other', 'hidden', 'The other witch hidden'], ['witches', 'light', 'Witches at the light level'],
-  ['pose', 'frozen', 'All their motion frozen'], ['cloth', 'frozen', "Kore's cloth frozen"], ['veil', 'off', "Kore's face veil off"],
+  ['pose', 'frozen', 'All their motion frozen'], ['cloth', 'frozen', "Kore's cloth frozen"], ['cloth', 'old', "Kore's cloth the OLD way"], ['veil', 'off', "Kore's face veil off"],
   ['chains', 'frozen', "Io's hair and skirt frozen"], ['lamps', 'off', 'Their lamps off', 1.5],
   ['trees', 'off', 'Trees off'], ['grass', 'off', 'Grass off'], ['small', 'off', 'Flowers and small plants off'], ['stones', 'off', 'Rocks and crystals off'],
   ['deer', 'off', 'Deer off'], ['water', 'off', 'Water off'], ['fireflies', 'off', 'Fireflies off'], ['sparks', 'off', 'Sparks off'],
@@ -69,7 +69,7 @@ const STAND = [
 ];
 const GLIDE = [
   ['witches', 'hidden', 'Both witches hidden'], ['other', 'hidden', 'The other witch hidden'], ['witches', 'light', 'Witches at the light level'],
-  ['pose', 'frozen', 'All their motion frozen'], ['cloth', 'frozen', "Kore's cloth frozen"], ['veil', 'off', "Kore's face veil off"],
+  ['pose', 'frozen', 'All their motion frozen'], ['cloth', 'frozen', "Kore's cloth frozen"], ['cloth', 'old', "Kore's cloth the OLD way"], ['veil', 'off', "Kore's face veil off"],
   ['chains', 'frozen', "Io's hair and skirt frozen"], ['trees', 'off', 'Trees off'], ['grass', 'off', 'Grass off'],
   ['copy', 'skip', 'Last copy skipped'], ['sharp', '0.5', 'Sharpness half'], ['view', 'short', 'View distance short'],
 ];
@@ -121,7 +121,7 @@ export function makePanel(G) {
   const PT = window.__PT || (window.__PT = { cloth: 0, springs: 0, veil: 0, chains: 0 });       // the witches' own stopwatches (panel_patches.mjs)
   const PF = window.__PF || (window.__PF = { cloth: true, chains: true });
   const sw = {
-    witches: 'full', other: 'shown', lamps: 'on', pose: 'on', cloth: 'on', veil: 'on', chains: 'on',
+    witches: 'full', other: 'shown', lamps: 'on', pose: 'on', cloth: G.koreCloth && G.koreCloth() === 'old' ? 'old' : 'on', veil: 'on', chains: 'on',      // Experiment (cloth): 'on' is the new cloth, 'old' the old one
     trees: G.oldTrees ? 'old' : 'new', grass: 'on', small: 'on', stones: 'on', deer: G.beasts() ? 'on' : 'off', water: world.water ? 'on' : 'off',
     haze: 'on', sky: 'full', bloom: Q.bloom ? 'on' : 'off', fireflies: 'on', sparks: 'on', copy: 'on', sharp: '1', view: 'normal',
   };
@@ -155,7 +155,7 @@ export function makePanel(G) {
     switch (k) {
       case 'witches': if (sw.witches !== 'hidden') G.setWitchLevel(sw.witches); break;       // hidden: the page leaves them undrawn and unposed (hidden())
       case 'lamps': for (const w of [pl, al]) if (w.lamp) w.lamp.visible = sw.lamps === 'on'; break;
-      case 'cloth': PF.cloth = sw.cloth === 'on'; break;
+      case 'cloth': PF.cloth = sw.cloth !== 'frozen'; if (sw.cloth !== 'frozen') G.setKoreCloth(sw.cloth === 'old' ? 'old' : 'new'); break;      // Experiment (cloth): New / Old swap her model; Frozen stops whichever she wears
       case 'chains': PF.chains = sw.chains === 'on'; break;
       case 'veil': for (const w of [pl, al]) if (w.m.veil) w.m.veil.on = sw.veil === 'on'; break;
       case 'trees': if ((sw.trees === 'old') !== !!G.oldTrees) return reload(); // falls through to show or hide
@@ -339,7 +339,8 @@ export function makePanel(G) {
     const t0 = now();
     try {
       // the lighter witches are made once before the clock starts (a few seconds on a phone), so the test only swaps them
-      if (sw.witches === 'full') { paintRun('Making the lighter witches ready…'); await sleep(60); G.prepareLevel('light'); }
+      if (sw.witches === 'full') { paintRun('Making the lighter witches ready…'); await sleep(60); G.prepareLevel('light');
+        if (sw.cloth === 'on') { paintRun("Making Kore's old cloth ready…"); await sleep(60); G.setKoreCloth('old'); G.setKoreCloth('new'); } }      // Experiment (cloth): made once before the clock starts, so the test only swaps her
       const nS = STAND.length + 2, nG = GLIDE.length + 2;
       plan = [...Array(nS).fill(WAIT + MEASURE), 3, ...Array(nG).fill(WAIT + MEASURE)]; step = 0;
       const stand = await pass(STAND, 'Standing');

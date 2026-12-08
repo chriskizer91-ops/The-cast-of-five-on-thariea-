@@ -1,0 +1,38 @@
+{
+ "kind_asked": "new",
+ "kind_found": "?",
+ "moves_seen": [
+  "attack",
+  "rebuke",
+  "swipe",
+  "flame",
+  "jab",
+  "charge",
+  "curtain"
+ ],
+ "game_seconds": 65.4,
+ "errors": [],
+ "tris_last_drawn": 1337026,
+ "per_frame_ms": {
+  "10": {
+   "thinking": 11.53,
+   "kore_cloth": 3.14,
+   "frames": 444
+  },
+  "15": {
+   "thinking": 11.1,
+   "kore_cloth": 3.08,
+   "frames": 444
+  },
+  "30": {
+   "thinking": 9.57,
+   "kore_cloth": 2.98,
+   "frames": 444
+  },
+  "60": {
+   "thinking": 7.58,
+   "kore_cloth": 1.7,
+   "frames": 444
+  }
+ }
+}

@@ -152,7 +152,7 @@ async function start(preset) {
   // Experiment (panel): the hidden test panel, and what it may hold and change
   PANEL = makePanel({ S, Q, world, scene, renderer, composer, bloom, parts, U, TOUCH, camera, toast, oldTrees: OLD_TREES, label: LABEL[preset],
     player: () => player, ally: () => ally, beasts: () => beasts, where: () => `${Math.round(player.pos.x)}, ${Math.round(player.pos.z)} · ${world.place.where(world, player.pos)}`,
-    setWitchLevel, prepareLevel, hold: panelHold, release: panelRelease, startGlide: panelGlideStart, stopGlide: panelGlideStop });
+    setWitchLevel, prepareLevel, setKoreCloth, koreCloth: () => koreCloth(), hold: panelHold, release: panelRelease, startGlide: panelGlideStart, stopGlide: panelGlideStop });
   { const ph = panelHash(); if (ph) PANEL.restore(ph); }
   toast(`The home meadow, by the Moon Faire. The blight lies east.`, 4200);
   if (!QS.has('test')) requestAnimationFrame(loop);
@@ -403,7 +403,7 @@ function arenaFrame() {
 // window.ARENA_WEIGHT (its own fights.js), so the meadow sets that in the arena's frame just before each fight starts.
 // Nothing under arena/ is changed. 'Hidden' has no meaning in a fight: the full witches are used.
 function arenaLight() { return QS.get('witches') === 'light' || !!(PANEL && PANEL.sw.witches === 'light'); }
-function arenaWeight(f) { try { f.contentWindow.ARENA_WEIGHT = arenaLight() ? 'light' : 'full'; E.weight = f.contentWindow.ARENA_WEIGHT; } catch (_) { } }
+function arenaWeight(f) { try { f.contentWindow.ARENA_WEIGHT = arenaLight() ? 'light' : 'full'; E.weight = f.contentWindow.ARENA_WEIGHT; f.contentWindow.KORE_CLOTH = koreCloth() === 'old' ? 'old' : ''; E.cloth = koreCloth(); } catch (_) { } }      // Experiment (cloth): the fight's Kore wears the same cloth as the meadow's
 async function openArena(info) {
   E.result = null;
   await irisTo(true);
@@ -629,13 +629,21 @@ function holdTalk(dt) {   // while talking they stand still, facing each other, 
 // ---------------------------------------------------------------- Experiment (panel): what the test panel may do to the witches
 // Coven's lighter level of both witches, made once when first asked for and kept, so switching back and forth is instant.
 // The model is swapped in place: where she stands, her lamp, her veil's setting all carry over.
+// Experiment (cloth): Kore's full model is kept twice once the panel asks for it, with the new cloth and with the old, so
+// "Kore's cloth: New / Old" swaps her the same way. (Coven's lighter level has its own cloth and is not affected.)
+function koreCloth() { if (!S.koreCloth) { const k = player.kind === 'kore' ? player : ally; S.koreCloth = k.m.coven.clothKind === 'old' ? 'old' : 'new'; } return S.koreCloth; }
+const modelKey = (w, level) => level + (w.kind === 'kore' && level === 'full' && koreCloth() === 'old' ? '+oldcloth' : '');
 function prepareLevel(level) {
-  for (const w of [player, ally]) { w.models = w.models || { [w.m.level || 'full']: w.m }; if (!w.models[level]) { w.models[level] = makeWitch(w.kind, level); } }
+  for (const w of [player, ally]) {
+    w.models = w.models || { [(w.m.level || 'full') + (w.kind === 'kore' && (w.m.level || 'full') === 'full' && w.m.coven.clothKind === 'old' ? '+oldcloth' : '')]: w.m };
+    const key = modelKey(w, level); if (!w.models[key]) w.models[key] = makeWitch(w.kind, level, w.kind === 'kore' && level === 'full' ? koreCloth() : undefined);
+  }
 }
+function setKoreCloth(kind) { koreCloth(); kind = kind === 'old' ? 'old' : 'new'; if (S.koreCloth === kind) return; S.koreCloth = kind; setWitchLevel(S.witchLevel || 'full'); }
 function setWitchLevel(level) {
   prepareLevel(level);
   for (const w of [player, ally]) {
-    const old = w.m, m = w.models[level]; if (old === m) continue;
+    const old = w.m, m = w.models[modelKey(w, level)]; if (old === m) continue;
     stopMove(old); scene.remove(old.root); if (old.fx && old.fx.parent) old.fx.parent.remove(old.fx);
     scene.add(m.root);                                     // (Kore's spell lights come along by themselves: coven_chars.js)
     if (w.lamp) { old.root.remove(w.lamp); m.root.add(w.lamp); }

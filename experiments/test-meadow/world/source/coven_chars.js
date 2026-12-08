@@ -78,11 +78,11 @@ export const GLIDE = {
   windBack: 7.0, windUp: 3.2, // Kore's cloth: the air pushing her veils back and up while she flies (added to what her motion does)
 };
 
-function makeCoven(kind, level = 'full') {        // Experiment (panel): level 'light' (Coven's own next-lighter level) for the test panel; 'full' as before
+function makeCoven(kind, level = 'full', cloth) {      // Experiment (cloth): cloth 'old' or 'new' for Kore's fabric (the panel's choice); not given: as the page address says (?korecloth=old), else new        // Experiment (panel): level 'light' (Coven's own next-lighter level) for the test panel; 'full' as before
   const t0 = performance.now();
   let C, phased;
   if (kind === 'io') { C = window.makeMoonIo({ weight: level, practice: false }); phased = false; }
-  else { C = window.MF_WITCHES.jester.raw(level); phased = true; }
+  else { const was = window.KORE_CLOTH; if (cloth) window.KORE_CLOTH = cloth === 'old' ? 'old' : 'new'; try { C = window.MF_WITCHES.jester.raw(level); } finally { window.KORE_CLOTH = was; } phased = true; }      // Experiment (cloth): her model reads window.KORE_CLOTH as it is made
   const model = phased ? C : C.model;
   const croot = C.root;
   // Experiment: the two approved add-ons, put on right after she is made and before the bridge (as their reports say)
@@ -117,7 +117,7 @@ function makeCoven(kind, level = 'full') {        // Experiment (panel): level '
   made.push(w);
   return w;
 }
-export function makeWitch(kind, level) { return makeCoven(kind, level); }
+export function makeWitch(kind, level, cloth) { return makeCoven(kind, level, cloth); }
 
 // Kore's veil: 0 closed (walking: "you can barely see her face"), 0.5 half see-through (talking: "something like 50% opacity")
 export function setVeil(w, sheer) { if (w && w.veil) w.veil.sheer = sheer; }

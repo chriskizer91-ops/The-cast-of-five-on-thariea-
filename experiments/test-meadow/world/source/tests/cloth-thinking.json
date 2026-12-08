@@ -1,0 +1,315 @@
+{
+ "new": {
+  "standing": {
+   "60": {
+    "think": 4.41,
+    "cloth": 1.64,
+    "veil": 0.88,
+    "kind": "new",
+    "stat": {
+     "m": 2,
+     "steps": 1,
+     "sheets": 13
+    }
+   },
+   "30": {
+    "think": 6.26,
+    "cloth": 2.77,
+    "veil": 1.48,
+    "kind": "new",
+    "stat": {
+     "m": 4,
+     "steps": 2,
+     "sheets": 13
+    }
+   },
+   "15": {
+    "think": 6.59,
+    "cloth": 2.59,
+    "veil": 1.65,
+    "kind": "new",
+    "stat": {
+     "m": 6,
+     "steps": 2,
+     "sheets": 13
+    }
+   },
+   "10": {
+    "think": 6.42,
+    "cloth": 2.56,
+    "veil": 1.63,
+    "kind": "new",
+    "stat": {
+     "m": 6,
+     "steps": 2,
+     "sheets": 13
+    }
+   }
+  },
+  "walking": {
+   "60": {
+    "think": 4.14,
+    "cloth": 1.45,
+    "veil": 0.86,
+    "kind": "new",
+    "stat": {
+     "m": 2,
+     "steps": 1,
+     "sheets": 13
+    }
+   },
+   "30": {
+    "think": 6.77,
+    "cloth": 2.84,
+    "veil": 1.52,
+    "kind": "new",
+    "stat": {
+     "m": 4,
+     "steps": 2,
+     "sheets": 13
+    }
+   },
+   "15": {
+    "think": 6.69,
+    "cloth": 2.73,
+    "veil": 1.77,
+    "kind": "new",
+    "stat": {
+     "m": 6,
+     "steps": 2,
+     "sheets": 13
+    }
+   },
+   "10": {
+    "think": 6.75,
+    "cloth": 2.73,
+    "veil": 1.75,
+    "kind": "new",
+    "stat": {
+     "m": 6,
+     "steps": 2,
+     "sheets": 13
+    }
+   }
+  },
+  "running": {
+   "60": {
+    "think": 4.25,
+    "cloth": 1.5,
+    "veil": 0.9,
+    "kind": "new",
+    "stat": {
+     "m": 2,
+     "steps": 1,
+     "sheets": 13
+    }
+   },
+   "30": {
+    "think": 6.29,
+    "cloth": 2.67,
+    "veil": 1.48,
+    "kind": "new",
+    "stat": {
+     "m": 4,
+     "steps": 2,
+     "sheets": 13
+    }
+   },
+   "15": {
+    "think": 6.52,
+    "cloth": 2.68,
+    "veil": 1.78,
+    "kind": "new",
+    "stat": {
+     "m": 6,
+     "steps": 2,
+     "sheets": 13
+    }
+   },
+   "10": {
+    "think": 6.54,
+    "cloth": 2.66,
+    "veil": 1.73,
+    "kind": "new",
+    "stat": {
+     "m": 6,
+     "steps": 2,
+     "sheets": 13
+    }
+   }
+  },
+  "gliding": {
+   "60": {
+    "think": 3.88,
+    "cloth": 1.4,
+    "veil": 0.88,
+    "kind": "new",
+    "stat": {
+     "m": 2,
+     "steps": 1,
+     "sheets": 13
+    }
+   },
+   "30": {
+    "think": 6.01,
+    "cloth": 2.65,
+    "veil": 1.45,
+    "kind": "new",
+    "stat": {
+     "m": 4,
+     "steps": 2,
+     "sheets": 13
+    }
+   },
+   "15": {
+    "think": 6.83,
+    "cloth": 2.68,
+    "veil": 1.66,
+    "kind": "new",
+    "stat": {
+     "m": 6,
+     "steps": 2,
+     "sheets": 13
+    }
+   },
+   "10": {
+    "think": 6.97,
+    "cloth": 2.81,
+    "veil": 1.54,
+    "kind": "new",
+    "stat": {
+     "m": 6,
+     "steps": 2,
+     "sheets": 13
+    }
+   }
+  }
+ },
+ "tris": {
+  "new": 1615890,
+  "old": 1615890
+ },
+ "errors": [],
+ "old": {
+  "standing": {
+   "60": {
+    "think": 25.05,
+    "cloth": 19.92,
+    "veil": 1.21,
+    "kind": "old",
+    "stat": null
+   },
+   "30": {
+    "think": 39.4,
+    "cloth": 34.41,
+    "veil": 1.83,
+    "kind": "old",
+    "stat": null
+   },
+   "15": {
+    "think": 43.16,
+    "cloth": 37.97,
+    "veil": 2.17,
+    "kind": "old",
+    "stat": null
+   },
+   "10": {
+    "think": 39.58,
+    "cloth": 34.77,
+    "veil": 1.96,
+    "kind": "old",
+    "stat": null
+   }
+  },
+  "walking": {
+   "60": {
+    "think": 20.29,
+    "cloth": 16.62,
+    "veil": 1.05,
+    "kind": "old",
+    "stat": null
+   },
+   "30": {
+    "think": 33.58,
+    "cloth": 29.04,
+    "veil": 1.74,
+    "kind": "old",
+    "stat": null
+   },
+   "15": {
+    "think": 41.83,
+    "cloth": 36.45,
+    "veil": 2.17,
+    "kind": "old",
+    "stat": null
+   },
+   "10": {
+    "think": 43.65,
+    "cloth": 38.13,
+    "veil": 2.13,
+    "kind": "old",
+    "stat": null
+   }
+  },
+  "running": {
+   "60": {
+    "think": 20.95,
+    "cloth": 16.92,
+    "veil": 1.07,
+    "kind": "old",
+    "stat": null
+   },
+   "30": {
+    "think": 33.99,
+    "cloth": 29.02,
+    "veil": 1.78,
+    "kind": "old",
+    "stat": null
+   },
+   "15": {
+    "think": 40.52,
+    "cloth": 35.23,
+    "veil": 2.08,
+    "kind": "old",
+    "stat": null
+   },
+   "10": {
+    "think": 39.79,
+    "cloth": 34.92,
+    "veil": 2.05,
+    "kind": "old",
+    "stat": null
+   }
+  },
+  "gliding": {
+   "60": {
+    "think": 21.09,
+    "cloth": 16.95,
+    "veil": 1.05,
+    "kind": "old",
+    "stat": null
+   },
+   "30": {
+    "think": 38.92,
+    "cloth": 33.32,
+    "veil": 1.95,
+    "kind": "old",
+    "stat": null
+   },
+   "15": {
+    "think": 41.33,
+    "cloth": 36.04,
+    "veil": 2.02,
+    "kind": "old",
+    "stat": null
+   },
+   "10": {
+    "think": 43.52,
+    "cloth": 38.35,
+    "veil": 2.01,
+    "kind": "old",
+    "stat": null
+   }
+  }
+ }
+}

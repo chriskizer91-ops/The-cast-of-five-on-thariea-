@@ -1,0 +1,97 @@
+{
+ "start": {
+  "sw": "on",
+  "wears": "new",
+  "frozen": false,
+  "cloth_ms": 3.1,
+  "tris": 1615890,
+  "models": []
+ },
+ "taps": [
+  [
+   "old",
+   {
+    "sw": "old",
+    "wears": "old",
+    "frozen": false,
+    "cloth_ms": 29.07,
+    "tris": 1615890,
+    "models": [
+     "full",
+     "full+oldcloth"
+    ]
+   }
+  ],
+  [
+   "frozen",
+   {
+    "sw": "frozen",
+    "wears": "old",
+    "frozen": true,
+    "cloth_ms": 0,
+    "tris": 1615890,
+    "models": [
+     "full",
+     "full+oldcloth"
+    ]
+   }
+  ],
+  [
+   "on",
+   {
+    "sw": "on",
+    "wears": "new",
+    "frozen": false,
+    "cloth_ms": 2.68,
+    "tris": 1615890,
+    "models": [
+     "full",
+     "full+oldcloth"
+    ]
+   }
+  ],
+  [
+   "frozen",
+   {
+    "sw": "frozen",
+    "wears": "new",
+    "frozen": true,
+    "cloth_ms": 0,
+    "tris": 1615890,
+    "models": [
+     "full",
+     "full+oldcloth"
+    ]
+   }
+  ],
+  [
+   "old",
+   {
+    "sw": "old",
+    "wears": "old",
+    "frozen": false,
+    "cloth_ms": 30.19,
+    "tris": 1615890,
+    "models": [
+     "full",
+     "full+oldcloth"
+    ]
+   }
+  ],
+  [
+   "on",
+   {
+    "sw": "on",
+    "wears": "new",
+    "frozen": false,
+    "cloth_ms": 2.81,
+    "tris": 1615890,
+    "models": [
+     "full",
+     "full+oldcloth"
+    ]
+   }
+  ]
+ ],
+ "errors": []
+}

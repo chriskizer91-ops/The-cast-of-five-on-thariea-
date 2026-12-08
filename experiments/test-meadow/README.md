@@ -112,3 +112,8 @@ worked out and moves. The old cloth stays reachable (`?korecloth=old`, and in th
 Christopher ran the panel's test on his Pixel 7a at 14:05 and pasted the table: `world/pixel-results/`. On the phone
 Kore's cloth is 50.7 of the 56.2 ms a frame spent thinking; with it frozen the same scene runs at 58 to 60 frames a
 second at the same 1.71 million triangles. Nothing else moved the frame rate. The graphics chip is not the limit.
+
+Kore's fabric redone (Dec 8, about 16:00): `world/CLOTH-REPORT.md`, `cloth-sheet.jpg`. Her cloth is worked out on a
+coarse net (about 3,000 points, not 15,300) and the graphics chip places the fine fabric. Here it thinks in about
+2.7 ms a frame where it took about 36; the outfit and its triangles are unchanged. Both pages rebuilt. The old cloth:
+`?korecloth=old`, or the test panel. Waiting for Christopher's second run on the Pixel.

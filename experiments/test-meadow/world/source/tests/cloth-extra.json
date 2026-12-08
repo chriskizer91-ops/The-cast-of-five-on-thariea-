@@ -1,0 +1,10 @@
+{
+ "lines": [
+  "Triangles drawn: the same. Kore alone 724,722 old and new; the meadow view 1,615,890; a fight 1,337,026. Not one piece, colour or picture of her outfit was changed.",
+  "Slow frames no longer cost more: one cloth step at 60 frames a second, two at anything slower, never more.",
+  "A real teleport (her cloth laid out afresh): 677 ms in that one frame before, 13 ms now.",
+  "Page sizes: meadow 20,816,842 > 20,865,612 bytes; arena 8,031,480 > 8,055,003 (all of it code).",
+  "On the Pixel 7a her old cloth took 50.7 ms a frame (his test, Dec 8). The phone is about 1.4 times slower than this machine, so the new cloth should be about 4 ms there. Only his test will say.",
+  "The old cloth stays: add ?korecloth=old to the address, or in the test panel: Kore's cloth New / Old / Frozen."
+ ]
+}
