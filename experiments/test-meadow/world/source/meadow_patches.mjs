@@ -29,6 +29,10 @@ float corrD(vec2 p){ return distance(p,uCorr.xy)-uCorr.z+(vnoise(p*0.011)-0.5)*7
 // 0: Coven's colours; 1: Eleven Altars' own (from uCorr.w metres out to the edge)
 float vivAt(vec2 p){ if(uCorr.z<=0.) return 1.; return 1.-smoothstep(0.,uCorr.w,corrD(p)); }
 // Eleven Altars' curse, from the patch's edge to 80 m inside it
+// Experiment (step 4): one wind for the meadow. uWind: its direction (xy) and strength (z, 1 = today's); uGust: a band of
+// stronger wind rolling along it (x: where its front is, metres along the wind; y: how wide; z: how strong, 0 = none)
+uniform vec4 uWind; uniform vec4 uGust;
+float gustAt(vec2 p){ if(uGust.z<=0.) return 0.; vec2 d=normalize(uWind.xy); return uGust.z*exp(-pow((dot(p,d)-uGust.x)/uGust.y,2.)); }
 float corrAt(vec2 p){ if(uCorr.z<=0.) return 0.; return 1.-smoothstep(-80.,6.,corrD(p)); }
 // a plant's or a stone's own colour, made natural: leaves and caps toward a dusk green, wood and stone kept, a little warmer
 vec3 covenize(vec3 c){ float L=dot(c,vec3(0.3,0.5,0.2)); float s=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
@@ -64,6 +68,12 @@ export const PATCHES = [
   // fireflies: fewer and dimmer at dusk
   ['world.js', 'float d=distance(w,uCam); vA=(0.5+0.5*sin(uTime*(2.+position.z*3.)+position.x*60.))*(1.-smoothstep(45.,70.,d));',
     'float d=distance(w,uCam); vA=(0.5+0.5*sin(uTime*(2.+position.z*3.)+position.x*60.))*(1.-smoothstep(45.,70.,d))*mix(0.35,1.,vivAt(wp)); // Experiment: dimmer at dusk'],
+  // Experiment (step 4): the gust passes through the grass, the flowers and Eleven Altars' own trees and bushes too
+  ['world.js', 'float wind=sin(uTime*1.5+wp.x*0.11+wp.y*0.08)*0.5+sin(uTime*3.3+wp.x*0.6)*0.12+0.3*(r2-0.5);',
+    'float wind=(sin(uTime*1.5+wp.x*0.11+wp.y*0.08)*0.5+sin(uTime*3.3+wp.x*0.6)*0.12)*uWind.z+0.3*(r2-0.5)+1.4*gustAt(wp); // Experiment (step 4): the gust'],
+  ['world.js', 'float sway=sin(uTime*1.7+wp.x*0.3)*0.08;', 'float sway=sin(uTime*1.7+wp.x*0.3)*0.08+gustAt(wp)*0.25; // Experiment (step 4): the gust'],
+  ['world.js', 'float wv=sway*(sin(uTime*1.2+ph)*0.6+sin(uTime*2.9+ph*3.+position.y)*0.25);',
+    'float wv=sway*(sin(uTime*1.2+ph)*0.6+sin(uTime*2.9+ph*3.+position.y)*0.25+1.2*gustAt(m[3].xz)); // Experiment (step 4): the gust'],
   // the landmarks' pieces are wanted by the meadow: the Windneedle, an updraft well and its wind
   ['landmarks.js', 'export class Landmarks {', '// Experiment: the test meadow places the Windneedle and two wells by themselves\nexport { needle, well, WIND, Col };\nexport class Landmarks {'],
 ];

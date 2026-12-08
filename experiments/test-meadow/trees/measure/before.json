@@ -1,0 +1,142 @@
+{
+ "phone": {
+  "load_s": 8.3,
+  "start": {
+   "tris": 1774877,
+   "calls": 160,
+   "terrain": 202624,
+   "grass": 141308,
+   "props": 128462,
+   "witches": 1029120
+  },
+  "grid_views": 120,
+  "grid_s": 215,
+  "heaviest": [
+   {
+    "tris": 2406181,
+    "calls": 174,
+    "terrain": 263424,
+    "grass": 178184,
+    "props": 548024,
+    "witches": 1029120,
+    "x": 190,
+    "z": 130,
+    "yaw": 4.71239
+   },
+   {
+    "tris": 2237314,
+    "calls": 158,
+    "terrain": 179328,
+    "grass": 225256,
+    "props": 516866,
+    "witches": 1029120,
+    "x": 190,
+    "z": 130,
+    "yaw": 1.5708
+   },
+   {
+    "tris": 2232142,
+    "calls": 203,
+    "terrain": 289536,
+    "grass": 340015,
+    "props": 268692,
+    "witches": 1029120,
+    "x": 300,
+    "z": 20,
+    "yaw": 4.71239
+   }
+  ],
+  "lightest": {
+   "tris": 1674887,
+   "calls": 127,
+   "terrain": 206336,
+   "grass": 0,
+   "props": 140620,
+   "witches": 1029120,
+   "x": -250,
+   "z": -200,
+   "yaw": 4.71239
+  },
+  "grid_mean": 1978395,
+  "calls_mean": 160,
+  "air": {
+   "tris": 1048914,
+   "calls": 90,
+   "terrain": 245888,
+   "grass": 43442,
+   "props": 139830,
+   "witches": 688014
+  },
+  "errors": []
+ },
+ "laptop": {
+  "load_s": 7.9,
+  "start": {
+   "tris": 2501310,
+   "calls": 176,
+   "terrain": 202624,
+   "grass": 1144005,
+   "props": 463902,
+   "witches": 1029120
+  },
+  "grid_views": 120,
+  "grid_s": 310,
+  "heaviest": [
+   {
+    "tris": 4754738,
+    "calls": 144,
+    "terrain": 132096,
+    "grass": 1159183,
+    "props": 2517748,
+    "witches": 1029120,
+    "x": 80,
+    "z": -420,
+    "yaw": 3.14159
+   },
+   {
+    "tris": 4742098,
+    "calls": 188,
+    "terrain": 263424,
+    "grass": 915580,
+    "props": 2226428,
+    "witches": 1029120,
+    "x": 190,
+    "z": 130,
+    "yaw": 4.71239
+   },
+   {
+    "tris": 4689876,
+    "calls": 155,
+    "terrain": 215552,
+    "grass": 827015,
+    "props": 2454030,
+    "witches": 1029120,
+    "x": -140,
+    "z": -420,
+    "yaw": 4.71239
+   }
+  ],
+  "lightest": {
+   "tris": 1644852,
+   "calls": 139,
+   "terrain": 206336,
+   "grass": 0,
+   "props": 110572,
+   "witches": 1029120,
+   "x": -250,
+   "z": -200,
+   "yaw": 4.71239
+  },
+  "grid_mean": 3228128,
+  "calls_mean": 176,
+  "air": {
+   "tris": 1607892,
+   "calls": 105,
+   "terrain": 245888,
+   "grass": 752996,
+   "props": 409220,
+   "witches": 688014
+  },
+  "errors": []
+ }
+}

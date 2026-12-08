@@ -79,3 +79,6 @@ Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a
   the pilot is not yet at the level of the item models.
 - Step 4: Christopher chose: "Look A oh my goodness it's beautiful". Stage 2 started (all the kinds in Look A,
   planted in the meadow, one wind for grass and trees). His colours are kept as in the pilot.
+- Step 4: done and sent to Christopher (Dec 8). Four Coven tree kinds in Look A planted in the meadow, greener by
+  default, one wind for grass and trees. `trees/REPORT.md`, `trees-meadow-sheet.jpg`. The page is 20.8 MB. Switches:
+  `?trees=old`, `?leaf=pilot`, `?gust=demo`. The planting is a proposal. All four planned steps are now in.

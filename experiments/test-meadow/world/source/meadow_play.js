@@ -615,6 +615,7 @@ function frame(dt) {
   else if (!S.hold) { stepWitch(player, dt, player.faint > 0 ? V3() : moveVec().multiplyScalar(7), player.faint <= 0 && (input.jump || input.keys.Space)); allyStep(dt); }
   else { for (const w of [player, ally]) { w.m.root.position.copy(w.pos); w.m.root.rotation.y = w.yaw; animateWitch(w.m, dt, 0, !w.ground, S.t, AIR0); } }
   windFx(dt);
+  gustTick();     // Experiment (step 4): a gust rolling across the meadow, when one is sent
   parts.update(dt);
   mood.update(player.pos.x, player.pos.z, dt);
   // the camera: the game's follow camera (play.js), pulled in rather than passing through the tower (main.js)
@@ -666,6 +667,20 @@ function frame(dt) {
   if (S.frame % 6 === 0 && !S.noDraw) hud();
 }
 // the wind, seen: streaks of pale air and leaves blowing past the witches, back into the meadow (play.js)
+// Experiment (step 4): one wind. MEADOW.gust() sends a band of stronger wind across the meadow along the wind's own
+// direction, starting 150 m upwind of the witch you play and passing 150 m beyond her at 25 m/s (about 12 s); grass,
+// flowers and every tree lean further as it passes. ?gust=demo sends one every 20 seconds. Normal wind is unchanged.
+const GUST = { t0: -1e9, from: 0, speed: 25, len: 300, width: 30, demo: QS.get('gust') === 'demo', next: 6 };
+function sendGust(strength = 1) {
+  const d = U.uWind.value, L = Math.hypot(d.x, d.y), along = (player.pos.x * d.x + player.pos.z * d.y) / L;
+  GUST.t0 = S.t; GUST.from = along - 150; U.uGust.value.set(GUST.from, GUST.width, strength, 0);
+}
+function gustTick() {
+  if (GUST.demo && S.t > GUST.next) { sendGust(); GUST.next = S.t + 20; }
+  const k = (S.t - GUST.t0) * GUST.speed;
+  if (k > GUST.len) { U.uGust.value.z = 0; return; }
+  U.uGust.value.x = GUST.from + k;
+}
 function windFx(dt) {
   const s = player.wind || 0;
   if (s > 0.02 && !S.windTold) { S.windTold = true; toast('A strong wind off the woods pushes you back.', 3000); }
@@ -704,6 +719,7 @@ const MEADOW = window.MEADOW = {
     if (MEADOW.onStagedFight) MEADOW.onStagedFight({ ...info, at }); else { toast('A staged fight would open here (step 3).', 2400); setTimeout(() => MEADOW.resume(), 2600); }
   },
   creatures: () => beasts,
+  gust: (strength = 1) => sendGust(strength),   // Experiment (step 4): send a gust across the meadow (for tests and ?gust=demo)
 };
 window.__M = () => ({ S, world, player, ally, camera, renderer, scene, input, U, mood, marks, altars, solids, frame, setTalk, swap, Q, DATA, SPOTS, beasts, composer, thinGrass,
   hud, bolts, cast, blade, taint, wakeNearest, E, ENC, wildAt, pickFight, startEncounter, moveName, loop: () => requestAnimationFrame(loop),

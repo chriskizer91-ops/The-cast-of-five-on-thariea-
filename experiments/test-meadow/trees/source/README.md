@@ -31,3 +31,12 @@ python3 -I make_sheet.py
 Needs: python3 with numpy, Pillow, OpenCV, trimesh and Playwright; Chrome at /usr/bin/google-chrome; three.js r187 and
 esbuild in /home/claude/work/meadow/node_modules; the meadow's ground pictures at /home/claude/work/meadow/gen/meadow_tex.js.
 Coven of the Moon Faire and Eleven Altars are only read.
+
+## Stage 2 (Dec 8): Coven's trees planted in the meadow (Look A)
+| File | What it does |
+| --- | --- |
+| `meadow_kinds.py` | All four kinds for the meadow (oak, fir, birch, bare and thorny), two skeletons each, one shape per level (bark and cards together), gutters round the baked pictures. `python3 -I meadow_kinds.py oak` and so on (12 to 25 s each). Writes to /home/claude/work/trees/out/. Copy `meadow_*.json` into `../models/`, which the meadow's build reads. |
+| `../../world/source/meadow_trees.js` | The trees' material in the meadow: Coven's colours (greener by default; `?leaf=pilot` gives the pilot's), the blight colours, and the one wind with its gust. |
+| `meadow_measure.py` | The meadow's own measure (120 views) on a chosen copy of the page. Results: `../measure/before.json`, `../measure/after.json`. |
+| `meadow_shots.py`, `make_meadow_sheet.py` | Before and after pictures (`?trees=old` gives before), the gust, the colours, and `trees-meadow-sheet.jpg`. |
+| `meadow_play_check.py` | A quick walk, glide and gust check (`../measure/play_check.json`). |

@@ -132,3 +132,113 @@ The computer takes about 12 s for the leafy tree and 18 s for the fir. The helpe
      show where cards cross, even in the stand picture.
   3. **Look B** reads as pale balloons on the leafy tree and as stacked umbrellas on the fir: bold, but not yet a tree.
 - Look A is the better base. It wants greener colour, more clump shapes and the card lines hidden before stage 2.
+
+---
+
+# Step 4, stage 2: Coven's trees in the meadow, in Look A (Dec 8, 2026)
+
+Written by the same helper; saved here by the coordinator, whose check is at the end. Christopher chose: "Look A oh my
+goodness it's beautiful", and then, on the coordinator's three suggested fixes (greener colour, more clump shapes, the
+card lines hidden): "I would like you to do these".
+
+## Look at these first
+- **`trees-meadow-sheet.jpg`** (1080 x 5,199): before and after from the same spots (the start view, the edge woods,
+  under a leafy tree looking up, gliding above the woods, the blight's rim, a birch stand, the phone screen upright);
+  the pilot's colour next to the new one for the oak and the fir; a gust in three stills; the numbers.
+- **`world/test-meadow.html`**: the rebuilt page, 20.8 MB. `?trees=old` brings back Eleven Altars' trees; `?leaf=pilot`
+  the pilot's exact colours; `?gust=demo` sends a gust across the meadow every 20 seconds; `MEADOW.gust()` is the test
+  hook. Nothing new was added to the screen.
+- **`screenshots/meadow/`**: the 22 pictures. **`measure/`**: `before.json`, `after.json`, the play check, and the cure
+  and flee results for the new page.
+
+## What was built
+Four kinds in Look A, each painted from Coven's own pictures: **leafy oak** (`shared_bark_oak`, `shared_bough_oak`),
+**fir** (`shared_bark_pine`, `shared_bough_fir`), **birch** (new: `shared_bark_birch`, `shared_bough_birch`) and **bare
+and thorny** (new: `thorn_bark_black`, `shared_bough_thorn`; a leaning, crooked trunk, gnarled limbs, sprays of fine
+twigs with sculpted thorns). Each was sculpted in detail and baked onto near, middle and far game models. Trunks, root
+flares and limbs are real shape; leaf clumps, twig sprays and boughs are baked pictures on cut-out cards; each tree is
+also baked whole onto cards for far off.
+
+Triangles per tree, near / middle / far (all at or under Eleven Altars' Phone limit for the tree each replaces):
+
+| Kind | Near / middle / far | Eleven Altars' limit | Sculpts (two skeletons) |
+|---|---|---|---|
+| Leafy oak | 3,309 / 260 / 12 | 8,200 / 1,214 / 192 | 2.80 and 3.34 million |
+| Fir | 814 / 16 / 6 | 990 / 94 / 52 | 6.31 and 6.06 million |
+| Birch | 2,835 / 248 / 18 | 6,900 / 1,052 / 192 | 2.38 and 2.47 million |
+| Bare and thorny | 1,983 / 202 / 12 | 4,956 / 600 / 32 | 1.92 and 2.17 million |
+
+**The three fixes:**
+1. **The greener colour is now the default.** One setting per kind, `uGreenK` in `world/source/meadow_trees.js`: the
+   leaves move part of the way from the pilot's colour toward the meadow's dusk green (0.30, 0.42, 0.20) at the same
+   brightness: leafy oak 70%, fir 55% (so it stays a little cooler and darker), birch 55%, thorny 0% (no leaves).
+   `?leaf=pilot` brings the pilot's colour back.
+2. **The card lines are gone.** They were neighbouring baked pictures bleeding in at a distance. Every baked picture
+   now has a clear border, and cards fade out when seen edge-on.
+3. **Fewer repeats.** Six sculpted clumps for the oak and birch (eight boughs for the fir), up from four; four twig
+   sprays for the thorny tree; clumps mirrored and turned at random; two skeletons for every kind (oak 12.1 and 10.1 m;
+   fir 14.5 and 13.2 m; birch 12.8 and 13.1 m; thorny 8.0 and 6.4 m), each scaled 0.75 to 1.35 times by the meadow.
+
+## The planting (a proposal; Christopher can overrule any of it)
+- Coven's oaks, firs and birches replace Eleven Altars' oaks, pines and birches across the dusk meadow and the edge
+  woods, in the same shares as before.
+- Bare and thorny trees grow along the blight's rim (55% of the trees within 40 m of its edge) and on the wild side of
+  the edge woods (18% of the wall's trees).
+- Kept from Eleven Altars: its giant glowing caps and lilac birches near the blight, and the willows by the water.
+- Counts (Laptop): 4,278 oaks, 6,997 firs, 1,078 Coven birches plus 157 lilac birches, 1,164 thorny trees, 213 caps,
+  42 willows: 13,929 trees (13,977 before).
+- Trunks keep their collision. The clearings round the camp, the tower, the altars and the water work as before.
+- Near the blight the Coven trees take Eleven Altars' vivid colours smoothly, as the ground and grass do.
+
+## One wind
+`uWind` (direction and strength) and `uGust` (a band of stronger wind) are now in the meadow's shared shader code and
+move the new trees, the grass, the flowers and Eleven Altars' remaining trees, bushes and ferns. A gust starts 150 m
+upwind of the witch you play, travels 300 m at 25 m/s (about 12 s) and is about 30 m wide. Normal wind is unchanged.
+
+## The numbers (the meadow's own measure, 120 views, window 640 x 400)
+
+| | Phone before | Phone now | Laptop before | Laptop now |
+|---|---:|---:|---:|---:|
+| Start view | 1.77 M | **1.69 M** | 2.50 M | **2.11 M** |
+| Average | 1.98 M | **1.80 M** | 3.23 M | **2.51 M** |
+| Heaviest view | 2.41 M | **2.05 M** | 4.75 M | **2.92 M** |
+| From the air | 1.05 M | 0.95 M | 1.61 M | 1.26 M |
+| Draw calls, average | 160 | 173 | 176 | 191 |
+
+**Costs that went up:** about 13 to 15 more draw calls; the page is 20.8 MB (17.2 before); about 45 MB more picture
+memory on the graphics chip (Eleven Altars' trees used no pictures at all). That memory is the main risk on the Pixel;
+it can be halved by baking at half size. The cut-out leaf cards also cost the phone more per pixel than solid shapes.
+
+## Checks (the helper's)
+No page errors in any run. The deer cure near the blight ran to the end (six checks). An encounter opened over the
+meadow, both witches fled, the meadow drew nothing meanwhile and they came back to the same spot. Walking, gliding over
+the south-east woods and `MEADOW.gust()` ran. Every picture was looked at; no floating trunks, no trees in the water or
+through the tower, no rows of identical trees were seen.
+
+## What is rough
+- The blight's rim: the thorny trees are mixed in with oaks and firs and read less strongly than a solid thorny wood
+  would. Raising the 55% share is a one-number change.
+- Near the blight the Coven firs turn quite purple under the curse colours.
+- Birch clumps show some dark twigs inside the hanging shoots up close. The thorny tree's twig sprays are sparse.
+- Picture memory and draw calls both went up.
+
+## What could not be checked here
+Motion and frame rates (no graphics card: about one frame a second). The sway and the gust were only seen as stills.
+Touch was not tried. Floating trunks on steep slopes were not checked tree by tree.
+
+## Changed and new files (stage 2)
+- `world/source/` (each change marked "Experiment (step 4)"): `meadow_trees.js` (new), `meadow_place.js`,
+  `meadow_patches.mjs`, `meadow_look.js`, `meadow_play.js`; `world/test-meadow.html` rebuilt.
+- `trees/models/meadow_{oak,fir,birch,thorn}.json` with their numbers files.
+- `trees/source/`: `meadow_kinds.py`, `meadow_measure.py`, `meadow_shots.py`, `meadow_play_check.py`,
+  `make_meadow_sheet.py`; `README.md` updated.
+
+## The coordinator's check of stage 2 (Dec 8, 2026)
+
+- Looked at the sheet and at `after_6_birch_stand` and `after_4_glide_above` at full size. The woods now read as real
+  trees with Coven's leaves, in dusk green; the white birch trunks stand out well. From above, one tree close to the
+  camera looks flat, like a sheet lying on its side; the rest read as full crowns.
+- Opened the rebuilt page in a phone-shaped window on the Phone setting: no page errors, no requests to the internet;
+  the same six buttons as before.
+- Coven of the Moon Faire, Eleven Altars and `arena/` have no changed files.
+- Not re-measured: the triangle table, draw calls, memory and the play checks. Those are the helper's results.

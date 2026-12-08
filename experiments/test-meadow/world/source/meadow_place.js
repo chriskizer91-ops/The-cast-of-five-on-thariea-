@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { WALL } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/regions/region.js';
 import TEX from './meadow_tex.js';
 import { moodAt } from './meadow_look.js';
+import { covenTreeKinds, OLD_TREES } from './meadow_trees.js';   // Experiment (step 4): Coven's trees, Look A
 
 // where things stand (metres: x east, z south, the camp at 0, 0). Claude's calls (REPORT.md): Chris can move any of them.
 export const SPOTS = {
@@ -46,12 +47,21 @@ export function meadowPlace(data, Q) {
     // trees: Coven's woods are leafy trees with firs among them (game/places/zone-1.js: firShare 0.25); the map's pine
     // forest keeps more firs. Near the blight, Eleven Altars' giant caps and birches come in.
     species(world, x, z, sp, w, sd, R) {
-      if (sp === 'willow') return sp;
+      if (sp === 'willow') return sp;                                   // the willows by the water stay Eleven Altars'
       const v = moodAt(C, x, z);
-      if (v > 0.35 && R() < 0.45 * v) return R() < 0.6 ? 'cap' : 'birch';
-      if (w.pine > 0.5) return R() < 0.62 ? 'pine' : R() < 0.65 ? 'oak' : 'birch';
-      return R() < 0.22 ? 'pine' : R() < 0.75 ? 'oak' : 'birch';
+      if (v > 0.35 && R() < 0.45 * v) return R() < 0.6 ? 'cap' : 'birch';   // near the blight: its giant caps and lilac birches
+      if (OLD_TREES) {
+        if (w.pine > 0.5) return R() < 0.62 ? 'pine' : R() < 0.65 ? 'oak' : 'birch';
+        return R() < 0.22 ? 'pine' : R() < 0.75 ? 'oak' : 'birch';
+      }
+      // Experiment (step 4): Coven's own trees (Look A) everywhere else, in the same shares as before; the bare and thorny
+      // ones along the blight's rim (40 m either side of its edge). Two skeletons of each, picked at random.
+      const k = R() < 0.5 ? '0' : '1', rim = Math.abs(Math.hypot(x - C.x, z - C.z) - C.r);
+      if (rim < 40 && R() < 0.55) return 'c_thorn' + k;
+      if (w.pine > 0.5) return (R() < 0.62 ? 'c_fir' : R() < 0.65 ? 'c_oak' : 'c_birch') + k;
+      return (R() < 0.22 ? 'c_fir' : R() < 0.75 ? 'c_oak' : 'c_birch') + k;
     },
+    kinds: (Q2) => covenTreeKinds(Q2),                                  // Experiment (step 4)
     // the woodland round the edge, too thick to pass (the region kit's own wall, which it leaves out when a region has a
     // place file: the same loop, unchanged)
     scatter(world, K, R, { add }) {
@@ -63,7 +73,9 @@ export function meadowPlace(data, Q) {
         if (wd > WALL.inner || wd < WALL.outer) continue;
         if (world.h(px, pz) < world.wlAt(px, pz) + 0.6 || world.shoreAt(px, pz) < 3) continue;
         const r = R(), k = thin * Math.min(1, Math.max(0, (WALL.inner - wd) / (WALL.inner - WALL.stop - 6)));
-        if (r < 0.62 * k) add(R() < 0.6 ? 'pine' : 'oak', px, pz, 0.8 + R() * 0.55);
+        // Experiment (step 4): Coven's firs and oaks, and the bare and thorny trees out on the wild side of the wall
+        if (r < 0.62 * k) { const t = R();
+          add(OLD_TREES ? (t < 0.6 ? 'pine' : 'oak') : (t < 0.52 ? 'c_fir' : t < 0.82 ? 'c_oak' : 'c_thorn') + (R() < 0.5 ? '0' : '1'), px, pz, 0.8 + R() * 0.55); }
         else if (r < 0.8 * k) add('rock', px, pz, 0.9 + R() * 1.6);
         else if (r < 0.92 * k) add('bush', px, pz, 0.8 + R() * 0.6);
       }
