@@ -1,0 +1,559 @@
+{
+ "what": "How much of Kore's face stays covered by her face veil (1 = all of it), old veil against the fixed one. Measured in the pose lab (tests/pose-lab): rays from 144 points on her face straight out in front, and 40 degrees to each side. frontMin/sideMin: the least it ever was in the scene. @60/@20/@10: steps of 1/60, 1/20 and 1/10 of a second. hemMaxCm: the farthest the hem got from its laid-out place.",
+ "old": {
+  "run-stop@60": {
+   "frames": 132,
+   "worstFrame": 0,
+   "frontMin": 0,
+   "sideMin": 0,
+   "frontAvg": 0.436,
+   "hemMaxCm": 22.6,
+   "hemAvgCm": 9.3
+  },
+  "run-stop@20": {
+   "frames": 44,
+   "worstFrame": 0,
+   "frontMin": 0,
+   "sideMin": 0,
+   "frontAvg": 0.44,
+   "hemMaxCm": 23.2,
+   "hemAvgCm": 7.9
+  },
+  "run-stop@10": {
+   "frames": 22,
+   "worstFrame": 2,
+   "frontMin": 0.035,
+   "sideMin": 0.031,
+   "frontAvg": 0.594,
+   "hemMaxCm": 24,
+   "hemAvgCm": 8.8
+  },
+  "sharp-turn@60": {
+   "frames": 156,
+   "worstFrame": 0,
+   "frontMin": 0,
+   "sideMin": 0,
+   "frontAvg": 0.062,
+   "hemMaxCm": 22.5,
+   "hemAvgCm": 15.3
+  },
+  "sharp-turn@20": {
+   "frames": 52,
+   "worstFrame": 0,
+   "frontMin": 0,
+   "sideMin": 0,
+   "frontAvg": 0.041,
+   "hemMaxCm": 23.1,
+   "hemAvgCm": 13
+  },
+  "sharp-turn@10": {
+   "frames": 26,
+   "worstFrame": 12,
+   "frontMin": 0.028,
+   "sideMin": 0.031,
+   "frontAvg": 0.303,
+   "hemMaxCm": 24,
+   "hemAvgCm": 13.5
+  },
+  "dash@60": {
+   "frames": 108,
+   "worstFrame": 0,
+   "frontMin": 0,
+   "sideMin": 0,
+   "frontAvg": 0.394,
+   "hemMaxCm": 22.8,
+   "hemAvgCm": 10.1
+  },
+  "dash@20": {
+   "frames": 36,
+   "worstFrame": 0,
+   "frontMin": 0,
+   "sideMin": 0,
+   "frontAvg": 0.517,
+   "hemMaxCm": 23,
+   "hemAvgCm": 7.9
+  },
+  "dash@10": {
+   "frames": 18,
+   "worstFrame": 0,
+   "frontMin": 0.035,
+   "sideMin": 0.031,
+   "frontAvg": 0.688,
+   "hemMaxCm": 24,
+   "hemAvgCm": 6.8
+  },
+  "jump-land@60": {
+   "frames": 132,
+   "worstFrame": 0,
+   "frontMin": 0,
+   "sideMin": 0,
+   "frontAvg": 0.315,
+   "hemMaxCm": 22.5,
+   "hemAvgCm": 12
+  },
+  "jump-land@20": {
+   "frames": 44,
+   "worstFrame": 0,
+   "frontMin": 0,
+   "sideMin": 0,
+   "frontAvg": 0.32,
+   "hemMaxCm": 23.1,
+   "hemAvgCm": 10.4
+  },
+  "jump-land@10": {
+   "frames": 22,
+   "worstFrame": 3,
+   "frontMin": 0.028,
+   "sideMin": 0.031,
+   "frontAvg": 0.448,
+   "hemMaxCm": 24,
+   "hemAvgCm": 11.2
+  },
+  "long-fall@60": {
+   "frames": 132,
+   "worstFrame": 22,
+   "frontMin": 0,
+   "sideMin": 0,
+   "frontAvg": 0.547,
+   "hemMaxCm": 23.5,
+   "hemAvgCm": 9.9
+  },
+  "long-fall@20": {
+   "frames": 44,
+   "worstFrame": 11,
+   "frontMin": 0.063,
+   "sideMin": 0.063,
+   "frontAvg": 0.604,
+   "hemMaxCm": 23.9,
+   "hemAvgCm": 8.1
+  },
+  "long-fall@10": {
+   "frames": 22,
+   "worstFrame": 2,
+   "frontMin": 0.083,
+   "sideMin": 0.094,
+   "frontAvg": 0.801,
+   "hemMaxCm": 24.2,
+   "hemAvgCm": 5.9
+  },
+  "spin (her twirl)@60": {
+   "frames": 192,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 2.7,
+   "hemAvgCm": 1.2
+  },
+  "spin (her twirl)@20": {
+   "frames": 64,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 4,
+   "hemAvgCm": 1.5
+  },
+  "spin (her twirl)@10": {
+   "frames": 32,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 4,
+   "hemAvgCm": 2
+  },
+  "strike (Gilded Rebuke)@60": {
+   "frames": 180,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 3.8,
+   "hemAvgCm": 1.2
+  },
+  "strike (Gilded Rebuke)@20": {
+   "frames": 60,
+   "worstFrame": 23,
+   "frontMin": 0.694,
+   "sideMin": 0.677,
+   "frontAvg": 0.992,
+   "hemMaxCm": 6.5,
+   "hemAvgCm": 1.3
+  },
+  "strike (Gilded Rebuke)@10": {
+   "frames": 30,
+   "worstFrame": 20,
+   "frontMin": 0.701,
+   "sideMin": 0.667,
+   "frontAvg": 0.984,
+   "hemMaxCm": 6.5,
+   "hemAvgCm": 1.8
+  },
+  "dance@60": {
+   "frames": 240,
+   "worstFrame": 32,
+   "frontMin": 0.097,
+   "sideMin": 0.094,
+   "frontAvg": 0.981,
+   "hemMaxCm": 15.1,
+   "hemAvgCm": 1.5
+  },
+  "dance@20": {
+   "frames": 80,
+   "worstFrame": 12,
+   "frontMin": 0.75,
+   "sideMin": 0.688,
+   "frontAvg": 0.994,
+   "hemMaxCm": 6.4,
+   "hemAvgCm": 1.6
+  },
+  "dance@10": {
+   "frames": 40,
+   "worstFrame": 9,
+   "frontMin": 0.778,
+   "sideMin": 0.708,
+   "frontAvg": 0.989,
+   "hemMaxCm": 6.5,
+   "hemAvgCm": 1.6
+  },
+  "glide (new pose)@60": {
+   "frames": 156,
+   "worstFrame": 1,
+   "frontMin": 0,
+   "sideMin": 0,
+   "frontAvg": 0.007,
+   "hemMaxCm": 23.1,
+   "hemAvgCm": 16.9
+  },
+  "glide (new pose)@20": {
+   "frames": 52,
+   "worstFrame": 7,
+   "frontMin": 0.035,
+   "sideMin": 0.021,
+   "frontAvg": 0.091,
+   "hemMaxCm": 23.9,
+   "hemAvgCm": 14.4
+  },
+  "glide (new pose)@10": {
+   "frames": 26,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 2.1,
+   "hemAvgCm": 1.4
+  }
+ },
+ "new": {
+  "run-stop@60": {
+   "frames": 132,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1.4,
+   "hemAvgCm": 1
+  },
+  "run-stop@20": {
+   "frames": 44,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1.4,
+   "hemAvgCm": 1
+  },
+  "run-stop@10": {
+   "frames": 22,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 2.5,
+   "hemAvgCm": 1.1
+  },
+  "sharp-turn@60": {
+   "frames": 156,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1.8,
+   "hemAvgCm": 1.1
+  },
+  "sharp-turn@20": {
+   "frames": 52,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1.7,
+   "hemAvgCm": 1.2
+  },
+  "sharp-turn@10": {
+   "frames": 26,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1.7,
+   "hemAvgCm": 1.1
+  },
+  "dash@60": {
+   "frames": 108,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 2.1,
+   "hemAvgCm": 1.1
+  },
+  "dash@20": {
+   "frames": 36,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 2.5,
+   "hemAvgCm": 1.1
+  },
+  "dash@10": {
+   "frames": 18,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 2.6,
+   "hemAvgCm": 1.2
+  },
+  "jump-land@60": {
+   "frames": 132,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 2,
+   "hemAvgCm": 1.1
+  },
+  "jump-land@20": {
+   "frames": 44,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1.8,
+   "hemAvgCm": 1.1
+  },
+  "jump-land@10": {
+   "frames": 22,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 2.4,
+   "hemAvgCm": 1.2
+  },
+  "long-fall@60": {
+   "frames": 132,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1.4,
+   "hemAvgCm": 0.8
+  },
+  "long-fall@20": {
+   "frames": 44,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1.5,
+   "hemAvgCm": 1
+  },
+  "long-fall@10": {
+   "frames": 22,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1.8,
+   "hemAvgCm": 1
+  },
+  "spin (her twirl)@60": {
+   "frames": 192,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 0.8,
+   "hemAvgCm": 0.8
+  },
+  "spin (her twirl)@20": {
+   "frames": 64,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1,
+   "hemAvgCm": 0.8
+  },
+  "spin (her twirl)@10": {
+   "frames": 32,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 0.9,
+   "hemAvgCm": 0.8
+  },
+  "strike (Gilded Rebuke)@60": {
+   "frames": 180,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 0.9,
+   "hemAvgCm": 0.7
+  },
+  "strike (Gilded Rebuke)@20": {
+   "frames": 60,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1,
+   "hemAvgCm": 0.7
+  },
+  "strike (Gilded Rebuke)@10": {
+   "frames": 30,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 0.9,
+   "hemAvgCm": 0.7
+  },
+  "dance@60": {
+   "frames": 240,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1.2,
+   "hemAvgCm": 0.8
+  },
+  "dance@20": {
+   "frames": 80,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 0.8,
+   "hemAvgCm": 0.7
+  },
+  "dance@10": {
+   "frames": 40,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 0.8,
+   "hemAvgCm": 0.7
+  },
+  "glide (new pose)@60": {
+   "frames": 156,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1.5,
+   "hemAvgCm": 0.8
+  },
+  "glide (new pose)@20": {
+   "frames": 52,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1.3,
+   "hemAvgCm": 0.8
+  },
+  "glide (new pose)@10": {
+   "frames": 26,
+   "worstFrame": 0,
+   "frontMin": 1,
+   "sideMin": 1,
+   "frontAvg": 1,
+   "hemMaxCm": 1,
+   "hemAvgCm": 0.3
+  }
+ },
+ "pictures_old": {
+  "mid-dash": {
+   "at": 14,
+   "front": 0.5,
+   "side": 0.3958333333333333,
+   "dt": 0.05
+  },
+  "sharp-turn": {
+   "at": 11,
+   "front": 0.041666666666666664,
+   "side": 0.13541666666666666
+  },
+  "landing": {
+   "at": 14,
+   "front": 0.034722222222222224,
+   "side": 0.03125
+  },
+  "spin": {
+   "at": 12,
+   "front": 1,
+   "side": 1
+  },
+  "strike": {
+   "at": 20,
+   "front": 0.7083333333333334,
+   "side": 0.6770833333333334
+  },
+  "sudden-stop": {
+   "at": 13,
+   "front": 0.6666666666666666,
+   "side": 0.6458333333333334
+  }
+ },
+ "pictures_new": {
+  "mid-dash": {
+   "at": 14,
+   "front": 1,
+   "side": 1,
+   "dt": 0.05
+  },
+  "sharp-turn": {
+   "at": 11,
+   "front": 1,
+   "side": 1
+  },
+  "landing": {
+   "at": 14,
+   "front": 1,
+   "side": 1
+  },
+  "spin": {
+   "at": 12,
+   "front": 1,
+   "side": 1
+  },
+  "strike": {
+   "at": 20,
+   "front": 1,
+   "side": 1
+  },
+  "sudden-stop": {
+   "at": 13,
+   "front": 1,
+   "side": 1
+  }
+ }
+}

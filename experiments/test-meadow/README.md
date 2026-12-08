@@ -47,7 +47,9 @@ Coordinator: Fable 5.2, high effort. Targets: 30 frames a second on the Pixel 7a
 ## Where each step stands (Dec 7, evening)
 
 - Step 1: done and sent to Christopher. "This is all beautiful. I love it!" Page, sheet, pictures and report in `world/`.
-- Step 1b: being built.
+- Step 1b: done and sent to Christopher (flying posture, plus a fix for Kore's face veil after he said: "Also Kores
+  veil is flopping so much when she moves that her face ends up showing."). `world/GLIDE-REPORT.md`, `glide-sheet.jpg`,
+  `veil-sheet.jpg`. `?glide=old` and `?veil=old` bring back the earlier look.
 - Step 2: done and sent to Christopher. Page, sheet, pictures and report in `arena/`. Some checks were cut short by
   restarts and are listed in its report (the meadow-to-arena messages are untested; a loss and a flee were not played).
 - Step 2b: being built. Open: the fights ran at 10 to 12 frames a second for Christopher, worst when summoning.

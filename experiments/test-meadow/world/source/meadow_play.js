@@ -24,7 +24,8 @@ import { lesserAltar } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-
 import { Beasts } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/chapter/beasts.js';
 import { CLOCK } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/creatures2/index.js';
 import { BEASTS as WOOD_BEASTS } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/chapter/heartwood/kinds.js';
-import { makeWitch, animateWitch, setCamera, setVeil, talk, showWitch } from './coven_chars.js';
+import { makeWitch, animateWitch, setCamera, setVeil, talk, showWitch, GLIDE } from './coven_chars.js';
+const AIR0 = { glide: false, vy: 0, speed: 0, dash: false, dive: false };   // Experiment (glide): what animateWitch is told when she is on the ground
 import { addUniforms, Mood, moodAt } from './meadow_look.js';
 import { meadowPlace, SPOTS } from './meadow_place.js';
 import DATA from './meadow_data.js';
@@ -293,9 +294,13 @@ function stepWitch(w, dt, want, jumpHeld) {
   const hs = Math.hypot(v.x, v.z); w.speed = hs;
   if (hs > 0.3) { const d = ((Math.atan2(v.x, v.z) - w.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; w.yaw += d * Math.min(1, dt * 12); }
   w.m.root.position.copy(w.pos); w.m.root.rotation.y = w.yaw;
-  animateWitch(w.m, dt, w.soar ? 0 : hs, !w.ground, S.t);
+  // Experiment (glide): tell her pose what she is doing in the air. She FLIES (the flying posture) when she glides: jump held
+  // while falling, or soaring after a Moonleap or an updraft once she is no longer going up fast. Going up, or plain falling,
+  // she holds the lighter upright pose. Dashing or dropping fast (jump let go while soaring) tips her a little further.
+  const air = { glide: !w.ground && (w.soar ? w.vy < 3 : (jumpHeld && w.vy < 0)), vy: w.ground ? 0 : w.vy, speed: hs, dash: w.dashT > 0, dive: !!w.soar && !jumpHeld && w.vy < -3, low: w.pos.y - g };
+  animateWitch(w.m, dt, w.soar ? 0 : hs, !w.ground, S.t, air);
   const fk = w.flyK = (w.flyK || 0) + ((w.soar && !w.ground ? 1 : 0) - (w.flyK || 0)) * Math.min(1, dt * 4);
-  w.m.root.rotation.x = fk * (w.vy > 0 ? 0.15 : 0.55);
+  w.m.root.rotation.x = GLIDE.old ? fk * (w.vy > 0 ? 0.15 : 0.55) : 0;       // Experiment (glide): the old stiff tip only with ?glide=old; the new pose tips her about her waist (coven_chars.js)
 }
 // Kore (or Io) following: main.js's allyAI, cut to walking, catching up when you climb, and flying beside you
 function allyStep(dt) {
@@ -310,14 +315,14 @@ function allyStep(dt) {
   if (p.soar && !p.ground) {
     const tgt = V3(goal.x, p.pos.y - 0.4 + Math.sin(S.t * 1.3) * 0.4, goal.z), dv = tgt.sub(a.pos); a.pos.addScaledVector(dv, Math.min(1, dt * 2.5));
     const hv = Math.hypot(dv.x, dv.z); if (hv > 0.2) a.yaw += ((((Math.atan2(dv.x, dv.z) - a.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI)) * Math.min(1, dt * 6);
-    a.vy = 0; a.ground = false; a.soar = true; a.m.root.position.copy(a.pos); a.m.root.rotation.y = a.yaw; a.m.root.rotation.x = 0.45; animateWitch(a.m, dt, 0, true, S.t); return;
+    a.vy = 0; a.ground = false; a.soar = true; a.m.root.position.copy(a.pos); a.m.root.rotation.y = a.yaw; a.m.root.rotation.x = GLIDE.old ? 0.45 : 0; animateWitch(a.m, dt, 0, true, S.t, { glide: p.vy < 3, vy: p.vy, speed: Math.max(p.speed, Math.min(15, hv * 2.5)), dash: p.dashT > 0, dive: false }); return;   // Experiment (glide): the follower flies in the same poses
   }
   if (a.soar) a.vy = Math.min(a.vy, 0);
   const want = d > 1.2 ? V3(goal.x - a.pos.x, 0, goal.z - a.pos.z).normalize().multiplyScalar(Math.min(10, d * 2.2)) : V3();
   stepWitch(a, dt, want, false);
 }
 function holdTalk(dt) {   // while talking they stand still, facing each other, and keep talking
-  for (const w of [player, ally]) { w.m.root.position.copy(w.pos); w.m.root.rotation.y = w.yaw; w.m.root.rotation.x = 0; animateWitch(w.m, dt, 0, false, S.t); if ((w.talkT = (w.talkT || 0) + dt) > 0.5) { w.talkT = 0; talk(w.m, true); } }
+  for (const w of [player, ally]) { w.m.root.position.copy(w.pos); w.m.root.rotation.y = w.yaw; w.m.root.rotation.x = 0; animateWitch(w.m, dt, 0, false, S.t, AIR0); if ((w.talkT = (w.talkT || 0) + dt) > 0.5) { w.talkT = 0; talk(w.m, true); } }
   if (moveVec().lengthSq() > 0.04 || input.jump) setTalk(false);
 }
 
@@ -330,7 +335,7 @@ function frame(dt) {
   S.t += dt; S.frame++; U.uTime.value = S.t; CLOCK.value += dt;
   if (S.talking) holdTalk(dt);
   else if (!S.hold) { stepWitch(player, dt, moveVec().multiplyScalar(7), input.jump || input.keys.Space); allyStep(dt); }
-  else { for (const w of [player, ally]) { w.m.root.position.copy(w.pos); w.m.root.rotation.y = w.yaw; animateWitch(w.m, dt, 0, !w.ground, S.t); } }
+  else { for (const w of [player, ally]) { w.m.root.position.copy(w.pos); w.m.root.rotation.y = w.yaw; animateWitch(w.m, dt, 0, !w.ground, S.t, AIR0); } }
   windFx(dt);
   parts.update(dt);
   mood.update(player.pos.x, player.pos.z, dt);
