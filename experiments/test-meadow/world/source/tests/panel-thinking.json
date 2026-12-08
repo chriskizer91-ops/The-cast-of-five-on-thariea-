@@ -1,0 +1,457 @@
+{
+ "drift": [
+  1615890,
+  1615890
+ ],
+ "standing": [
+  {
+   "think": 41.4,
+   "sec": {
+    "pose": 39.6,
+    "witches": 39.6,
+    "sparks": 0,
+    "camera": 0.1,
+    "ground": 0,
+    "plants": 1.6,
+    "deer": 0,
+    "cloth": 36.5,
+    "springs": 0.1,
+    "veil": 2,
+    "chains": 0.4
+   },
+   "name": "As normal"
+  },
+  {
+   "think": 5.4,
+   "sec": {
+    "pose": 4.3,
+    "witches": 4.3,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0,
+    "plants": 0.9,
+    "deer": 0,
+    "cloth": 1.4,
+    "springs": 0.2,
+    "veil": 1.8,
+    "chains": 0.4
+   },
+   "name": "Witches at the light level"
+  },
+  {
+   "think": 1.7,
+   "sec": {
+    "pose": 0.6,
+    "witches": 0.6,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0,
+    "plants": 0.9,
+    "deer": 0,
+    "cloth": 0,
+    "springs": 0,
+    "veil": 0,
+    "chains": 0.4
+   },
+   "name": "The other witch hidden"
+  },
+  {
+   "think": 1.1,
+   "sec": {
+    "witches": 0,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0,
+    "plants": 0.9,
+    "deer": 0,
+    "cloth": 0,
+    "springs": 0,
+    "veil": 0,
+    "chains": 0
+   },
+   "name": "Both witches hidden"
+  },
+  {
+   "think": 1,
+   "sec": {
+    "witches": 0,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0,
+    "plants": 0.9,
+    "deer": 0,
+    "cloth": 0,
+    "springs": 0,
+    "veil": 0,
+    "chains": 0
+   },
+   "name": "All their motion frozen"
+  },
+  {
+   "think": 3.6,
+   "sec": {
+    "pose": 2.6,
+    "witches": 2.6,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0,
+    "plants": 0.9,
+    "deer": 0,
+    "cloth": 0,
+    "springs": 0,
+    "veil": 1.9,
+    "chains": 0.4
+   },
+   "name": "Kore's cloth frozen"
+  },
+  {
+   "think": 39.4,
+   "sec": {
+    "pose": 37.6,
+    "witches": 37.6,
+    "sparks": 0,
+    "camera": 0.1,
+    "ground": 0.1,
+    "plants": 1.6,
+    "deer": 0,
+    "cloth": 36.6,
+    "springs": 0,
+    "veil": 0,
+    "chains": 0.5
+   },
+   "name": "Kore's face veil off"
+  },
+  {
+   "think": 39.5,
+   "sec": {
+    "pose": 37.8,
+    "witches": 37.8,
+    "sparks": 0,
+    "camera": 0.1,
+    "ground": 0.1,
+    "plants": 1.5,
+    "deer": 0,
+    "cloth": 35.3,
+    "springs": 0,
+    "veil": 2,
+    "chains": 0
+   },
+   "name": "Io's hair and skirt frozen"
+  },
+  {
+   "think": 43.1,
+   "sec": {
+    "pose": 41.1,
+    "witches": 41.1,
+    "sparks": 0,
+    "camera": 0.1,
+    "ground": 0.1,
+    "plants": 1.8,
+    "deer": 0,
+    "cloth": 38,
+    "springs": 0,
+    "veil": 2.1,
+    "chains": 0.5
+   },
+   "name": "Deer off"
+  },
+  {
+   "think": 42.1,
+   "sec": {
+    "pose": 41.8,
+    "witches": 41.8,
+    "sparks": 0,
+    "camera": 0.1,
+    "ground": 0,
+    "plants": 0.1,
+    "deer": 0,
+    "cloth": 38.7,
+    "springs": 0,
+    "veil": 2.1,
+    "chains": 0.5
+   },
+   "name": "Trees off"
+  },
+  {
+   "think": 39.4,
+   "sec": {
+    "pose": 38.3,
+    "witches": 38.4,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0.1,
+    "plants": 0.8,
+    "deer": 0,
+    "cloth": 35.4,
+    "springs": 0,
+    "veil": 2,
+    "chains": 0.4
+   },
+   "name": "View distance short"
+  },
+  {
+   "think": 40.5,
+   "sec": {
+    "pose": 38.8,
+    "witches": 38.8,
+    "sparks": 0,
+    "camera": 0.1,
+    "ground": 0.1,
+    "plants": 1.5,
+    "deer": 0,
+    "cloth": 35.8,
+    "springs": 0,
+    "veil": 2,
+    "chains": 0.4
+   },
+   "name": "Sparks off"
+  }
+ ],
+ "gliding": [
+  {
+   "think": 41.4,
+   "sec": {
+    "pose": 39.5,
+    "witches": 39.5,
+    "sparks": 0,
+    "camera": 0.1,
+    "ground": 0.1,
+    "plants": 1.6,
+    "deer": 0,
+    "cloth": 36.2,
+    "springs": 0,
+    "veil": 2.2,
+    "chains": 0.5
+   },
+   "name": "As normal"
+  },
+  {
+   "think": 5.6,
+   "sec": {
+    "pose": 4.3,
+    "witches": 4.3,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0,
+    "plants": 1.2,
+    "deer": 0,
+    "cloth": 1.5,
+    "springs": 0,
+    "veil": 1.9,
+    "chains": 0.5
+   },
+   "name": "Witches at the light level"
+  },
+  {
+   "think": 1.6,
+   "sec": {
+    "pose": 0.6,
+    "witches": 0.6,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0,
+    "plants": 0.9,
+    "deer": 0,
+    "cloth": 0,
+    "springs": 0,
+    "veil": 0,
+    "chains": 0.5
+   },
+   "name": "The other witch hidden"
+  },
+  {
+   "think": 0.9,
+   "sec": {
+    "witches": 0,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0,
+    "plants": 0.8,
+    "deer": 0,
+    "cloth": 0,
+    "springs": 0,
+    "veil": 0,
+    "chains": 0
+   },
+   "name": "Both witches hidden"
+  },
+  {
+   "think": 1,
+   "sec": {
+    "witches": 0,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0,
+    "plants": 0.9,
+    "deer": 0,
+    "cloth": 0,
+    "springs": 0,
+    "veil": 0,
+    "chains": 0
+   },
+   "name": "All their motion frozen"
+  },
+  {
+   "think": 4.2,
+   "sec": {
+    "pose": 3,
+    "witches": 3,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0,
+    "plants": 1.1,
+    "deer": 0,
+    "cloth": 0,
+    "springs": 0,
+    "veil": 2,
+    "chains": 0.5
+   },
+   "name": "Kore's cloth frozen"
+  },
+  {
+   "think": 41.2,
+   "sec": {
+    "pose": 39,
+    "witches": 39,
+    "sparks": 0,
+    "camera": 0.1,
+    "ground": 0.2,
+    "plants": 1.9,
+    "deer": 0,
+    "cloth": 37.8,
+    "springs": 0,
+    "veil": 0,
+    "chains": 0.5
+   },
+   "name": "Kore's face veil off"
+  },
+  {
+   "think": 40.3,
+   "sec": {
+    "pose": 38.5,
+    "witches": 38.5,
+    "sparks": 0,
+    "camera": 0.1,
+    "ground": 0.1,
+    "plants": 1.6,
+    "deer": 0,
+    "cloth": 35.9,
+    "springs": 0,
+    "veil": 2,
+    "chains": 0
+   },
+   "name": "Io's hair and skirt frozen"
+  },
+  {
+   "think": 40.2,
+   "sec": {
+    "pose": 38.5,
+    "witches": 38.5,
+    "sparks": 0,
+    "camera": 0.1,
+    "ground": 0,
+    "plants": 1.5,
+    "deer": 0,
+    "cloth": 35.5,
+    "springs": 0,
+    "veil": 2,
+    "chains": 0.5
+   },
+   "name": "Deer off"
+  },
+  {
+   "think": 41.5,
+   "sec": {
+    "pose": 41.2,
+    "witches": 41.2,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0.1,
+    "plants": 0.2,
+    "deer": 0,
+    "cloth": 37.9,
+    "springs": 0,
+    "veil": 2.2,
+    "chains": 0.6
+   },
+   "name": "Trees off"
+  },
+  {
+   "think": 39.6,
+   "sec": {
+    "pose": 38.7,
+    "witches": 38.7,
+    "sparks": 0,
+    "camera": 0.1,
+    "ground": 0.1,
+    "plants": 0.7,
+    "deer": 0,
+    "cloth": 35.6,
+    "springs": 0,
+    "veil": 2,
+    "chains": 0.5
+   },
+   "name": "View distance short"
+  },
+  {
+   "think": 40,
+   "sec": {
+    "pose": 38.3,
+    "witches": 38.3,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0.1,
+    "plants": 1.6,
+    "deer": 0,
+    "cloth": 35.2,
+    "springs": 0.1,
+    "veil": 2.1,
+    "chains": 0.5
+   },
+   "name": "Sparks off"
+  }
+ ],
+ "near_deer": [
+  {
+   "think": 39.6,
+   "sec": {
+    "pose": 37.6,
+    "witches": 37.6,
+    "sparks": 0,
+    "camera": 0,
+    "ground": 0.1,
+    "plants": 1.4,
+    "deer": 0.3,
+    "cloth": 34.7,
+    "springs": 0,
+    "veil": 1.9,
+    "chains": 0.4
+   },
+   "name": "As normal, near the deer"
+  },
+  {
+   "think": 38.9,
+   "sec": {
+    "pose": 37.3,
+    "witches": 37.3,
+    "sparks": 0,
+    "camera": 0.1,
+    "ground": 0.1,
+    "plants": 1.4,
+    "deer": 0,
+    "cloth": 34.5,
+    "springs": 0,
+    "veil": 1.9,
+    "chains": 0.4
+   },
+   "name": "Deer off, near the deer"
+  }
+ ],
+ "arena_full": {
+  "weight": "full",
+  "tris": 1337026,
+  "state": "intro",
+  "note": "from the first run of this script"
+ },
+ "errors": []
+}

@@ -12,6 +12,7 @@ import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { PATCHES } from './meadow_patches.mjs';
 import { patchCoven } from './glide_patches.mjs';      // Experiment (glide): the flying pose, added to the copies of Coven's witch files
+import { patchPanel } from './panel_patches.mjs';      // Experiment (panel): the test panel's stopwatches and freeze switches, in the same copies
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WORK = '/home/claude/work/meadow';
@@ -38,9 +39,9 @@ const plugin = {
     });
     // Coven's files come in as plain text and are run by the bridge (coven_chars.js), as in experiment 1
     // Experiment (glide): two of them (jester_kit.js, io_plus.js) get the 'air' pose added to their text on the way in (glide_patches.mjs)
-    b.onLoad({ filter: /[\\/]work[\\/]meadow[\\/]coven[\\/][^\\/]+\.js$/ }, (a) => ({ contents: patchCoven(path.basename(a.path), fs.readFileSync(a.path, 'utf8')), loader: 'text' }));
+    b.onLoad({ filter: /[\\/]work[\\/]meadow[\\/]coven[\\/][^\\/]+\.js$/ }, (a) => ({ contents: patchPanel(path.basename(a.path), patchCoven(path.basename(a.path), fs.readFileSync(a.path, 'utf8'))), loader: 'text' }));
     // Experiment (Dec 7): the fixed face veil is this folder's own file; it too comes in as plain text for the bridge
-    b.onLoad({ filter: /[\\/]world[\\/]source[\\/]kore_face_veil\.js$/ }, (a) => ({ contents: fs.readFileSync(a.path, 'utf8'), loader: 'text' }));
+    b.onLoad({ filter: /[\\/]world[\\/]source[\\/]kore_face_veil\.js$/ }, (a) => ({ contents: patchPanel('kore_face_veil.js', fs.readFileSync(a.path, 'utf8')), loader: 'text' }));   // Experiment (panel): timed
     // the creatures: only the deer's body is carried (the red deer hind, for step 3); every other creature's data, and
     // Chris's M7 creatures' data, are left out, as Eleven Altars' own build.mjs does for its chapter pages
     const stub = (contents) => ({ contents, loader: 'js' });

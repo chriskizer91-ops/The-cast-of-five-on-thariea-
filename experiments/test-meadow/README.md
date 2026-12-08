@@ -94,3 +94,10 @@ and flying."
 - MSI laptop: about 40 frames a second on 10M View; about 50 to 60 on the Laptop setting. The target is 60.
 - Pixel 7a, Phone setting: 16 to 17 frames a second while jumping and flying. The target is 30. (Before the cloth fix
   it fell to 1.2 here.)
+
+## The test panel (Dec 8, afternoon)
+
+Christopher: "Yes, let's continue with the next step" (a test panel in the meadow page, so the phone shows what each
+piece costs). Done and sent: `world/PANEL-REPORT.md`, `panel-sheet.jpg`. Tap the corner numbers, then "Run the test";
+about two minutes; "Copy results" gives a table to paste. Measured here: Kore's full-detail cloth is about 36 of the
+41 ms a frame the page spends thinking. Waiting for his results from the Pixel.

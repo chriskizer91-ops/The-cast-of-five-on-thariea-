@@ -1,0 +1,53 @@
+{
+ "speed": 0.12,
+ "before": {
+  "tris": 1615890,
+  "calls": 143,
+  "io": [
+   -60,
+   41.18,
+   70
+  ],
+  "kore": [
+   -61.76,
+   41.1,
+   68.03
+  ],
+  "yaw": 0.3,
+  "camYaw": 0.3,
+  "sw": "{\"witches\":\"full\",\"other\":\"shown\",\"lamps\":\"on\",\"pose\":\"on\",\"cloth\":\"on\",\"veil\":\"on\",\"chains\":\"on\",\"trees\":\"new\",\"grass\":\"on\",\"small\":\"on\",\"stones\":\"on\",\"deer\":\"on\",\"water\":\"on\",\"haze\":\"on\",\"sky\":\"full\",\"bloom\":\"off\",\"fireflies\":\"on\",\"sparks\":\"on\",\"copy\":\"on\",\"sharp\":\"1\",\"view\":\"normal\"}",
+  "hold": false,
+  "busy": false,
+  "glide": false,
+  "level": "full",
+  "pr": 0.75,
+  "sky": true
+ },
+ "seconds": 71.8,
+ "after": {
+  "tris": 1615890,
+  "calls": 143,
+  "io": [
+   -60,
+   41.18,
+   70
+  ],
+  "kore": [
+   -61.76,
+   41.1,
+   68.03
+  ],
+  "yaw": 0.3,
+  "camYaw": 0.3,
+  "sw": "{\"witches\":\"full\",\"other\":\"shown\",\"lamps\":\"on\",\"pose\":\"on\",\"cloth\":\"on\",\"veil\":\"on\",\"chains\":\"on\",\"trees\":\"new\",\"grass\":\"on\",\"small\":\"on\",\"stones\":\"on\",\"deer\":\"on\",\"water\":\"on\",\"haze\":\"on\",\"sky\":\"full\",\"bloom\":\"off\",\"fireflies\":\"on\",\"sparks\":\"on\",\"copy\":\"on\",\"sharp\":\"1\",\"view\":\"normal\"}",
+  "hold": false,
+  "busy": false,
+  "glide": false,
+  "level": "full",
+  "pr": 0.75,
+  "sky": true
+ },
+ "text": "Meadow test \u00b7 Phone setting \u00b7 Dec 8 13:32 \u00b7 -60, 70 \u00b7 The home meadow \u00b7 412x880, 1 pixels a point \u00b7 69 s\nAll switches as normal before the test.\n\nSTANDING (gain = frames a second more than \"as it is\"; ms are a frame's average)\nSwitched off                     fps   gain  think   draw   rest   chip    tris calls\nAs it is (nothing off)           2.1          39.1    5.8    434    422   1.62M   143\nBoth witches hidden              5.8   +3.7    0.3    1.1    171    168    292K    47\nThe other witch hidden           3.6   +1.6    1.2    2.2    271    260    891K    91\nSharpness half                   3.5   +1.4   42.4    4.9    237    235   1.62M   143\nSharpness 3/4                    2.8   +0.7   42.5    4.5    312    309   1.62M   143\nTrees off                        2.7   +0.6   38.8    3.7    324    318   1.60M   122\nKore's cloth frozen              2.6   +0.5    3.5    2.7    378    371   1.62M   143\nAll their motion frozen          2.6   +0.5    0.6    6.2    383    381   1.62M   143\nGrass off                        2.5   +0.4   40.3    3.9    358    352   1.53M   141\nView distance short              2.5   +0.4   40.5    4.4    361    355   1.58M   140\nWitches at the light level       2.4   +0.4    9.0    5.4    395    314    440K   136\nHaze off                         2.4   +0.3   39.3    6.2    374    369   1.62M   143\nSparks off                       2.4   +0.3   40.6    4.9    378    374   1.62M   142\nWater off                        2.4   +0.3   40.4    4.8    379    374   1.61M   142\nFireflies off                    2.3   +0.3   41.0    5.0    380    375   1.62M   142\nRocks and crystals off           2.3   +0.3   41.6    4.8    380    376   1.61M   141\nFlowers and small plants off     2.3   +0.2   40.9   11.7    384    379   1.59M   139\nIo's hair and skirt frozen       2.3   +0.2   47.7    6.1    391    386   1.62M   143\nKore's face veil off             2.2   +0.1   46.0    4.2    402    407   1.59M   137\nPlain sky                        2.2   +0.1   43.8    8.8    411    396   1.62M   143\nDeer off                         2.1   +0.0   44.5    4.9    426    425   1.62M   143\nTheir lamps off                  2.0   -0.1   49.3    6.4    440    425   1.62M   143\nLast copy skipped                0.7   -1.4   48.2    4.8   1357   1337   1.62M   142\nAs it is, again                  2.4          39.6    4.1    366    362   1.62M   143\n\nThinking 39.1 ms a frame: witches posing 38.8 (Kore's cloth 35.0, veil 2.5, springs 0.0; Io's hair and skirt 0.5), witches moving 0.1, ground and grass 0.0, placing trees and plants 0.0, deer 0.0, sparks 0.0, camera and light 0.1.\n\nGLIDING in a slow circle\nSwitched off                     fps   gain  think   draw   rest   chip    tris calls\nAs it is (nothing off)           3.1          42.0    4.8    271    268   1.62M   156\nBoth witches hidden              6.2   +3.1    2.5    2.8    156    153    273K    56\nWitches at the light level       5.3   +2.2    7.4    6.7    175    173    462K   147\nSharpness half                   4.5   +1.4   42.4    6.3    173    173   1.59M   165\nThe other witch hidden           4.1   +1.0    3.2    3.4    237    233    923K   102\nTrees off                        4.0   +0.8   39.8    4.1    209    205   1.58M   141\nView distance short              3.7   +0.6   41.2    5.6    221    218   1.57M   158\nAll their motion frozen          3.7   +0.6    3.0    5.9    261    251   1.66M   169\nGrass off                        3.5   +0.3   41.3    5.9    239    238   1.55M   182\nKore's cloth frozen              3.4   +0.2    7.8   11.7    275    275   1.65M   169\nIo's hair and skirt frozen       3.2   +0.1   40.7    5.0    264    260   1.64M   170\nKore's face veil off             3.0   -0.2   43.0    5.1    287    285   1.61M   162\nLast copy skipped                1.4   -1.8   45.0    6.7    687    684   1.62M   181\nAs it is, again                  3.3          45.4    5.2    256    252   1.59M   161\n\nThinking 42.0 ms a frame: witches posing 39.8 (Kore's cloth 36.7, veil 2.0, springs 0.0; Io's hair and skirt 0.5), witches moving 0.1, ground and grass 0.0, placing trees and plants 1.8, deer 0.1, sparks 0.0, camera and light 0.1.\n\nThe graphics chip's own time was readable on this device: \"chip\", ms a frame.",
+ "copy_toast": "Copied. Paste it to Claude.",
+ "errors": []
+}

@@ -30,7 +30,9 @@ import { lesserAltar } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-
 import { Beasts } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/chapter/beasts.js';
 import { CLOCK } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/creatures2/index.js';
 import { BEASTS as WOOD_BEASTS } from '/home/claude/chriskizer91-ops/io-and-kore-lighting-the-alters-/game/src/chapter/heartwood/kinds.js';
-import { makeWitch, animateWitch, setCamera, setVeil, talk, showWitch, GLIDE, playMove, stopMove, moveName } from './coven_chars.js';
+import { makeWitch, animateWitch as animateWitch0, setCamera, setVeil, talk, showWitch, GLIDE, playMove, stopMove, moveName } from './coven_chars.js';
+import { makePanel } from './meadow_panel.js';      // Experiment (panel): the hidden test panel (tap the corner numbers)
+import { OLD_TREES } from './meadow_trees.js';
 const AIR0 = { glide: false, vy: 0, speed: 0, dash: false, dive: false };   // Experiment (glide): what animateWitch is told when she is on the ground
 import { addUniforms, Mood, moodAt, curseAt } from './meadow_look.js';
 import { meadowPlace, SPOTS } from './meadow_place.js';
@@ -48,6 +50,15 @@ const PRESETS = {
 };
 const LABEL = { phone: 'Phone', laptop: 'Laptop', ultra: '10M View' };
 const QS = new URLSearchParams(location.search);
+// Experiment (panel): the test panel. Every posing of a witch goes through animateWitch here, so the panel can time it, and
+// skip it when she is hidden or her motion is frozen. With the panel untouched it only reads the clock.
+let PANEL = null;
+function animateWitch(m, ...a) {
+  if (PANEL && PANEL.skipPose(m === player.m ? player : ally)) return;
+  const t = performance.now(); animateWitch0(m, ...a); if (PANEL) PANEL.mark('pose', performance.now() - t);
+}
+// the panel's settings after a reload it made itself (its Trees switch): '#panel:' and the settings, in the address
+function panelHash() { try { const m = /^#panel:(.*)$/.exec(location.hash); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch (_) { return null; } }
 
 let Q, renderer, scene, camera, composer, bloom, world, parts, bolts, clock, player, ally, solids, marks, altars = [], beasts = null, mood, hemiL, moonL;
 const S = { started: false, paused: false, t: 0, frame: 0, camYaw: 0, camPitch: 0.22, camDist: 6.5, talk: 0, talking: false };
@@ -59,8 +70,9 @@ export function boot() {
   for (const b of document.querySelectorAll('[data-q]')) b.addEventListener('click', () => start(b.dataset.q));
   $('#controlsHint').innerHTML = TOUCH ? 'Left thumb moves · right thumb looks · Jump (hold to glide, again in the air to Moonleap) · Dash · Cure · Blade'
     : 'WASD move · mouse looks · Space jump, hold to glide, again in the air to Moonleap · Shift dash · F or click: Cure · C: Blade · Q swap witch · T talk';   // Experiment (step 3): Cure and Blade
-  const m = location.hash.match(/^#auto-(phone|laptop|ultra)$/), p = QS.get('preset');
-  if (m) start(m[1]); else if (PRESETS[p]) start(p);
+  const m = location.hash.match(/^#auto-(phone|laptop|ultra)$/), p = QS.get('preset'), ph = panelHash();
+  if (ph && PRESETS[ph.preset]) start(ph.preset);          // Experiment (panel): back from the panel's own reload, on the same setting
+  else if (m) start(m[1]); else if (PRESETS[p]) start(p);
 }
 
 async function start(preset) {
@@ -137,6 +149,11 @@ async function start(preset) {
   $('#loading').classList.add('gone'); $('#hud').classList.remove('gone');
   if (TOUCH) $('#touch').classList.remove('gone');
   S.started = true; clock = new THREE.Timer(); S.loadSeconds = (performance.now() - t0) / 1000;
+  // Experiment (panel): the hidden test panel, and what it may hold and change
+  PANEL = makePanel({ S, Q, world, scene, renderer, composer, bloom, parts, U, TOUCH, camera, toast, oldTrees: OLD_TREES, label: LABEL[preset],
+    player: () => player, ally: () => ally, beasts: () => beasts, where: () => `${Math.round(player.pos.x)}, ${Math.round(player.pos.z)} · ${world.place.where(world, player.pos)}`,
+    setWitchLevel, prepareLevel, hold: panelHold, release: panelRelease, startGlide: panelGlideStart, stopGlide: panelGlideStop });
+  { const ph = panelHash(); if (ph) PANEL.restore(ph); }
   toast(`The home meadow, by the Moon Faire. The blight lies east.`, 4200);
   if (!QS.has('test')) requestAnimationFrame(loop);
   window.__ready = true;
@@ -204,7 +221,7 @@ function nearestCursed(w, range) { let best = null, bd = range; for (const t of 
 function handPos(w) { const p = V3(); w.m.arms[1].hand.getWorldPosition(p); return p; }
 function faceAt(w, p) { w.yaw = Math.atan2(p.x - w.pos.x, p.z - w.pos.z); w.m.root.rotation.y = w.yaw; w.m.cast = 1.3; }   // she faces what she casts at, and holds it a moment (main.js)
 function cast(w, forced) {
-  if (!S.started || S.paused || w.cd.cast > 0 || w.faint > 0 || S.talking) return;
+  if (!S.started || S.paused || w.cd.cast > 0 || w.faint > 0 || S.talking || S.panelBusy) return;
   const dir = w === player ? camAim() : V3(Math.sin(w.yaw), 0, Math.cos(w.yaw));
   const tgt = forced || autoTarget(w, dir) || nearestCursed(w, 30);
   if (tgt) faceAt(w, tgt.point()); else if (w === player) { w.yaw = S.camYaw; w.m.cast = 1.3; }
@@ -224,7 +241,7 @@ function cast(w, forced) {
   S.casts = (S.casts || 0) + 1;
 }
 function blade(w) {
-  if (!S.started || S.paused || w.cd.blade > 0 || w.faint > 0 || S.talking) return;
+  if (!S.started || S.paused || w.cd.blade > 0 || w.faint > 0 || S.talking || S.panelBusy) return;
   const B = BLADE[w.kind];
   const tgt = nearestCursed(w, B.reach + 2.5);
   if (tgt) faceAt(w, tgt.point()); else if (w === player && moveVec().lengthSq() < 0.01) { w.yaw = S.camYaw; w.m.cast = 1.3; }
@@ -337,7 +354,7 @@ function pickFight(p = player.pos) {
   return Math.random() < ENC.mixed[0] + (ENC.mixed[1] - ENC.mixed[0]) * Math.max(k, c) ? 'mixed' : 'pair';
 }
 function encounterTick(dt) {
-  if (ENC_OFF || E.open || S.talking || player.faint > 0 || S.waking > 0) return;
+  if (ENC_OFF || E.open || S.talking || player.faint > 0 || S.waking > 0 || S.panelBusy) return;   // Experiment (panel): none during the panel's test
   const p = player;
   if (!p.ground || p.soar || p.dashT > 0 && !p.ground) return;
   if (world.h(p.pos.x, p.pos.z) < world.wlAt(p.pos.x, p.pos.z) - 0.9) return;            // swimming
@@ -368,20 +385,25 @@ function arenaFrame() {
   const el = $('#arenaSrc'); let html = JSON.parse(el.textContent); el.remove();       // read once; the text is let go
   // the arena reads its switches from its address; a frame made from text has none, so they are handed in here (build.mjs
   // makes the arena's one reading of them look at window.ARENA_Q first)
-  const q = QS.get('witches') === 'light' ? '?witches=light' : '';
+  const q = arenaLight() ? '?witches=light' : '';
   const pre = `<script>window.ARENA_Q=${JSON.stringify(q)};window.ARENA_IN_MEADOW=true;<\/script>`;
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + pre) : pre + html;
   const f = document.createElement('iframe'); f.id = 'arena'; f.title = 'The arena'; f.setAttribute('allow', 'autoplay');
   f.className = 'gone';
   addEventListener('message', (e) => {
     if (e.source !== f.contentWindow || !e.data) return;
-    if (e.data.type === 'arena-ready') { E.ready = true; if (E.want) { f.contentWindow.postMessage({ type: 'arena-start', fight: E.want, auto: E.auto }, '*'); E.want = null; } }
+    if (e.data.type === 'arena-ready') { E.ready = true; if (E.want) { arenaWeight(f); f.contentWindow.postMessage({ type: 'arena-start', fight: E.want, auto: E.auto }, '*'); E.want = null; } }
     if (e.data.type === 'arena-result') onArenaResult(e.data);
   });
   document.body.appendChild(f);
   f.srcdoc = html;
   E.frame = f; return f;
 }
+// Experiment (panel): the panel's Witches switch reaches the fights. The arena makes its witches afresh for every fight at
+// window.ARENA_WEIGHT (its own fights.js), so the meadow sets that in the arena's frame just before each fight starts.
+// Nothing under arena/ is changed. 'Hidden' has no meaning in a fight: the full witches are used.
+function arenaLight() { return QS.get('witches') === 'light' || !!(PANEL && PANEL.sw.witches === 'light'); }
+function arenaWeight(f) { try { f.contentWindow.ARENA_WEIGHT = arenaLight() ? 'light' : 'full'; E.weight = f.contentWindow.ARENA_WEIGHT; } catch (_) { } }
 async function openArena(info) {
   E.result = null;
   await irisTo(true);
@@ -389,7 +411,7 @@ async function openArena(info) {
   const f = arenaFrame();
   f.classList.remove('gone'); f.classList.remove('on');
   E.openT = performance.now();
-  if (E.ready) f.contentWindow.postMessage({ type: 'arena-start', fight: info.fight, auto: E.auto }, '*'); else E.want = info.fight;
+  if (E.ready) { arenaWeight(f); f.contentWindow.postMessage({ type: 'arena-start', fight: info.fight, auto: E.auto }, '*'); } else E.want = info.fight;
   // the frame shows itself when the fight's own screen is up (or after 25 s, whatever happens)
   const shown = () => { f.classList.add('on'); try { f.contentWindow.focus(); } catch (_) { } setTimeout(() => $('#iris').classList.add('gone'), 400); E.shownAfter = performance.now() - E.openT; };
   const poll = () => { if (!E.open) return; let up = false; try { up = !!f.contentDocument.querySelector('.coven-battle'); } catch (_) { up = true; } if (up || performance.now() - E.openT > 25000) shown(); else setTimeout(poll, 120); };
@@ -459,10 +481,10 @@ function bindInput() {
   btn('#bCure', () => cast(player)); btn('#bBlade', () => blade(player));      // Experiment (step 3): the two new buttons
   $('#bTalk').addEventListener('click', () => setTalk(!S.talking));
   $('#bSwap').addEventListener('click', swap);
-  $('#stats').addEventListener('click', () => $('#stats').classList.toggle('more'));
+  $('#stats').addEventListener('click', () => { if (PANEL) PANEL.toggle(); else $('#stats').classList.toggle('more'); });   // Experiment (panel): the numbers open the test panel (Tab still shows the little extra line)
 }
-function swap() { if (S.talking) return; [player, ally] = [ally, player]; $('#bSwap').textContent = player.kind === 'io' ? 'Io' : 'Kore'; toast(player.kind === 'io' ? 'Io' : 'Kore', 1200); }
-function look(dx, dy) { if (S.talking) return; S.camYaw -= dx * 0.0042; S.camPitch = Math.max(-0.35, Math.min(1.25, S.camPitch + dy * 0.0035)); }
+function swap() { if (S.talking || S.panelBusy) return; [player, ally] = [ally, player]; $('#bSwap').textContent = player.kind === 'io' ? 'Io' : 'Kore'; toast(player.kind === 'io' ? 'Io' : 'Kore', 1200); }
+function look(dx, dy) { if (S.talking || S.panelBusy) return; S.camYaw -= dx * 0.0042; S.camPitch = Math.max(-0.35, Math.min(1.25, S.camPitch + dy * 0.0035)); }
 function camFwd() { return V3(Math.sin(S.camYaw), 0, Math.cos(S.camYaw)); }
 function moveVec() {
   let ix = input.x, iy = input.y; const K = input.keys;
@@ -476,7 +498,7 @@ function moveVec() {
 // The camera comes close and side-on to the two witches, they turn to each other, Kore's veil goes half see-through and
 // each plays her own talking move. Pressing Talk again (or moving) returns to walking, with the veil closed.
 function setTalk(on) {
-  if (on === S.talking) return;
+  if (on === S.talking || (on && S.panelBusy)) return;
   if (on && (!player.ground || !ally.ground || Math.hypot(player.pos.x - ally.pos.x, player.pos.z - ally.pos.z) > 6)) { toast('Stand together on the ground to talk.', 1800); return; }
   S.talking = on; $('#bTalk').classList.toggle('on', on);
   const kore = player.kind === 'kore' ? player : ally;
@@ -497,7 +519,7 @@ function setTalk(on) {
 
 // ---------------------------------------------------------------- moving (main.js's stepWitch, as region play.js cuts it, with main.js's structures and updrafts)
 function dash(w) {
-  if (w.cd.dash > 0 || S.talking) return;
+  if (w.cd.dash > 0 || S.talking || S.panelBusy) return;
   w.cd.dash = 1.0; w.dashT = 0.22;
   let f = moveVec(); if (f.lengthSq() < 0.01) f = V3(Math.sin(w.yaw), 0, Math.cos(w.yaw));
   w.dashDir = f.normalize();
@@ -604,20 +626,84 @@ function holdTalk(dt) {   // while talking they stand still, facing each other, 
   if (moveVec().lengthSq() > 0.04 || input.jump) setTalk(false);
 }
 
+// ---------------------------------------------------------------- Experiment (panel): what the test panel may do to the witches
+// Coven's lighter level of both witches, made once when first asked for and kept, so switching back and forth is instant.
+// The model is swapped in place: where she stands, her lamp, her veil's setting all carry over.
+function prepareLevel(level) {
+  for (const w of [player, ally]) { w.models = w.models || { [w.m.level || 'full']: w.m }; if (!w.models[level]) { w.models[level] = makeWitch(w.kind, level); } }
+}
+function setWitchLevel(level) {
+  prepareLevel(level);
+  for (const w of [player, ally]) {
+    const old = w.m, m = w.models[level]; if (old === m) continue;
+    stopMove(old); scene.remove(old.root); if (old.fx && old.fx.parent) old.fx.parent.remove(old.fx);
+    scene.add(m.root);                                     // (Kore's spell lights come along by themselves: coven_chars.js)
+    if (w.lamp) { old.root.remove(w.lamp); m.root.add(w.lamp); }
+    m.root.position.copy(w.pos); m.root.rotation.y = w.yaw; m.shown = null; m.air = false;
+    if (m.veil) setVeil(m, S.talking ? 0.5 : 0);
+    w.m = m;
+  }
+  S.witchLevel = level;
+}
+// the test: she stands still where she is (on the ground), nothing can hurt her, no fight starts, and touches do nothing
+function panelHold() {
+  setTalk(false); input.x = input.y = 0; input.jump = false; input.keys = {};
+  const keep = { camYaw: S.camYaw, camPitch: S.camPitch, camDist: S.camDist, w: [] };
+  for (const w of [player, ally]) {
+    if (!w.ground) { let g = Math.max(world.h(w.pos.x, w.pos.z), world.wlAt(w.pos.x, w.pos.z) - 0.9); const sf = solids.floor(w.pos.x, w.pos.y, w.pos.z, 0.15, 80); if (sf !== null) g = Math.max(g, sf); w.pos.y = g; w.ground = true; w.soar = false; w.vy = 0; w.flyV = null; }
+    stopMove(w.m); w.invT = 1e9; w.knock = null; w.dashT = 0;
+    keep.w.push({ w, pos: w.pos.clone(), yaw: w.yaw });
+  }
+  S.hold = true; S.panelBusy = true;
+  return keep;
+}
+function panelRelease(keep) { S.hold = false; S.panelBusy = false; S.panelGlide = null; for (const k of keep.w) k.w.invT = 0; S.snap = true; }
+// gliding: she rises to 12 m over the ground and glides at 9 m a second round a circle 24 m across from where she stood
+// (about one turn every 17 seconds), in the game's own flying pose, Kore flying beside her as she does in play
+function panelGlideStart() {
+  const p = player, a0 = 0, r = 24;
+  S.panelGlide = { cx: p.pos.x - Math.sin(a0) * r, cz: p.pos.z - Math.cos(a0) * r, r, h: 12, speed: 9, ang: a0, y: p.pos.y };
+  S.hold = false;
+}
+function panelGlideStop(keep) {
+  S.panelGlide = null;
+  for (const k of keep.w) { const w = k.w; w.pos.copy(k.pos); w.yaw = k.yaw; w.ground = true; w.soar = false; w.vy = 0; w.flyV = null; w.dashT = 0; w.m.root.position.copy(w.pos); w.m.root.rotation.set(0, w.yaw, 0); }
+  S.camYaw = keep.camYaw; S.camPitch = keep.camPitch; S.camDist = keep.camDist; S.flyCam = 0; S.snap = true; S.hold = true;      // the flying camera's wider view is put back at once too
+}
+function panelGlide(dt) {
+  const G = S.panelGlide, p = player;
+  G.ang += dt * G.speed / G.r;
+  const x = G.cx + Math.sin(G.ang) * G.r, z = G.cz + Math.cos(G.ang) * G.r;
+  const want = Math.max(world.h(x, z), world.wlAt(x, z)) + G.h; G.y += (want - G.y) * Math.min(1, dt * 1.2);
+  const yaw = Math.atan2(Math.cos(G.ang), -Math.sin(G.ang));
+  p.pos.set(x, G.y, z); p.yaw = yaw; p.soar = true; p.ground = false; p.vy = -1; p.speed = G.speed; p.flyV = V3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(G.speed);
+  p.m.root.position.copy(p.pos); p.m.root.rotation.set(0, yaw, 0);
+  animateWitch(p.m, dt, 0, true, S.t, { glide: true, vy: -1, speed: G.speed, dash: false, dive: false, low: G.y - want + G.h });
+  S.camYaw += ((((yaw - S.camYaw) + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 2);       // the camera follows behind her
+  allyStep(dt);
+}
+
 // ---------------------------------------------------------------- loop
 const frustum = new THREE.Frustum(), pm = new THREE.Matrix4(), wsph = new THREE.Sphere();
 let fpsT0 = performance.now(), fpsN = 0, fps = 0, lastCam = V3(1e9, 0, 0), lastYaw = 99;
 function loop() { requestAnimationFrame(loop); clock.update(); frame(Math.min(0.05, clock.getDelta())); }
+// Experiment (panel): the frame is timed in parts for the test panel (PANEL.mark: milliseconds). Only the clock is read.
+const NOW = () => performance.now();
 function frame(dt) {
   if (S.paused) return;               // Experiment: paused (step 3's staged fight): nothing moves or draws
+  const T0 = PANEL ? PANEL.begin() : 0; let t1 = T0;
   S.t += dt; S.frame++; U.uTime.value = S.t; CLOCK.value += dt;
   if (S.talking) holdTalk(dt);
+  else if (S.panelGlide) panelGlide(dt);          // Experiment (panel): the test's slow gliding circle
   else if (!S.hold) { stepWitch(player, dt, player.faint > 0 ? V3() : moveVec().multiplyScalar(7), player.faint <= 0 && (input.jump || input.keys.Space)); allyStep(dt); }
   else { for (const w of [player, ally]) { w.m.root.position.copy(w.pos); w.m.root.rotation.y = w.yaw; animateWitch(w.m, dt, 0, !w.ground, S.t, AIR0); } }
+  if (PANEL) { const t = NOW(); PANEL.mark('witches', t - t1); t1 = t; }
   windFx(dt);
   gustTick();     // Experiment (step 4): a gust rolling across the meadow, when one is sent
-  parts.update(dt);
+  if (!(PANEL && PANEL.off('sparks'))) parts.update(dt);
+  if (PANEL) { const t = NOW(); PANEL.mark('sparks', t - t1); t1 = t; }
   mood.update(player.pos.x, player.pos.z, dt);
+  if (PANEL) PANEL.afterMood();       // Experiment (panel): haze off, plain sky, the veil switch
   // the camera: the game's follow camera (play.js), pulled in rather than passing through the tower (main.js)
   const tgt = player.pos.clone().add(V3(0, 1.55, 0));
   S.flyCam = (S.flyCam || 0) + ((player.soar && !player.ground ? 1 : 0) - (S.flyCam || 0)) * Math.min(1, dt * 2);
@@ -641,11 +727,13 @@ function frame(dt) {
   world.sky.position.copy(camera.position);
   U.uCam.value.copy(camera.position); U.uPlayer.value.copy(player.pos); U.uAlly.value.copy(ally.pos);
   camera.updateMatrixWorld();
+  if (PANEL) { const t = NOW(); PANEL.mark('camera', t - t1); t1 = t; }
   pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pm);
   // Experiment: a witch is drawn only when the camera can see her (MEASURE-SCENE.md: both were always drawn, 1.3 million)
-  for (const w of [player, ally]) { wsph.center.set(w.pos.x, w.pos.y + 1, w.pos.z); wsph.radius = 2.4; showWitch(w.m, !S.hideWitches && w.faint <= 0 && (S.allWitches || frustum.intersectsSphere(wsph))); }
-  world.updateTiles(camera, frustum);
+  for (const w of [player, ally]) { wsph.center.set(w.pos.x, w.pos.y + 1, w.pos.z); wsph.radius = 2.4; showWitch(w.m, !S.hideWitches && w.faint <= 0 && !(PANEL && PANEL.hidden(w)) && (S.allWitches || frustum.intersectsSphere(wsph))); }
+  { const t = PANEL ? NOW() : 0; world.updateTiles(camera, frustum); if (PANEL) { const t2 = NOW(); PANEL.mark('ground', t2 - t); t1 = t2; } }
   if (camera.position.distanceTo(lastCam) > 1.2 || Math.abs(S.camYaw - lastYaw) > 0.03 || S.frame % 20 === 0 || S.snap) { world.updateKinds(camera, frustum); lastCam.copy(camera.position); lastYaw = S.camYaw; }
+  if (PANEL) { const t = NOW(); PANEL.mark('plants', t - t1); t1 = t; }
   marks.update(dt, camera.position, player.pos);
   for (const a of altars) {             // an altar's star runs gold when the witches come to it
     const d = Math.hypot(player.pos.x - a.x, player.pos.z - a.z);
@@ -653,14 +741,19 @@ function frame(dt) {
     a.model.update(dt, S.t);
   }
   // Experiment (step 3): the creatures (main.js's ctx, cut to the meadow): a lunge that lands takes her light
-  if (beasts) beasts.update(dt, S.t, { camera, player: { pos: player.pos, speed: player.speed, light: player.light, asTarget: player.target }, maxCreatures: Q.terrainSeg < 1000 ? 4 : 8,
+  if (PANEL) t1 = NOW();
+  if (beasts && !(PANEL && PANEL.off('deer'))) beasts.update(dt, S.t, { camera, player: { pos: player.pos, speed: player.speed, light: player.light, asTarget: player.target }, maxCreatures: Q.terrainSeg < 1000 ? 4 : 8,
     targets: () => [player.faint > 0 ? null : player.target, ally.faint > 0 ? null : ally.target].filter(Boolean), taint: (t, dmg, c) => { if (t.witch) taint(t.witch, dmg, { x: c.x, z: c.z }); } });
+  if (PANEL) { const t = NOW(); PANEL.mark('deer', t - t1); t1 = t; }
   bolts.update(dt, () => spellTargets(), onHit, (x, z) => world.h(x, z));
+  if (PANEL) { const t = NOW(); PANEL.mark('sparks', t - t1); t1 = t; }
   if (S.waking > 0 && (S.waking -= dt) <= 0) wakeNearest();
   fightUI();
   encounterTick(dt);
   renderer.info.reset();
-  if (!S.noDraw) composer.render(); else S.skipped = (S.skipped || 0) + 1;     // Experiment (step 3): S.noDraw lets a test walk her far without drawing every step
+  const TD0 = PANEL ? NOW() : 0;
+  if (!S.noDraw) { if (PANEL) PANEL.draw(); else composer.render(); } else S.skipped = (S.skipped || 0) + 1;     // Experiment (step 3): S.noDraw lets a test walk her far without drawing every step. Experiment (panel): PANEL.draw is composer.render, or straight to the screen if its switch says so
+  if (PANEL) PANEL.end(TD0, NOW());
   S.drawn = (S.drawn || 0) + (S.noDraw ? 0 : 1);
   // frames a second by the clock on the wall (Experiment: a test that steps the game by hand reads its real, slow rate)
   fpsN++; { const now = performance.now(); if (now - fpsT0 > 500) { fps = fpsN * 1000 / (now - fpsT0); fpsT0 = now; fpsN = 0; } }
@@ -721,6 +814,6 @@ const MEADOW = window.MEADOW = {
   creatures: () => beasts,
   gust: (strength = 1) => sendGust(strength),   // Experiment (step 4): send a gust across the meadow (for tests and ?gust=demo)
 };
-window.__M = () => ({ S, world, player, ally, camera, renderer, scene, input, U, mood, marks, altars, solids, frame, setTalk, swap, Q, DATA, SPOTS, beasts, composer, thinGrass,
+window.__M = () => ({ S, world, player, ally, camera, renderer, scene, input, U, mood, marks, altars, solids, frame, setTalk, swap, Q, DATA, SPOTS, beasts, composer, thinGrass, PANEL, setWitchLevel,
   hud, bolts, cast, blade, taint, wakeNearest, E, ENC, wildAt, pickFight, startEncounter, moveName, loop: () => requestAnimationFrame(loop),
   park(x, z, yaw, pitch = 0.22, who = player) { who.pos.set(x, world.h(x, z), z); who.vy = 0; who.ground = true; who.soar = false; who.yaw = yaw; S.camYaw = yaw; S.camPitch = pitch; } });

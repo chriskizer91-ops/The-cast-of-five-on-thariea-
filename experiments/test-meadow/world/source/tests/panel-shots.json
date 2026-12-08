@@ -1,0 +1,18 @@
+{
+ "before_page": {
+  "tris": 1615890,
+  "calls": 143
+ },
+ "before_errors": [],
+ "now_page": {
+  "tris": 1615890,
+  "calls": 143
+ },
+ "tris_after_glide": [
+  1612826,
+  1610069,
+  1616685
+ ],
+ "errors": [],
+ "side_errors": []
+}

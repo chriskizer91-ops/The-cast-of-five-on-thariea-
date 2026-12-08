@@ -16,7 +16,10 @@ import BIRCH from '../../trees/models/meadow_birch.json';
 import THORN from '../../trees/models/meadow_thorn.json';
 
 const QS = new URLSearchParams(location.search);
-export const OLD_TREES = QS.get('trees') === 'old';
+// Experiment (panel): the test panel's Trees switch reloads the page with its settings after a '#panel:' in the address
+// (meadow_panel.js); when it is there, its choice wins over ?trees=old
+const PANEL_HASH = (() => { try { const m = /^#panel:(.*)$/.exec(location.hash); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch (_) { return null; } })();
+export const OLD_TREES = PANEL_HASH && PANEL_HASH.sw && PANEL_HASH.sw.trees ? PANEL_HASH.sw.trees === 'old' : QS.get('trees') === 'old';
 const PILOT = QS.get('leaf') === 'pilot';
 // the colour settings. Pilot: leaves times (0.88, 1.12, 0.72), no lean. Now: the same, then 70% of the way (fir 55%, birch
 // 55%, thorn 0: it has no leaves) toward the meadow's dusk green at the same brightness

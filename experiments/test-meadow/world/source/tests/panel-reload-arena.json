@@ -1,0 +1,55 @@
+{
+ "trees_before": {
+  "coven": 11816,
+  "ea": 157
+ },
+ "reload_s": 7.2,
+ "after_reload": {
+  "url": "?test&preset=phone#panel:%7B%22preset%22%3A%22phone%22%2C%",
+  "preset": "phone",
+  "open": true,
+  "sw": {
+   "witches": "full",
+   "other": "shown",
+   "lamps": "on",
+   "pose": "on",
+   "cloth": "on",
+   "veil": "off",
+   "chains": "on",
+   "trees": "old",
+   "grass": "off",
+   "small": "on",
+   "stones": "on",
+   "deer": "on",
+   "water": "on",
+   "haze": "on",
+   "sky": "full",
+   "bloom": "off",
+   "fireflies": "on",
+   "sparks": "on",
+   "copy": "on",
+   "sharp": "0.75",
+   "view": "normal"
+  },
+  "pr": 0.5625,
+  "grass": false
+ },
+ "trees_after": {
+  "coven": 0,
+  "ea": 11987
+ },
+ "meadow_level": [
+  "light",
+  "light",
+  526625
+ ],
+ "arena": {
+  "weight": "light",
+  "q": "?witches=light",
+  "tris": 164761,
+  "state": "intro",
+  "err": null
+ },
+ "arena_open_s": 10.2,
+ "errors": []
+}

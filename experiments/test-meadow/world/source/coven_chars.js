@@ -78,11 +78,11 @@ export const GLIDE = {
   windBack: 7.0, windUp: 3.2, // Kore's cloth: the air pushing her veils back and up while she flies (added to what her motion does)
 };
 
-function makeCoven(kind) {
+function makeCoven(kind, level = 'full') {        // Experiment (panel): level 'light' (Coven's own next-lighter level) for the test panel; 'full' as before
   const t0 = performance.now();
   let C, phased;
-  if (kind === 'io') { C = window.makeMoonIo({ weight: 'full', practice: false }); phased = false; }
-  else { C = window.MF_WITCHES.jester.raw('full'); phased = true; }
+  if (kind === 'io') { C = window.makeMoonIo({ weight: level, practice: false }); phased = false; }
+  else { C = window.MF_WITCHES.jester.raw(level); phased = true; }
   const model = phased ? C : C.model;
   const croot = C.root;
   // Experiment: the two approved add-ons, put on right after she is made and before the bridge (as their reports say)
@@ -108,7 +108,7 @@ function makeCoven(kind) {
   let tris = 0; croot.traverse((o) => { if (o.isMesh && o.geometry) { const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
   const w = {
     root, hips: dummy('hips'), torso: dummy('torso'), head: head || dummy('head'), arms, legs, skirt: dummy('skirt'), cloak: dummy('cloak'),
-    phase: 0, cast: 0, kind, tris: Math.round(tris), coven: C, model, phased, body, fx, brim, veil, ms: Math.round(performance.now() - t0),
+    phase: 0, cast: 0, kind, level, tris: Math.round(tris), coven: C, model, phased, body, fx, brim, veil, ms: Math.round(performance.now() - t0),
     wb: 0, rb: 0, cphase: 0, air: false, castYaw: 0, shown: true,
     tilt, flyP: model.fly || null, fly: 0, airK: 0, bank: 0, yawRate: 0, yawWas: null, spK: 0, dashK: 0, diveK: 0, upK: 0,   // Experiment (glide)
   };
@@ -117,7 +117,7 @@ function makeCoven(kind) {
   made.push(w);
   return w;
 }
-export function makeWitch(kind) { return makeCoven(kind); }
+export function makeWitch(kind, level) { return makeCoven(kind, level); }
 
 // Kore's veil: 0 closed (walking: "you can barely see her face"), 0.5 half see-through (talking: "something like 50% opacity")
 export function setVeil(w, sheer) { if (w && w.veil) w.veil.sheer = sheer; }
